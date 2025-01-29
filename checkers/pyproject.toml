@@ -1,0 +1,18 @@
+[build-system]
+build-backend = "setuptools.build_meta"
+requires = ["setuptools"]
+
+[project]
+name = "checkers"
+version = "0.1.0"
+description = "checkers game"
+authors = [
+  {name = "John Doe", email = "john.doe@springfield.org"},
+]
+license = {text = "BSD-2-clauses"}
+readme = "README.md"
+dependencies = [
+  "requests", # HTTP library
+  'importlib-metadata; python_version<"3.10"', # Metadata access
+  "pytest", # Testing framework
+]
