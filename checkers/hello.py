@@ -1,5 +1,5 @@
 """A Hello module in the myproject project"""
 
-def hello() -> None:
+def hello():
     """Hello function"""
     print("Hello World!")

@@ -15,4 +15,15 @@ dependencies = [
   "requests", # HTTP library
   'importlib-metadata; python_version<"3.10"', # Metadata access
   "pytest", # Testing framework
+  "pytest-cov", # Code coverage plugin
+  "sphinx", # Documentation generator
+  "sphinx_rtd_theme", # ReadTheDocs theme for Sphinx
+]
+
+[tool.pytest.ini_options]
+addopts = [ # Add options for pytest
+  "--cov=myproject",
+  "--cov-report=html",
+  "--cov-report=term",
+  "--cov-branch",
 ]
