@@ -1,0 +1,1194 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{soul}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+
+\titleformat{\subsection}[hang]{\normalfont\large\bfseries}{\hspace{1cm}\thesubsection}{1em}{}
+
+
+\title{Rapport Projet de Programmation \\ Jeu des Dames - Python}
+\author{Nolan Boillot, Maxime Guillon, Damien Lubet,\\ Yanis Mahdi, Hussein Sayegh}
+\date{January 2025}
+
+\begin{document}
+
+\maketitle
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introduction}
+
+Le projet présenté dans ce rapport, est le développement d'un jeu de Dames en Python en groupe de 5. Ce rapport consiste à expliquer notre projet et comment on compte s'organiser pour le compléter. 
+
+\section{Explication du projet}
+\subsection{Règles du jeu}
+
+Nous utilisons les règles officiels du \textbf{Jeu de Dames} disponible sur le site de la \href{http://www.ffjd.fr/Web/index.php?page=reglesdujeu}{FFJD} (Fédération Française de Jeu de Dames).
+
+\subsubsection*{Déplacement des pions}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/deplacement.png}
+    \label{fig:image1}
+\end{figure}
+
+
+
+Un pion peut se déplacer d’une seule case en diagonale vers l’avant, à condition que cette case soit vide. Lorsqu’un pion atteint la dernière rangée du camp adverse, il est promu en dame.
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/dame.png}
+    \label{fig:image1}
+\end{figure}
+
+La dame peut se déplacer en diagonale sur plusieurs cases tant qu’aucun obstacle ne bloque son chemin.
+
+\subsubsection{Prise de pions}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/prise.png}
+    \label{fig:image1}
+\end{figure}
+
+Une prise est obligatoire si un pion adverse est adjacent et qu’une case vide se trouve immédiatement derrière lui dans la direction du mouvement. La prise peut enchaîner plusieurs pions si les conditions sont réunies. Une dame peut également capturer des pions en sautant par-dessus eux en diagonale, sur n’importe quelle distance.
+
+
+\subsection{Structure de données}
+
+Nous allons utiliser une structure de donnée représentant le jeu, celle-ci contiendra :
+\begin{itemize}
+    \item Le joueur courant
+    \item Le timer restant pour chaque joueur en mode blitz
+    \item Le damier
+    \item L'historique des coups joué
+\end{itemize}
+
+Le damier sera représenté à l’aide de quatre bitboards : un pour les pions noirs, un pour les dames noires, un pour les pions blancs, et un pour les dames blanches.
+Un bitboard est un ensemble de 0 et de 1 dont chacun d'eux représente une case du plateau avec 0 pour une case vide et 1 pour une case occupée.
+
+De plus pour l'historique des coups, on utilisera des piles.
+
+\subsection{Algorithmes}
+    Les algorithmes qui permettront de gérer les bitboards:  
+    \begin{itemize}
+        \item Empty Neighbour of Player in each direction
+        \item Enemy Neighbour of a Player in each direction
+    \end{itemize}
+    Ces algorithmes sont expliqués en détail dans l'article "Bitboard methods for games", dont la référence figure à la fin du rapport. D'autres algorithmes détaillés dedans pourraient également être utilisé pour notre projet
+    
+Pour l'ajout d'un joueur artificiel, nous utiliserons les algorithmes suivant:
+    \begin{itemize}
+        \item MinMax: algorithme de recherche qui maximise le gain du joueur tout en minimisant les pertes causées par les choix optimaux de l'adversaire.
+
+        \begin{algorithm}
+            \caption{MaxMin - Évaluation niveau AMI}
+            \begin{algorithmic}[1]
+                \Function{MaxMin}{état}
+                    \Comment{Plateau de jeu courant}
+                    \If{EstFeuille(état)}
+                        \State \Return evalue(AMI, état) \Comment{Évaluation heuristique}
+                    \EndIf
+                    \State Meilleur $\gets -\infty$
+                    \ForAll{successeur $s$ de état}
+                        \State Meilleur $\gets \max$(Meilleur, MinMax($s$))
+                    \EndFor
+                    \State \Return Meilleur
+                \EndFunction
+            \end{algorithmic}
+            \end{algorithm}
+            
+            \begin{algorithm}
+            \caption{MinMax - Évaluation niveau ENNEMI}
+            \begin{algorithmic}[1]
+                \Function{MinMax}{état}
+                    \Comment{Plateau de jeu courant}
+                    \If{EstFeuille(état)}
+                        \State \Return evalue(ENNEMI, état) \Comment{Évaluation heuristique}
+                    \EndIf
+                    \State Pire $\gets +\infty$
+                    \ForAll{successeur $s$ de état}
+                        \State Pire $\gets \min$(Pire, MaxMin($s$))
+                    \EndFor
+                    \State \Return Pire
+                \EndFunction
+            \end{algorithmic}
+        \end{algorithm}
+            
+
+        \item AlphaBeta: optimise l'algorithme MinMax en élaguant les branches de l'arbre qui n'influenceront pas le résultat final.
+
+        \begin{algorithm}
+        \caption{MaxValue - Niveau AMI}
+        \begin{algorithmic}[1]
+            \Function{MaxValue}{état, $\alpha$, $\beta$}
+                \If{EstFeuille(état)}
+                    \State \Return evalue(état) \Comment{Évaluation heuristique}
+                \EndIf
+                \ForAll{successeur $s$ de état}
+                    \State $\alpha \gets \max(\alpha, \text{MinValue}(s, \alpha, \beta))$
+                    \If{$\alpha \geq \beta$} \Comment{Coupe $\beta$}
+                        \State \Return $\beta$
+                    \EndIf
+                \EndFor
+                \State \Return $\alpha$
+            \EndFunction
+        \end{algorithmic}
+        \end{algorithm}
+        
+        \begin{algorithm}
+        \caption{MinValue - Niveau ENNEMI}
+        \begin{algorithmic}[1]
+            \Function{MinValue}{état, $\alpha$, $\beta$}
+                \If{EstFeuille(état)}
+                    \State \Return evalue(état) \Comment{Évaluation heuristique}
+                \EndIf
+                \ForAll{successeur $s$ de état}
+                    \State $\beta \gets \min(\beta, \text{MaxValue}(s, \alpha, \beta))$
+                    \If{$\alpha \geq \beta$} \Comment{Coupe $\alpha$}
+                        \State \Return $\alpha$
+                    \EndIf
+                \EndFor
+                \State \Return $\beta$
+            \EndFunction
+        \end{algorithmic}
+        \end{algorithm}
+    \end{itemize}
+Une explication plus détaillée des algorithmes est disponible sur le site des Cours d'Intelligence Artificielle de \textbf{Akka Zemmari} \cite{ia}.
+
+
+\section{Besoin visé}
+\subsection{Objectif de réalisation des besoins}
+Nous prévoyons d'effectuer tous les besoins inscrits dans le cahier des charges. Dans les parties suivantes, nous allons détailler les dépendances entre ces besoins afin de pouvoir nous répartir les tâches de façon optimale.
+
+\subsection{Dépendances des besoins}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/besoin_dependance.png}
+    \label{fig:image1}
+\end{figure}
+Ce schéma représente notre hiérarchisation des besoins. Chaque flèche pointe vers le besoin dont dépend un besoin. Exemple : le besoin Format\_entree\_sortie dépend du besoin Interface\_utilisateur, etc
+\smallskip
+
+Cette hiérarchisation nous a été utile afin d'établir notre planning prévisionnel ci-dessous
+\clearpage
+\section{Agenda prévisionnel}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/agenda_caption.jpg}
+    \label{fig:image1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1.0\textwidth]{images/agenda_1.jpg}
+    \label{fig:image1}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    
+    \includegraphics[width=1.0\textwidth]{images/agenda_2.jpg}
+    \label{fig:image2}
+\end{figure}
+
+\clearpage
+\section{Architecture du projet}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{images/uml.png}
+    \caption{Diagramme UML} 
+\end{figure}
+
+\section{Spécification étendus}
+
+\subsection{Généralités}
+
+{\bfseries\underline{F1. Langage de programmation}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Développer le programme et faire les tests en Langage Python: Python 3.7+ 
+\end{itemize}
+
+{\bfseries\underline{F2. Style de codage}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Le \textit{coding style} du programme doit respecter le \textit{coding style} du PEP8 
+\end{itemize}
+
+\newpage
+
+{\bfseries\underline{F3. Langue par défaut dans le code}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item La documentation, le nom des variables, des fonctions et des fichiers devront être en anglais
+\end{itemize}
+
+{\bfseries\underline{F4. Système cible}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Utiliser Debian GNU/Linux 12 pour le développement ainsi que Ubuntu 24.04.1 LTS
+    \item Tester sur ces systèmes d'exploitation.
+\end{itemize}
+
+{\bfseries\underline{F5. Documentation}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Le programme et le code source devra être documenté : manuel utilisateur, option d’aide en ligne de commande et commentaires dans le code source
+\end{itemize}
+
+{\bfseries\underline{F6. Tests}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Prérequis : F10. (Frameworks de tests)
+    \item Faire des tests à chaque besoin et sous-besoin pour s'assurer que cela fonctionne correctement avec une couverture de 80\% minimum.
+\end{itemize}
+
+{\bfseries\underline{F7. Bugs}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Tester le programme pour s'assurer qu'aucun bugs ne mènent à un crash du programme et que les erreurs génèrent correctement des messages d'erreur.
+\end{itemize}
+
+\newpage
+
+{\bfseries\underline{F8. Performances}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Tester les performances du programmes, les mesurées et les documentés pour chacune des options du programme.
+\end{itemize}
+
+\subsection{Bibliothèques et outils}
+
+{\bfseries\underline{F9. Build-system}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Le \textit{'Build-system'} du projet sera basé sur \textbf{pyproject.toml + setuptools}.
+    \item Vérifier que le projet se construit correctement et sans erreur.
+\end{itemize}
+
+{\bfseries\underline{F10. Frameworks de tests}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Le \textit{'Framework de test'} du projet sera basé sur \textbf{pytest + coverage}.
+    \item \textit{pytest} pour écrire et exécuter le programme.
+    \item \textit{coverage} pour mesurer la couverture des tests sur le programme.
+\end{itemize}
+
+{\bfseries\underline{F11. Gestion des options}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Les options en ligne de commande seront gérées avec le module \textbf{argparse}
+\end{itemize}
+
+{\bfseries\underline{F12. Bibliothèque graphique}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item La bibliothèque graphique utilisé sera basé sur PyGObject.
+\end{itemize}
+
+{\bfseries\underline{F13. Internationalisation}}
+\begin{itemize}
+    \item Besoin non-fonctionnel
+    \item Le \textit{framework} d'internationalisation sera basé sur le module \textbf{gettext}
+    \item Le programme devra supporté au moins l'anglais et le français.
+    \item Vérifier que le programme affiche correctement les messages dans la langue utilisé.
+\end{itemize}
+
+\subsection{Options en ligne de commande}
+
+Prérequis des besoins de cette section : F11. (Gestion des options), gérer les options en ligne de commande à l'aide du module \textit{argparse}
+
+{\bfseries\underline{F14. Nom de l'exécutable principal}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : Février Semaine 1
+    \item Besoin non-fonctionnel
+    \item Faire un fichier principal qui s’appellera \textbf{checkers} et permettra de lancer le programme
+\end{itemize}
+
+
+{\bfseries\underline{F15. Usage général}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : Février Semaine 1
+    \item Besoin non-fonctionnel
+    \item Prérequis : F11. (Gestion des options)
+    \item Faire une fonction main qui se chargera de lancer le programme et renverra \texttt{EXIT\_SUCCESS} ou \texttt{EXIT\_FAILURE} en cas de succès ou non.
+    \item Tester avec une option invalide que le programme affiche un message d'erreur et l'aide et qu'elle renvoie \texttt{EXIT\_FAILURE}.
+\end{itemize}
+
+{\bfseries\underline{F16. Aide en ligne de commande}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : Février Semaine 1
+    \item Besoin fonctionnel
+    \item Fonctionnalité géré par \textbf{argparse} 
+    \item Tester avec '-h' et '--help' et vérifier que l'aide est bien affiché et que le programme se termine avec un code \texttt{EXIT\_SUCCESS}
+\end{itemize}
+
+\newpage
+
+{\bfseries\underline{F17. Version}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : Février Semaine 1
+    \item Besoin fonctionnel
+    \item Fonctionnalité géré par \textbf{argparse} 
+    \item Tester avec '-V' et '--version' et vérifier que l'aide est bien affiché et que le programme se termine avec un code \texttt{EXIT\_SUCCESS}
+\end{itemize}
+
+{\bfseries\underline{F18. Mode verbose}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : Février Semaine 1
+    \item Besoin fonctionnel
+    \item Fonctionnalité géré par \textbf{argparse} 
+    \item Tester avec '-v' et '--verbose' et vérifier que le programme affiche correctement des informations supplémentaire
+\end{itemize}
+
+{\bfseries\underline{F19. Mode debug}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : Février Semaine 1
+    \item Besoin fonctionnel
+    \item Fonctionnalité géré par \textbf{argparse} 
+    \item Tester avec '-d' et '--debug' et vérifier que le programme affiche correctement des informations de débogage.
+\end{itemize}
+
+{\bfseries\underline{F20. Taille du damier}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : Février Semaine 2
+    \item Besoin fonctionnel
+    \item Prérequis : 
+    \item Fonctionnalité géré par \textbf{argparse} et créer le jeu avec un damier de la taille donné (SIZExSIZE) parmi 8, 10 et 12.
+    \item Tester avec '-s SIZE' et '--size SIZE' avec les tailles 8, 10 et 12 et vérifier que la taille du damier correspond. 
+\end{itemize}
+
+{\bfseries\underline{F21. Mode Blitz}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : février Semaine 2
+    \item Besoin fonctionnel
+    \item Prérequis : 
+    \item Fonctionnalité géré par \textbf{argparse} et créer le jeu en activant le mode blitz.
+    \item Tester avec '-b' et '--blitz' et vérifier que le mode blitz est est correctement activé.
+\end{itemize}
+
+{\bfseries\underline{F22. Durée du blitz}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date :  Février Semaine 2
+    \item Besoin fonctionnel
+    \item Prérequis : 
+    \item Fonctionnalité géré par \textbf{argparse} et permet de spécifier le temps limite pour chaque joueur en mode blitz. Doit être utilisé avec l'option qui active le mode blitz sinon elle sera ignorée.
+    \item Tester avec '-t TIME' et '--time TIME' sans donner l'option du mode blitz et vérifier que le programme affiche bien un message d'avertissement et que l'option est ignoré.
+\end{itemize}
+
+{\bfseries\underline{F23. Mode contest}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : Février Semaine 2
+    \item Besoin fonctionnel
+    \item Prérequis : 
+    \item Fonctionnalité géré par \textbf{argparse}
+    \item Tester avec '-c FILENAME' et '--contest FILENAME' et vérifier que la partie contenue dans 'FILENAME' est correctement chargé et que le programme affiche correctement le joueur et le coup à jouer au format décrit dans cette spécification.
+\end{itemize}
+
+\newpage
+
+{\bfseries\underline{F24. Mode IA}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date : Mars Semaine 1
+    \item Besoin fonctionnel
+    \item Prérequis : \textbf{Joueur Artificiel :} F53. (Heuristique d'évaluation de position) et F54. (MinMax) ou F55. (AlphaBeta-pruning) ou F56. (Monte Carlo Tree Search)
+    \item Fonctionnalité géré par \textbf{argparse} et permet de jouer au jeu des Dames contre une IA
+    \item Tester avec '-a[COLOR]' et '-ai[=COLOR] avec les couleurs W, B, et A (All) et vérifier que le programme se lance correctement en mode IA avec l'IA dans la bonne équipe (couleur).
+\end{itemize}
+
+\subsection{Interface Utilisateur}
+
+
+{\bfseries\underline{F25. Interface en ligne de commande}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Fevrier Semaine 1
+    \item Besoin fonctionnel
+    \item Prérequis : F14. (Nom de l’exécutable principal), F15. (Usage général)
+
+    \item Cette fonctionnalité aura pour responsabilité de fournir une interface en ligne de commande permettant à l’utilisateur d’interagir avec le programme via le terminal. Cette interface textuelle sera lancée par défaut au démarrage du programme.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Affichage du plateau de jeu en mode texte
+        \item Saisie des commandes par l’utilisateur
+        \item Vérification et exécution des commandes saisies
+        \item Affichage des messages d’information et d’erreur
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra :
+    \begin{itemize}
+        \item Vérifier que l’interface démarre correctement par défaut
+        \item Tester la reconnaissance et l’exécution des commandes utilisateur
+        \item S’assurer que les messages affichés sont clairs et pertinents
+        \item Vérifier que les erreurs de saisie sont correctement gérées
+    \end{itemize}
+\end{itemize}
+
+
+
+{\bfseries\underline{F26. Interface graphique}}
+\begin{itemize}
+    \item Développeur : Hussein Sayegh
+    \item Date : Mars semaine 7
+    \item Besoin fonctionnel
+    \item Sous-besoins nécessaires :
+    \begin{itemize}
+        \item Création d’une fenêtre principale pour l’interface graphique.
+        \item Affichage graphique du plateau de jeu avec les pièces.
+        \item Gestion des clics de souris pour effectuer des actions (déplacement de pions, sélection des options).
+        \item Synchronisation des fonctionnalités CLI avec l’interface graphique.
+    \end{itemize}
+    \item Fonctionnalité gérée par :
+    \begin{itemize}
+        \item \texttt{create\_main\_window()} : Utiliser la bibliothèque graphique PyGObject.
+        \item \texttt{display\_ui\_board()} : Dessiner les cases et les pions en utilisant des formes graphiques (ex. : carrés pour les cases, cercles pour les pions).
+    \end{itemize}
+    \item Tester que l’interface graphique répond correctement aux actions de l’utilisateur.
+    \begin{itemize}
+        \item L’utilisateur clique sur un pion → Le pion est sélectionné.
+        \item L’utilisateur effectue un déplacement valide → Le plateau est mis à jour.
+        \item L’utilisateur appuie sur une option graphique → L’action correspondante est réalisée.
+    \end{itemize}
+\end{itemize}
+
+{\bfseries\underline{F27. Affichage du damier}}
+\begin{itemize}
+    \item Développeur : Hussein Sayegh
+    \item Date : Février semaine 1
+    \item Besoin fonctionnel
+    \item Sous-besoins nécessaires :
+    \begin{itemize}
+        \item Affichage dynamique du plateau de jeu au format texte.
+        \item Affichage du damier ASCII avec la position des pions et des dames.
+        \item Ajout du temps pris par chaque joueur (en blitz uniquement).
+    \end{itemize}
+    \item Fonctionnalité gérée par :
+    \begin{itemize}
+        \item \texttt{display\_ascii\_board()} : afficher le plateau avec les codes ASCII pour les pièces et les cases.
+        \item \texttt{update\_player\_time(player, time\_spent)} : Ajouter un compteur de temps pour chaque joueur, mis à jour après chaque coup.
+    \end{itemize}
+    \item Tester que le damier est affiché correctement avec les bons symboles.
+    \begin{itemize}
+        \item En mode blitz, chaque joueur joue un coup → Le temps total par joueur est affiché.
+        \item Après chaque coup valide, le damier est mis à jour avec les nouvelles positions.
+        \item Vérifier que les dames sont correctement représentées lorsqu’elles apparaissent.
+    \end{itemize}
+\end{itemize}
+
+{\bfseries\underline{F28. Notation des coups}}
+\begin{itemize}
+    \item Développeur : Hussein Sayegh
+    \item Date : Février semaine 2
+    \item Besoin fonctionnel
+    \item Sous-besoins nécessaires :
+    \begin{itemize}
+        \item Lecture et validation des coups au format Manoury.
+        \item Vérification des règles du jeu pour chaque coup.
+        \item Gestion des erreurs en cas de coup invalide et demande de correction.
+    \end{itemize}
+    \item Fonctionnalité gérée par :
+    \begin{itemize}
+        \item \texttt{parse\_move(move)} : Analyser un coup donné au format Manoury.
+        \item \texttt{is\_valide\_move()} : Valider un coup selon les règles du jeu.
+    \end{itemize}
+    \item Tester que les coups au format Manoury sont correctement interprétés et validés.
+        \begin{itemize}
+            \item L’utilisateur entre un coup valide ('34-12') → Le programme met à jour le damier.
+            \item L’utilisateur entre un coup invalide ('34-35') → Un message d’erreur s’affiche, et un autre coup est demandé.
+            \item Un joueur ne respecte pas les règles (ex. : mouvement non-diagonal) → Le programme rejette le coup avec un message explicatif.
+        \end{itemize}
+\end{itemize}
+{\bfseries\underline{F29. Représentation de l'historique}}
+\begin{itemize}
+    \item Développeur : Hussein Sayegh
+    \item Date : Février semaine 2
+    \item Besoin fonctionnel
+    \item Prérequis : F27. (Affichage du damier)
+    \item Sous-besoins nécessaires :
+    \begin{itemize}
+        \item Stockage des coups joués dans un format structuré.
+        \item Affichage de l’historique des tours avec la notation Manoury.
+    \end{itemize}
+     \item Fonctionnalité gérée par :
+    \begin{itemize}
+        \item une structure de données pour enregistrer l’historique des tours et une fonction \texttt{save()} : Les coups doivent être sauvés au format Manoury et numérotés. Exemple au premier tour : '1. B h4-e5 W e3-e5', etc
+        \item \texttt{display\_history()} : afficher l’historique sous forme lisible.
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra s'assurer que le coup enregistré dans la liste correspond bien au coup joué, par exemple, si le joueur blanc déplace le pion de la case 1 à la case 10, le coup enregistré devrait être W a1-b2.
+\end{itemize}
+{\bfseries\underline{F30. Prises}}
+\begin{itemize}
+    \item Développeur : Hussein Sayegh
+    \item Date : Février semaine 3
+    \item Besoin fonctionnel
+      \item Prérequis : F27. (Affichage du damier)
+     \item Fonctionnalité gérée par :
+    \begin{itemize}
+        \item Une fonction \texttt{check\_take()} qui sera en charge de vérifier si le joueur peut prendre un pion, si oui alors ce dernier est obligé de le prendre sinon il peut jouer comme il le souhaite. Cette fonctionnalité devra gérer le fait de pouvoir manger plusieurs pions adverses si cela est possible, elle est aussi en charge de supprimer le pion adverse pris.
+    \end{itemize}
+    \item Cette fonctionnalité peut être divisée en plusieurs sous-fonctionnalités :
+    \begin{itemize}
+        \item Vérifier le plateau afin de savoir si le joueur peut prendre un pion adverse
+        \item Si cela est possible, prendre le plus de pions adverses possible
+        \item Lors de la prise retirer le pion adverse du plateau
+        
+    \end{itemize}
+    
+    \item Afin de tester ces sous-fonctionnalités, il faudra simuler un plateau de jeu et respectivement :
+    \begin{itemize}
+        \item Créer une situation où le joueur ami est obligé de prendre le joueur ennemi et voir si l'obligation de prendre fonctionne
+        \item Créer une situation où le joueur ami peut prendre deux pions ennemis et s'assure qu'il prenne les deux
+        \item S'assurer que lors de la prise d'un pion, ce dernier est supprimé
+    \end{itemize}
+\end{itemize}
+{\bfseries\underline{F31. Promotion d'un pion en dame}}
+\begin{itemize}
+    \item Développeur : Hussein Sayegh
+    \item Date : Février semaine 3
+    \item Besoin fonctionnel
+     \item Prérequis : F27. (Affichage du damier)
+     \item Fonctionnalité gérée par :
+    \begin{itemize}
+        \item Une fonction \texttt{can\_promote\_pawn()} qui vérifiera si un pion se trouve sur une des cases de la dernière ligne du plateau (case 57 à 64). Si ce dernier se trouve effectivement sur une de ces cases, alors la fonction \texttt{promote\_pawn()} est appelée. Cette dernière va supprimer le pion du bitboard des pions et le créer sur le bitboard des dames de sa couleur respective.
+    \end{itemize}
+     \item Cette fonctionnalité peut être divisée en plusieurs sous-fonctionnalités :
+    \begin{itemize}
+        \item Fonction \texttt{can\_promote\_pawn()} qui vérifie sur quelle case se trouve le pion et appelle \texttt{promote\_pawn()} si cette case est comprise entre 57 et 64.
+        \item Fonction \texttt{promote\_pawn()} qui supprime le pion de sa bitboard et le crée dans la bitboard des dames de sa couleur.
+        
+    \end{itemize}
+    
+    \item Afin de tester cette fonctionnalité, il faudra simuler une situation où un pion se déplace vers une case présente à la dernière rangée et voir si ce dernier est bien promu.
+    \smallskip
+    
+   Il faudra aussi s'assurer qu'il est bien supprimé de sa bitboard et placé dans la bitboard des dames. Le damé devra se trouver au même endroit que le pion promu.
+\end{itemize}
+
+\newpage
+
+{\bfseries\underline{F32. Abandon}}
+\begin{itemize}
+    \item Développeur : Hussein Sayegh
+    \item Date : Février semaine 4
+    \item Besoin fonctionnel
+     \item Prérequis : F27. (Affichage du damier)
+     \item Fonctionnalité gérée par :
+     \begin{itemize}
+         \item Une fonction \texttt{forfeit()} qui permettra au joueur d'arrêter la partie en cours et de revenir à l'écran principal. Cette fonction sera appelée par une entrée clavier en interface ligne de commande et par un bouton en interface graphique.
+     \end{itemize}
+
+      \item Afin de tester cette fonctionnalité, il faudra vérifier que lorsque le joueur abandonne une partie, l'état des bitboards correspond bien à leur état initial de début de partie.
+\end{itemize}
+{\bfseries\underline{F33. Affichage des messages}}
+\begin{itemize}
+    \item Développeur : Hussein Sayegh
+    \item Date : Février semaine 4
+    \item Besoin fonctionnel
+    \item Prérequis : 
+    \begin{itemize}
+        \item F18. (Mode verbose)
+        \item F19. (mode debug)
+    \end{itemize}
+    \item Fonctionnalité gérée par :
+     \begin{itemize}
+         \item Une fonction \texttt{display\_messages()} qui par défaut affichera les messages d'informations basiques. Cette fonction prendra deux paramètres \texttt{verbose} et \texttt{debug} qui permettront d'afficher des informations supplémentaires.
+
+         
+         Par défaut les messages affichés seront des indications disant au joueur que c'est son tour de jouer.
+         \smallskip
+         
+        Avec l'option verbose on affichera en plus les coups joués par les deux joueurs en notation Mansouri.
+        \smallskip
+        
+        Avec l'option debug, on affichera des informations de debugage comme les différentes bitboards brutes.
+     \end{itemize}
+
+      \item Afin de tester cette fonctionnalité, il faudra vérifier que pour chaque paramètre spécifié, les messages attendus s'affichent.
+\end{itemize}
+{\bfseries\underline{F34. Quitter et sauvegarder une partie}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT  \&\& Yanis MAHDI
+    \item Date : Fevrier Semaine 3
+    \item Besoin fonctionnel
+    \item Prérequis : F35 (Sauvegarde de l’historique), F40 (Format de fichier simplifié)
+
+    \item Cette fonctionnalité aura pour responsabilité de permettre au joueur de quitter une partie en cours et de la sauvegarder dans un fichier.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Création d'un fichier de sauvegarde contenant l'état actuel de la partie
+        \item Option permettant de quitter la partie proprement après sauvegarde
+        \item Affichage d'un message de confirmation à l'utilisateur
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra :
+    \begin{itemize}
+        \item Vérifier que la sauvegarde contient bien l’état actuel de la partie
+        \item Tester le chargement de la sauvegarde pour s’assurer de son intégrité
+        \item Vérifier que la partie est bien quittée après sauvegarde
+    \end{itemize}
+\end{itemize}
+
+\newpage
+
+{\bfseries\underline{F35. Sauvegarde de l’historique}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Fevrier Semaine 2
+    \item Besoin fonctionnel
+    \item Prérequis : F41 (Format de l’historique), F29 (Représentation de l’historique)
+
+    \item Cette fonctionnalité aura pour responsabilité de sauvegarder l’historique des coups joués dans un fichier à la demande de l’utilisateur.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Enregistrement des coups joués dans un format lisible
+        \item Option permettant d'exporter l’historique de la partie
+        \item Vérification de la cohérence de l’historique avant enregistrement
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra :
+    \begin{itemize}
+        \item Vérifier que l’historique sauvegardé correspond bien aux coups joués
+        \item Tester la lecture du fichier d’historique pour s’assurer de son intégrité
+        \item S’assurer que l’historique peut être chargé correctement ultérieurement
+    \end{itemize}
+\end{itemize}
+
+{\bfseries\underline{F36. Naviguer dans l’historique}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT  \&\& Yanis MAHDI
+    \item Date : Fevrier Semaine 3
+    \item Besoin fonctionnel
+    \item Prérequis : F35. (Sauvegarde de l’historique), F29 (Représentation de l’historique)
+
+    \item Cette fonctionnalité aura pour responsabilité de permettre aux joueurs de revenir en arrière ou d’avancer dans l’historique des coups joués, sous réserve de l’accord de tous les joueurs humains.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Implémentation d’un système de navigation dans l’historique
+        \item Gestion des validations des joueurs pour les retours en arrière
+        \item Affichage de l’état du plateau à une position sélectionnée
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra :
+    \begin{itemize}
+        \item Vérifier que les joueurs peuvent naviguer correctement dans l’historique
+        \item S’assurer que l’accord des joueurs est bien requis pour revenir en arrière
+        \item Tester les limites de navigation (début et fin de l’historique)
+    \end{itemize}
+\end{itemize}
+
+{\bfseries\underline{F37. Recommencer une partie}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Fevrier Semaine 2
+    \item Besoin fonctionnel
+    \item Prérequis : F32. (Abandon)
+
+    \item Cette fonctionnalité aura pour responsabilité de permettre aux joueurs de recommencer une partie depuis le début, en abandonnant la partie en cours.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Réinitialisation du plateau de jeu
+        \item Suppression de l’état précédent de la partie en cours
+        \item Affichage d’un message de confirmation
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra :
+    \begin{itemize}
+        \item Vérifier que la partie redémarre bien depuis le début
+        \item S’assurer que l’ancienne partie est bien effacée
+        \item Tester l’option après plusieurs actions de jeu
+    \end{itemize}
+\end{itemize}
+
+{\bfseries\underline{F38. Fin de partie}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Fevrier Semaine 1
+    \item Besoin fonctionnel
+    \item Prérequis : F33. (Affichage des messages), F30 (Prises), F31 (Promotion d’un pion en dame)
+
+    \item Cette fonctionnalité aura pour responsabilité de détecter la fin de la partie et d’afficher le résultat ainsi que le gagnant s’il y en a un.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Détection des conditions de fin de partie (victoire, match nul)
+        \item Affichage du résultat final
+        \item Gestion des scénarios spéciaux (abandon, dépassement de temps)
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra :
+    \begin{itemize}
+        \item Vérifier que la détection de fin de partie fonctionne dans tous les cas
+        \item S’assurer que l’affichage du résultat est correct
+        \item Tester différents scénarios de victoire et de match nul
+    \end{itemize}
+\end{itemize}
+
+{\bfseries\underline{F39. Rejouer une partie}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT  \&\& Yanis MAHDI
+    \item Date : Fevrier Semaine 4
+    \item Besoin fonctionnel
+    \item Prérequis : F34. (Quitter et sauvegarde une partie), F35. (Sauvegarde de l’historique), F36. (Naviguer dans l’historique), F40 (Format de fichier simplifié), F41. (Format de l’historique)
+
+    \item Cette fonctionnalité aura pour responsabilité de permettre aux joueurs de rejouer une partie depuis le début en chargeant un fichier d’historique. Il devra être possible d’avancer et de reculer dans l’historique des coups joués et de recommencer une partie depuis une position choisie.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Chargement d’un fichier d’historique
+        \item Affichage de l’état du plateau à la fin de l’historique après chargement
+        \item Navigation dans l’historique pour sélectionner un point de départ
+        \item Suppression de l’historique au-delà du point choisi si une nouvelle partie est commencée
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra :
+    \begin{itemize}
+        \item Vérifier que le chargement d’un historique fonctionne correctement
+        \item S’assurer que la navigation dans l’historique est fluide
+        \item Tester le redémarrage d’une partie à partir d’un état choisi
+    \end{itemize}
+\end{itemize}
+
+\newpage
+
+\subsection{Formats d'entrée/sortie}
+{\bfseries\underline{F40. Format de fichier simplifié}}
+\begin{itemize}
+    \item \textbf{Développeur :} Yanis MAHDI
+    \item \textbf{Date :} À compléter avant avril 2025
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Prérequis :}
+    \begin{itemize}
+        \item \texttt{F35. save\_game(filename, game\_state)} : Écrire l'état actuel du jeu (joueur courant, damier, et historique des coups) dans un fichier au format spécifié.
+        \item \texttt{F.39 load\_game(filename)} : Lire un fichier dans ce format et recréer l'état du jeu sous forme de bitboard.
+    \end{itemize}
+    \item \textbf{Tester avec :}
+    \begin{itemize}
+        \item Cas de test avec des fichiers de sauvegarde valides contenant des états de jeu complets, incluant joueur courant, damier, et historique des coups.
+        \item Cas de tests d'erreurs de lecture, comme :
+        \begin{itemize}
+            \item Absence de la couleur du joueur courant.
+            \item Nombre incorrect de lignes ou colonnes dans le damier.
+            \item Présence de caractères invalides dans le fichier. (pas sur)
+        \end{itemize}
+        \item Vérification que l'utilisation successive de \texttt{save\_game()} et \texttt{load\_game()} permet de récupérer l'état initial du jeu sans perte ni corruption.
+    \end{itemize}
+\end{itemize}
+
+{\bfseries\underline{F41. Format de l'historique}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date :  À compléter avant avril 2025
+    \item Besoin fonctionnel
+    \item Sous-besoin :
+        \begin{itemize}
+            \item Lire un historique de coups joués : \texttt{read\_histo(file)}
+            \item Écrire un historique de coups joués : \texttt{write\_histo(file)}
+        \end{itemize}
+    \item Tester que le programme lit correctement un historique de coup valide et tester qu'il écrit un historique de coup correcte.
+\end{itemize}
+
+\newpage
+
+{\bfseries\underline{F42. Fichier de configuration}}
+\begin{itemize}
+    \item Développeur : Damien LUBET
+    \item Date :  À compléter avant avril 2025
+    \item Besoin fonctionnel
+    \item Lire un fichier de configuration au démarrage du programme qui contiendra les options du programme par défaut : \texttt{config\_file(file)}
+    \item Tester que le programme lit correctement le fichier de configuration en lançant le jeu avec les bons paramètres. Faire un autre teste où les options passé en ligne de commande écrasent les options du fichiers. 
+\end{itemize}
+
+\subsection{Structure internes}
+{\bfseries\underline{F.43 Plateau de jeu}}
+\begin{itemize}
+    \item Développeur : Yanis MAHDI
+    \item Date : Mars semaine 2
+    \item \textbf{Besoin fonctionnel} 
+    \item Cette fonctionnalité sera divisée en plusieurs sous-fonctionnalités:
+    \begin{itemize}
+        \item Représentation du plateau en utilisant quatre bitboards pour stocker:
+        \begin{itemize}
+        \item Les pions blanc
+        \item Les pions noirs
+        \item Les dames blanches
+        \item Les dames noires
+       \end{itemize}
+        \item Initialisation du plateau (positionnement initial des pièces). Le module Bitboard servira a changer l'etat du plateau de jeu.
+    \end{itemize}
+\end{itemize}
+
+{\bfseries\underline{F44. Module \texttt{bitboard}}}
+\begin{itemize}
+    \item \textbf{Développeur :} Yanis MAHDI
+    \item \textbf{Date :} Mars semaine 3
+    \item \textbf{Besoin fonctionnel}
+    \item \textbf{Sous besoin :} Le module \texttt{bitboard}, qui incluront des fonctions pour :
+    \begin{itemize}
+        \item Initialiser les positions de départ des pièces.
+        \item Calculer les coups valides selon les règles du jeu.
+        \item Mettre à jour les \texttt{bitboards} après chaque coup.
+        \item Vérifier les conditions de victoire ou de match nul.
+    \end{itemize}
+    \item \textbf{Tester avec :} 
+    \begin{itemize}
+        \item Tests unitaires pour chaque fonction (initialisation, calcul des coups, mise à jour).
+        \item Scénarios simulés pour vérifier les conditions de victoire et de fin de partie
+        \item Cas limites, comme les positions bloquées ou les erreurs d'entrée.
+    \end{itemize}
+\end{itemize}
+
+{\bfseries\underline{F45. État du jeu}}
+\begin{itemize}
+    \item \textbf{Développeur :} Maxime GUILLON
+    \item \textbf{Date :} Mars semaine 4
+    \item \textbf{Besoin fonctionnel} 
+    \item \textbf{Fonctionnalité gérée par :} Un dictionnaire contenant :
+    \begin{itemize}
+        \item Clé : \texttt{current\_player} / Valeur: Le joueur courant (indique quel joueur doit jouer le prochain coup).
+        \item Clé : \texttt{J1\_time} / Valeur : Le temps restant au joueur 1 pour jouer (en mode blitz)
+        \item Clé : \texttt{J2\_time} / Valeur : Le temps restant au joueur 2 pour jouer (en mode blitz)
+        \item Clé : \texttt{bitboard\_white\_pawn} / Valeur : la bitboard représentant le damier des pions du joueur blanc
+        \item Clé : \texttt{bitboard\_black\_pawn} / Valeur : la bitboard représentant le damier des pions du joueur noir
+        \item Clé : \texttt{bitboard\_white\_queen}/ Valeur : la bitboard représentant le damier des dames du joueur blanc
+        \item Clé : \texttt{bitboard\_black\_queen} / Valeur : la bitboard représentant le damier des dames du joueur blanc
+        \item Clé : \texttt{historique} / Valeur : L'historique des coups joués, permettant de retracer les mouvements passés pour les analyses et annulations éventuelles.
+    \end{itemize}
+    \item \textbf{Tester avec :}
+    \begin{itemize}
+        \item Simulations complètes de parties pour valider la gestion de l'état du jeu ;
+        \item Tests de stress sur les mises à jour rapides en mode blitz pour vérifier la précision des temps restants ;
+        \item Vérification de l'exactitude de l'historique des coups après une série de mouvements complexes ;
+        \item Tests sur les mises a jour des bitboards en fonctions de l'avancement de la partie, s'assurer de l'exactitude des bitboards enregistrés.
+    \end{itemize}
+\end{itemize}
+
+
+
+
+
+\subsection{Interface graphique}
+
+{\bfseries\underline{F46. Fonctions de base}}
+\begin{itemize}
+    \item Développeur : Maxime GUILLON
+    \item Date : Février Semaine 4
+    \item Besoin fonctionnel
+    \item Prérequis : 
+    \begin{itemize}
+        \item F25. (Interface en ligne de commande)
+        \item F26. (Interface graphique)
+        \item F47. (Menu 'File')
+        \item F48. (Menu 'Game')
+        \item F49. (Menu 'About')
+        \item F50. (Affichage d'une partie en cours)
+        \item F51. (Affichage des coups joués)
+        \item F52. (Configuration d'une nouvelle partie)
+    \end{itemize}
+    
+
+    \item Reprendre les fonctionnalités présentes avec l'interface en console et les implémenter en interface graphique.
+    \item Tester l'interface graphique en simulant une partie simple : déplacement des pions valides, prise de pions, promotion de pions en dames, fin de partie.
+\end{itemize}
+
+{\bfseries\underline{F47. Menu 'File'}}
+\begin{itemize}
+    \item Développeur : Maxime GUILLON
+    \item Date : Mars Semaine 6
+    \item Besoin fonctionnel
+    \item Prérequis : 
+    \begin{itemize}
+        \item F16. (Aide en lignes de commande)
+        \item F20. (Taille du damier)
+        \item F21. (Mode blitz)
+        \item F22. (Durée du blitz)
+        \item F23. (Mode contest)
+        \item F24. (Mode IA)
+        \item F34. (Quitter et sauvegarder une partie)
+        \item F39. (Rejouer une partie)
+    \end{itemize}
+     \item Cette fonctionnalité aura pour responsabilité d'afficher un menu File permettant à l'utilisateur de lancer une partie, sauvegarder/charger une partie, quitter une partie, afficher l'aide et modifier les paramètres par défaut.
+     
+    \item On peut découper ce besoin en les sous-besoins suivants :
+
+    \begin{itemize}
+        \item New Game: Permet de lancer une nouvelle partie
+        \item Load Game : Permet de charger une partie enregistrée
+        \item  Save Game : Sauvegarder une partie dans un fichier
+        \item Quit : La partie s’arrête
+        \item Help : Affiche l'aide
+        \item Settings : Affiche les paramètres et permet au joueur de modifier les paramètres par défaut (mode de jeu : blitz/IA, ...)
+    \end{itemize}
+    
+    \item Afin de tester cette fonctionnalité, il faudra donc s'assurer que toutes les sous-fonctionnalités produisent l'effet prévu. La plupart de ces sous-fonctionnalités sont des fonctionnalités réutilisées donc déjà testées. Il suffira donc de tester visuellement que toutes les actions fonctionnent.
+\end{itemize}
+
+{\bfseries\underline{F48. Menu 'Game'}}
+\begin{itemize}
+    \item Développeur : Maxime GUILLON
+    \item Date : Mars Semaine 5
+    \item Besoin fonctionnel
+    \item Prérequis : 
+    \begin{itemize}
+        \item F35. (Sauvegarde de l'historique)
+        \item F36. (Naviguer dans l'historique)
+    \end{itemize}
+     \item Cette fonctionnalité aura pour responsabilité de permettre au joueur de demander un conseil de jeu via un bouton 'Hint', de naviguer dans l'historique (revenir en arrière/aller en avant)
+     
+    \item On peut découper ce besoin en les sous-besoins suivants :
+
+    \begin{itemize}
+        \item Affichage d'un conseil via Hint
+        \item Avancer dans l'historique
+        \item Reculer dans l'historique
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra montrer que le bouton Hint affiche bien un conseil. Il faudra aussi montrer que lorsque le joueur recule dans l'historique, cela correspond bien à son précédent coup, de même lorsqu'il avance.
+\end{itemize}
+
+\newpage
+
+{\bfseries\underline{F49. Menu 'About'}}
+\begin{itemize}
+    \item Développeur : Maxime GUILLON
+    \item Date : Mars Semaine 6
+    \item Besoin fonctionnel
+    \item Prérequis : F26. (Interface graphique)
+    \item Cette fonctionnalité aura pour responsabilité de permettre à l'utilisateur de consulter les informations du programme (version, auteur,...) via le clic sur le menu About.
+    
+    \item Afin de tester cette fonctionnalité, il suffit de simuler un clic sur le menu About et de vérifier que les informations retournées correspondent avec celles attendues.
+\end{itemize}
+
+{\bfseries\underline{F50. Affichage d'une partie en cours}}
+\begin{itemize}
+    \item Développeur : Maxime GUILLON
+    \item Date : Février Semaine 4
+    \item Besoin fonctionnel
+    \item Prérequis :
+    \begin{itemize}
+        \item F26. (Interface graphique)
+        \item F33. (Affichages des messages)
+    \end{itemize}
+    
+    \item Cette fonctionnalité aura pour responsabilité d'afficher une partie et de suivre son déroulement, ainsi que d'afficher les messages suivants paramétrés spécifiés (default, verbose, debug).
+
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes : 
+
+    \begin{itemize}
+        \item Affichage du plateau
+        \item Déplacement des pions
+        \item Prise de pions
+        \item Promotion de pions
+        \item Affichage des messages
+    \end{itemize}
+    
+    \item Afin de tester cette fonctionnalité, il faudra vérifier que les pions puissent se déplacer correctement, que les prises/promotions sont bien effectuées et que les messages affichés correspondent au paramètre spécifié par le joueur.
+ \end{itemize}
+
+{\bfseries\underline{F51. Affichage des coups joués}}
+\begin{itemize}
+    \item Développeur : Maxime GUILLON
+    \item Date : Mars Semaine 5
+    \item Besoin fonctionnel
+    \item Prérequis :
+    \begin{itemize}
+        \item F50. (Affichage d'une partie en cours)
+    \end{itemize}
+    
+    \item Cette fonctionnalité aura pour responsabilité d'afficher l'historique des coups joués lors de la partie en les numérotant.
+    
+    \item Afin de tester cette fonctionnalité, il faudra s'assurer que les coups affichés sont bien ceux qui ont été joués.
+ \end{itemize}
+
+ {\bfseries\underline{F52. Configuration d'une nouvelle partie}}
+\begin{itemize}
+    \item Développeur : Maxime GUILLON \&\& Yanis MAHDI
+    \item Date : Mars Semaine 7
+    \item Besoin fonctionnel
+    \item Prérequis : F47. (Menu 'File')
+    
+    \item Cette fonctionnalité aura pour responsabilité lors d'un lancement de partie d'afficher les paramètres d'une partie par défaut et de permettre au joueur de les modifier pour la prochaine partie. La partie sera ensuite lancée via un bouton start.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes : 
+
+    \begin{itemize}
+        \item Affichage du menu de modification 
+        \item Lancer une partie selon les paramétres fournit
+    \end{itemize}
+    
+    \item Afin de tester cette fonctionnalité, il faudra que tous les paramètres soient affichés. Que tous les paramètres sont modifiables et que la partie lancée correspondent à la partie configurée par l'utilisateur.
+ \end{itemize}
+
+\newpage
+ 
+\subsection{Joueur Artificiel}
+
+{\bfseries\underline{F53. Heuristique d’évaluation de position}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Mars Semaine 7
+    \item Besoin non fonctionnel
+    \item Prérequis : F54 (Algorithme de recherche Minimax), F55. ($\alpha \beta$ -pruning), F58 (Choix des heuristiques)
+
+    \item Cette fonctionnalité aura pour responsabilité d’attribuer un score à une position de jeu en fonction de plusieurs critères tels que le nombre et la position des pions et dames, les opportunités d’attaque et de défense, ainsi que le contrôle du centre du plateau.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Définition des critères d’évaluation
+        \item Implémentation d’une fonction retournant un score pour une position donnée
+        \item Test et ajustement des coefficients de pondération des critères
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra comparer les scores attribués à différentes positions et s’assurer qu’ils reflètent bien l’avantage ou le désavantage d’un joueur.
+\end{itemize}
+
+{\bfseries\underline{F54. Algorithme de recherche Minimax}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Mars Semaine 5
+    \item Besoin fonctionnel
+    \item Prérequis : F57 (Profondeur de recherche), F60. (Temps de réflexion borné)
+
+    \item Cette fonctionnalité aura pour responsabilité de parcourir l’arbre des coups possibles et de choisir le coup optimal en simulant les décisions des deux joueurs.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Implémentation de l’algorithme Minimax
+        \item Intégration de l’heuristique d’évaluation pour estimer la valeur des positions
+        \item Gestion de la profondeur de recherche
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra vérifier que l’IA joue des coups stratégiquement pertinents et comparer son comportement avec des décisions humaines.
+\end{itemize}
+
+{\bfseries\underline{F55. AlphaBeta-pruning}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Mars Semaine 6
+    \item Besoin fonctionnel
+    \item Prérequis : F11. (Gestion des options), F57 (Profondeur de recherche), F60. (Temps de réflexion borné)
+
+    \item Cette fonctionnalité aura pour responsabilité d’optimiser l’algorithme Minimax en éliminant les branches inutiles de l’arbre de recherche afin d’améliorer les performances.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Ajout des bornes alpha et bêta dans l’algorithme Minimax
+        \item Optimisation du parcours de l’arbre de recherche
+        \item Comparaison des performances avec et sans élagage
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra mesurer le temps d’exécution et le nombre de nœuds explorés avec et sans AlphaBeta-pruning, et vérifier que les résultats restent cohérents.
+\end{itemize}
+
+{\bfseries\underline{F56. Monte Carlo Tree Search (MCTS)}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Mars Semaine 6
+    \item Besoin fonctionnel
+    \item Prérequis : F11. (Gestion des options), F57 (Profondeur de recherche), F60. (Temps de réflexion borné)
+
+    \item Cette fonctionnalité aura pour responsabilité d’implémenter un algorithme alternatif de recherche basé sur des simulations aléatoires afin de choisir le meilleur coup.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Simulation de parties aléatoires à partir d’une position donnée
+        \item Calcul des statistiques pour chaque coup possible
+        \item Sélection du coup ayant le meilleur taux de victoire
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra comparer les performances de l’IA utilisant MCTS avec celles utilisant Minimax et évaluer sa compétitivité contre un joueur humain.
+\end{itemize}
+
+{\bfseries\underline{F57. Profondeur de recherche}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Mars Semaine 5
+    \item Besoin fonctionnel
+    \item Prérequis : F11. (Gestion des options)
+
+    \item Cette fonctionnalité aura pour responsabilité de permettre à l’utilisateur de définir la profondeur de recherche de l’algorithme d’IA via l’option \texttt{--ai-depth DEPTH}.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Ajout d’un paramètre réglable pour définir la profondeur de recherche
+        \item Adaptation de l’algorithme Minimax et AlphaBeta-pruning en fonction de la profondeur définie
+        \item Gestion des performances et de la mémoire selon la profondeur choisie
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra mesurer l’impact du paramètre sur le temps de calcul et la qualité des décisions de l’IA.
+\end{itemize}
+
+{\bfseries\underline{F58. Choix des heuristiques}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Mars Semaine 7
+    \item Besoin fonctionnel
+    \item Prérequis : F11. (Gestion des options), F53 (Heuristique d’évaluation de position)
+
+    \item Cette fonctionnalité aura pour responsabilité de permettre à l’utilisateur de choisir parmi plusieurs heuristiques d’évaluation via l’option \texttt{--ai-heuristic HEURISTIC}.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Implémentation de différentes heuristiques d’évaluation
+        \item Ajout d’une option pour sélectionner l’heuristique souhaitée
+        \item Comparaison des résultats obtenus avec chaque heuristique
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra vérifier que l’IA applique bien l’heuristique sélectionnée et analyser l’impact des différentes heuristiques sur la prise de décision.
+\end{itemize}
+
+{\bfseries\underline{F59. Heuristique de fin de partie}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Mars Semaine 7
+    \item Besoin non fonctionnel
+    \item Prérequis : F53. (Heuristique d’évaluation de position)
+
+    \item Cette fonctionnalité aura pour responsabilité d’optimiser l’évaluation des positions en fin de partie afin de prendre en compte des critères spécifiques aux derniers coups.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Définition des critères pertinents pour la fin de partie
+        \item Ajout d’une heuristique spécifique pour les positions proches de la fin du jeu
+        \item Test et validation des performances en fin de partie
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra analyser les choix de l’IA en fin de partie et s’assurer qu’ils permettent d’optimiser les chances de victoire.
+\end{itemize}
+
+{\bfseries\underline{F60. Temps de réflexion borné}}
+\begin{itemize}
+    \item Développeur : Nolan BOILLOT
+    \item Date : Mars Semaine 5
+    \item Besoin fonctionnel
+    \item Prérequis : F11. (Gestion des options)
+
+    \item Cette fonctionnalité aura pour responsabilité de limiter le temps de réflexion de l'algorithme de recherche grâce à l’option \texttt{--ai-time TIME}. Si le temps imparti est écoulé, l'IA devra jouer le meilleur coup trouvé jusqu'à présent.
+    \item On peut décomposer cette fonctionnalité en les sous-fonctionnalités suivantes :
+    \begin{itemize}
+        \item Implémentation d'un compteur de temps de réflexion
+        \item Interruption de l'algorithme lorsque le temps est écoulé
+        \item Récupération et exécution du meilleur coup trouvé avant la fin du temps imparti
+        \item Définition du temps par défaut à 5 secondes
+    \end{itemize}
+    \item Afin de tester cette fonctionnalité, il faudra :
+    \begin{itemize}
+        \item Vérifier que l'algorithme respecte la limite de temps imposée
+        \item Observer que l'IA joue un coup valide même si elle n'a pas terminé toute sa recherche
+        \item Tester différents paramètres de temps et analyser leur impact sur la qualité des décisions de l'IA
+    \end{itemize}
+\end{itemize}
+
+
+
+
+\begin{thebibliography}{99}
+
+\bibitem{browne2014} Cameron Browne, "Bitboard methods for games," \textit{ICGA Journal}, vol. 37, no. 2, pp. 67–84, June 2014.
+
+\bibitem{schaeffer2007} Jonathan Schaeffer, Neil Burch, Yngvi Björnsson, Akihiro Kishimoto, Martin Müller, Robert Lake, Paul Lu, and Steve Sutphen, "Checkers is solved," \textit{Science}, vol. 317, no. 5844, pp. 1518–1522, September 2007.
+
+\bibitem{ffjd} Règle Officielle du Jeu de la Dame disponible sur le site de la \href{http://www.ffjd.fr/Web/index.php?page=reglesdujeu}{Fédération Française de Jeu de Dames}
+
+\bibitem{ia} Site de l'UE \href{https://masterinfo.emi.u-bordeaux.fr/wiki/doku.php?id=ia}{Intelligence Artificielle} géré par \textbf{Akka Zemmari}
+\end{thebibliography}
+ 
+\end{document}
