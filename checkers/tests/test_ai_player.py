@@ -1,4 +1,4 @@
-from checkers.src import AIPlayer
+from checkers.src.AIPlayer import AIPlayer
 import pytest
 
 @pytest.fixture
