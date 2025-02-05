@@ -1,4 +1,4 @@
-from checkers.src import Board
+from checkers.src.Board import Board
 import pytest
 
 @pytest.fixture

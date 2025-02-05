@@ -1,4 +1,4 @@
-from checkers.src import GameConsole
+from checkers.src.GameConsole import GameConsole
 import pytest
 
 @pytest.fixture
