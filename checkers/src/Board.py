@@ -1,47 +1,56 @@
 class Board:
     def __init__(self, size: int = 8):
         """
-        Initialise un damier vide avec la taille spécifiée.
-        Par défaut, le plateau fait 8x8.
+        Initialise le damier avec des bitboards pour représenter les pièces.
         """
         self.size = size
-        self.grid = [["_" for _ in range(size)] for _ in range(size)]  # Remplissage temporaire
-        self.initialize_pieces()
+        
+    
+    @staticmethod
+    def bitboard_to_grid(bitboard: int, symbol: str, size: int) -> list:
+        """
+        Convertit un bitboard en une grille size x size avec le symbole donné pour les pièces.
+        """
+        binary = format(bitboard, f'0{size*size}b')  # Convertit en binaire (size*size bits)
+        grid = [[symbol if binary[i * size + j] == '1' else "_" for j in range(size)] for i in range(size)]
+        return grid
+    
+    def generate_board_display(self):
+        """
+        Génère une grille ASCII en fusionnant tous les bitboards.
+        """
+        board = [["_" for _ in range(self.size)] for _ in range(self.size)]
 
+        # Générer les grilles à partir des bitboards
+        white_pawns_grid = self.bitboard_to_grid(self.white_pawns, "o", self.size)
+        black_pawns_grid = self.bitboard_to_grid(self.black_pawns, "x", self.size)
+        white_queens_grid = self.bitboard_to_grid(self.white_queens, "O", self.size)
+        black_queens_grid = self.bitboard_to_grid(self.black_queens, "X", self.size)
+
+        for i in range(self.size):
+            for j in range(self.size):
+                if white_pawns_grid[i][j] != "_":
+                    board[i][j] = "o"
+                elif black_pawns_grid[i][j] != "_":
+                    board[i][j] = "x"
+                elif white_queens_grid[i][j] != "_":
+                    board[i][j] = "O"
+                elif black_queens_grid[i][j] != "_":
+                    board[i][j] = "X"
+
+        return board
     
     def display_board(self):
         """
-        Affiche le damier en mode ASCII.
+        Affiche le plateau avec les coordonnées.
         """
-        print("\n  " + " ".join(str(i) for i in range(self.size)))  # Affichage des numéros de colonne
-        for row_idx, row in enumerate(self.grid):
-            print(f"{row_idx} " + " ".join(row))  # Affichage des numéros de ligne et du contenu
+        board = self.generate_board_display()
+        print("\n  " + " ".join(str(i) for i in range(self.size)))  # Numéros de colonnes
+        for idx, row in enumerate(board):
+            print(f"{idx} " + " ".join(row))  # Affichage avec numéros de ligne
         print()
 
-
-
-    def initialize_pieces(self):
-        """
-        Initialise temporairement les pions sur le plateau (sans bitboard).
-        """
-
-        if self.size == 8 :
-            n = 3
-        elif self.size == 10:
-            n = 4
-        else : n = 5
-
-        for row in range(n):  # Trois premières lignes pour les noirs
-            for col in range(self.size):
-                if (row + col) % 2 == 0:  # Cases noires uniquement
-                    self.grid[row][col] = "x"
-        
-        for row in range(self.size - n, self.size):  # Trois dernières lignes pour les blancs
-            for col in range(self.size):
-                if (row + col) % 2 == 1:
-                    self.grid[row][col] = "o"
-
-
+# Test d'affichage du damier
 if __name__ == "__main__":
-    board = Board(10)
-    board.display_board()
+    board_instance = Board(size=10)  # Exemple avec un damier 10x10
+    board_instance.display_board()
