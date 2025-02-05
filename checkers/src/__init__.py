@@ -1,0 +1,11 @@
+"""Main module for myproject"""
+
+from .AIPlayer import AIPlayer
+from .Board import Board
+from .Game import Game
+from .GameConsole import GameConsole
+from .GameGUI import GameGUI
+from .Player import Player
+
+
+__version__ = "0.1.0"
