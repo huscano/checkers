@@ -1,35 +1,81 @@
 class Board:
-    def __init__(self):
-        # Initialize the bitboards (64 bits)
-        self.white_pawns = 0xAA55AA0000000000 # Initial position of white pawns 
-        self.black_pawns = 0x00000000000000AA55AA  # Initial position of black pawns 
-        self.white_queens = 0x0000000000000000  # No white queens at the beginning
-        self.black_queens = 0x0000000000000000  # No black queens at the beginning
+    def __init__(self, size=8):
+        self.size = size
+        self.white_pawns, self.black_pawns, self.white_queens, self.black_queens = self.initialize_board()
 
-    def display_bitboard(self,bitboard):
-        """Displays the 8x8 bitboard """
-        for i in range(8):
-            row=""
-            for j in range(8):
-                position = 1 << (i * 8 + j) # Compute the bit position
-                row += "1 " if (bitboard & position) else "0 " # Show "1" if the bit is set
-            print(row)
-        print("\n")
+    def initialize_board(self):
+        white_pawns = 0
+        black_pawns = 0
+        white_queens = 0
+        black_queens = 0
 
+        if self.size == 8:
+            white_pawns = 0xAA55AA0000000000
+            black_pawns = 0x00000000000000AA55AA
+        elif self.size == 10:
+            for row in range(4):  # 4 rows of pawns
+                for col in range(self.size):
+                    if (row + col) % 2 == 1:
+                        pos = row * self.size + col
+                        white_pawns |= (1 << pos)
+                    
+                    pos_black = (self.size * self.size - 1) - (row * self.size + col)
+                    if (row + col) % 2 == 1:
+                        black_pawns |= (1 << pos_black)
+        elif self.size == 12:
+            for row in range(5):  # 5 rows of pawns
+                for col in range(self.size):
+                    if (row + col) % 2 == 1:
+                        pos = row * self.size + col
+                        white_pawns |= (1 << pos)
+                    
+                    pos_black = (self.size * self.size - 1) - (row * self.size + col)
+                    if (row + col) % 2 == 1:
+                        black_pawns |= (1 << pos_black)
+        
+        return white_pawns, black_pawns, white_queens, black_queens
+
+    def bitboard_to_grid(self, bitboard: int, symbol: str) -> list:
+        """
+        Convertit un bitboard en une grille size x size avec le symbole donné pour les pièces.
+        """
+        binary = format(bitboard, f'0{self.size*self.size}b')  # Convertit en binaire (size*size bits)
+        grid = [[symbol if binary[i * self.size + j] == '1' else "_" for j in range(self.size)] for i in range(self.size)]
+        return grid
+    
+    def generate_board_display(self):
+        """
+        Génère une grille ASCII en fusionnant tous les bitboards.
+        """
+        board = [["_" for _ in range(self.size)] for _ in range(self.size)]
+
+        # Générer les grilles à partir des bitboards
+        white_pawns_grid = self.bitboard_to_grid(self.white_pawns, "o")
+        black_pawns_grid = self.bitboard_to_grid(self.black_pawns, "x")
+        white_queens_grid = self.bitboard_to_grid(self.white_queens, "O")
+        black_queens_grid = self.bitboard_to_grid(self.black_queens, "X")
+
+        for i in range(self.size):
+            for j in range(self.size):
+                if white_pawns_grid[i][j] != "_":
+                    board[i][j] = "o"
+                elif black_pawns_grid[i][j] != "_":
+                    board[i][j] = "x"
+                elif white_queens_grid[i][j] != "_":
+                    board[i][j] = "O"
+                elif black_queens_grid[i][j] != "_":
+                    board[i][j] = "X"
+
+        return board
+    
     def display_board(self):
-        """Displays the current state of the board"""
-        print("White Pawns:")
-        self.display_bitboard(self.white_pawns)
-        
-        print("Black Pawns:")
-        self.display_bitboard(self.black_pawns)
-        
-        print("White Queens:")
-        self.display_bitboard(self.white_queens)
-        
-        print("Black Queens:")
-        self.display_bitboard(self.black_queens)
+        """
+        Affiche le plateau avec les coordonnées.
+        """
+        board = self.generate_board_display()
+        print("\n  " + " ".join(str(i) for i in range(self.size)))  # Numéros de colonnes
+        for idx, row in enumerate(board):
+            print(f"{idx} " + " ".join(row))  # Affichage avec numéros de ligne
+        print()
 
-if __name__ == "__main__":
-    board = Board()
-    board.display_board()
+    
