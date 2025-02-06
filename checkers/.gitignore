@@ -209,3 +209,4 @@ cython_debug/
 ../reports/preliminary/*.aux
 *.out
 *.toc
+brouillon.txt
