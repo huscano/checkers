@@ -1,13 +1,13 @@
 class Board:
     def __init__(self, size=8):
         self.size = size
-        self.white_pawns, self.black_pawns = self.initialize_pawns()
-        self.white_queens = 0 
-        self.black_queens = 0
+        self.white_pawns, self.black_pawns, self.white_queens, self.black_queens = self.initialize_board()
 
-    def initialize_pawns(self):
+    def initialize_board(self):
         white_pawns = 0
         black_pawns = 0
+        white_queens = 0
+        black_queens = 0
 
         if self.size == 8:
             white_pawns = 0xAA55AA0000000000
@@ -33,32 +33,4 @@ class Board:
                     if (row + col) % 2 == 1:
                         black_pawns |= (1 << pos_black)
         
-        return white_pawns, black_pawns
-
-    def display_bitboard(self, bitboard):
-        for i in range(self.size):
-            row = ""
-            for j in range(self.size):
-                position = 1 << (i * self.size + j)
-                row += "1 " if (bitboard & position) else "0 "
-            print(row)
-        print("\n")
-
-    def display_board(self):
-        """Displays the current state of the board."""
-        print("White Pawns:")
-        self.display_bitboard(self.white_pawns)
-        
-        print("Black Pawns:")
-        self.display_bitboard(self.black_pawns)
-        
-        print("White Queens:")
-        self.display_bitboard(self.white_queens)
-        
-        print("Black Queens:")
-        self.display_bitboard(self.black_queens)
-
-if __name__ == "__main__":
-    size = int(input("Enter board size (8, 10, or 12): "))
-    board = Board(size)
-    board.display_board()
+        return white_pawns, black_pawns, white_queens, black_queens
