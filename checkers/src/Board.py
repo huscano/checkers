@@ -35,12 +35,12 @@ class Board:
         
         return white_pawns, black_pawns, white_queens, black_queens
 
-    def bitboard_to_grid(bitboard: int, symbol: str, size: int) -> list:
+    def bitboard_to_grid(self, bitboard: int, symbol: str) -> list:
         """
         Convertit un bitboard en une grille size x size avec le symbole donné pour les pièces.
         """
-        binary = format(bitboard, f'0{size*size}b')  # Convertit en binaire (size*size bits)
-        grid = [[symbol if binary[i * size + j] == '1' else "_" for j in range(size)] for i in range(size)]
+        binary = format(bitboard, f'0{self.size*self.size}b')  # Convertit en binaire (size*size bits)
+        grid = [[symbol if binary[i * self.size + j] == '1' else "_" for j in range(self.size)] for i in range(self.size)]
         return grid
     
     def generate_board_display(self):
@@ -50,10 +50,10 @@ class Board:
         board = [["_" for _ in range(self.size)] for _ in range(self.size)]
 
         # Générer les grilles à partir des bitboards
-        white_pawns_grid = self.bitboard_to_grid(self.white_pawns, "o", self.size)
-        black_pawns_grid = self.bitboard_to_grid(self.black_pawns, "x", self.size)
-        white_queens_grid = self.bitboard_to_grid(self.white_queens, "O", self.size)
-        black_queens_grid = self.bitboard_to_grid(self.black_queens, "X", self.size)
+        white_pawns_grid = self.bitboard_to_grid(self.white_pawns, "o")
+        black_pawns_grid = self.bitboard_to_grid(self.black_pawns, "x")
+        white_queens_grid = self.bitboard_to_grid(self.white_queens, "O")
+        black_queens_grid = self.bitboard_to_grid(self.black_queens, "X")
 
         for i in range(self.size):
             for j in range(self.size):
