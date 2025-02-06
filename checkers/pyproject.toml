@@ -22,7 +22,7 @@ dependencies = [
 
 [tool.pytest.ini_options]
 addopts = [ # Add options for pytest
-  "--cov=myproject",
+  "--cov=src",
   "--cov-report=html",
   "--cov-report=term",
   "--cov-branch",

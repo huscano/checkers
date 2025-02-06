@@ -1,4 +1,4 @@
-from checkers.src import GameGUI
+from checkers.src.GameGUI import GameGUI
 import pytest
 
 @pytest.fixture
