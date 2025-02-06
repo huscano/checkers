@@ -1,4 +1,4 @@
-from checkers.src import Player
+from checkers.src.Player import Player
 import pytest
 
 @pytest.fixture

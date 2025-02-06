@@ -1,4 +1,5 @@
-from checkers.src import Game
+from .Game import Game
+
 
 class GameConsole(Game):
     def __init__(self):
