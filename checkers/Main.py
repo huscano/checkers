@@ -2,13 +2,14 @@ import sys
 import argparse
 import src.Config as Config
 import src.Game as Game
+import src.Board as Board
 
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
 
 def main():
     args = parse_args()
-    
+    size = 8
     # Verify the order of the arguments
     # Should be: [OPTIONS] [FILENAME]
     if args.filename:
@@ -36,7 +37,7 @@ def main():
 
     if args.size:
         #TODO: Implement Size config
-        print("Size config is in development")
+        size = args.size
         if(Config.verbose):
             print("Board size set to:", args.size)
 
@@ -67,6 +68,8 @@ def main():
             print("Verbose: Load game from file:", args.filename)
     
     print("Launch the game")
+    board = Board(size)
+    board.display_board()
     sys.exit(EXIT_SUCCESS)
 
 def parse_args():
@@ -127,3 +130,4 @@ def get_version():
 
 if __name__ == "__main__":
     main()
+    
