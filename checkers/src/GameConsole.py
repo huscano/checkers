@@ -23,10 +23,19 @@ class GameConsole(Game):
             print("Help:")
             print("  q  - Quit the game")
             print("  h - Display this help message")
+        elif self.is_manoury_format(command):
+            print("Coup joué")
+            #Appel a la fonction manoury F28 avec les paramètres xx et yy (xx-yy)
+            #
+            #TO DO
+            #
         else:
             print(f"Unknown command: {command}")
 
-
+    #check si la commande est un coup a jouer
+    def is_manoury_format(self, command):
+        import re
+        return re.match(r'^\d{2}-\d{2}$', command) is not None
 
 if __name__ == "__main__":
     GameConsole()
