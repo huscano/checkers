@@ -34,14 +34,3 @@
 #
 #        mock_print.assert_any_call("Unknown command: unknown")
 
-
-
-###############################     F38     ############################################
-
-#def test_resign_command():
-#    with patch('builtins.input', side_effect=['r']), patch('builtins.print') as mock_print:
-#        with pytest.raises(SystemExit):
-#            GameConsole()
-#
-#        mock_print.assert_any_call("Game Over, Opponent Has Won !!")
-#
