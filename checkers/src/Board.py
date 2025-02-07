@@ -1,3 +1,5 @@
+from bitboard import move_piece
+
 class Board:
     def __init__(self, size=8):
         self.size = size
@@ -71,3 +73,16 @@ class Board:
                 number = "B"
             print(f"{number} " + " ".join(row))  # Display with row numbers
         print()
+    
+    def make_move(self, player: str, from_pos: int, to_pos: int):
+        """
+        Moves a piece from one position to another.
+        """
+        if player == "white":
+            if(self.white_pawns & (1 << from_pos)): # Check if a white pawn is at the from_pos
+                self.white_pawns = move_piece(self.white_pawns, from_pos, to_pos)
+        elif player == "black":
+            if(self.black_pawns & (1 << from_pos)): 
+                self.black_pawns = move_piece(self.black_pawns, from_pos, to_pos) # Check if a black pawn is at the from_pos
+        else:
+            print("Invalid player")

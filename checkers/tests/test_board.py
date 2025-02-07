@@ -83,3 +83,26 @@ def test_pawns_correct_positions(size, expected_positions):
     for row_idx, row in enumerate(expected_positions):
         actual_row = "".join(actual_grid[row_idx])
         assert actual_row == row, f"Mismatch on row {row_idx} for size {size}. Expected: {row}, Found: {actual_row}"
+
+def test_make_move():
+    board = Board(size=8)
+    from_pos = 12
+    to_pos = 20
+
+    initial_white_pawns = board.white_pawns
+
+    # Ensure the piece is present at the initial position
+    assert (initial_white_pawns & (1 << from_pos)) != 0, "ERROR: The piece is not at the starting position"
+
+    # Ensure the destination position is empty
+    assert (initial_white_pawns & (1 << to_pos)) == 0, "ERROR: The destination square is not empty before the move"
+
+    board.make_move("white", from_pos, to_pos)
+
+    updated_white_pawns = board.white_pawns # Get the updated white pawns bitboard
+
+    # Ensure the piece was removed from the old position
+    assert (updated_white_pawns & (1 << from_pos)) == 0, "ERROR: The piece was not removed from the old position"
+
+    # Ensure the piece was added to the new position
+    assert (updated_white_pawns & (1 << to_pos)) != 0, "ERROR: The piece was not added to the new position"
