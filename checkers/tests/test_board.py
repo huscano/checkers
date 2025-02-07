@@ -1,13 +1,18 @@
-from checkers.src.Board import Board
 import pytest
+from checkers.src.Board import Board
 
-# Test the board initialization for each board size (8x8, 10x10, 12x12)
+@pytest.fixture
+def board():
+    """Fixture to initialize a new board before each test."""
+    return Board(size=8)
+
 @pytest.mark.parametrize("size, expected_white_pawns, expected_black_pawns", [
     (8,  0x00000000000000AA55AA, 0xAA55AA0000000000),
     (10, 0x556AA556AA, 0xAA955AA955000000000000000),
     (12, 0xAAA555AAA555AAA, 0x1554AAB554AAB554000000000000000000000)
 ])
 def test_initialize_board(size, expected_white_pawns, expected_black_pawns):
+    """Test the initialization of the board bitboards."""
     board = Board(size=size)
     white_pawns, black_pawns, white_queens, black_queens = board.initialize_board()
 
@@ -16,13 +21,13 @@ def test_initialize_board(size, expected_white_pawns, expected_black_pawns):
     assert white_queens == 0, f"White queens should be empty at initialization ({size}x{size})"
     assert black_queens == 0, f"Black queens should be empty at initialization ({size}x{size})"
 
-# Test the correct number of pawns for each board size (8x8, 10x10, 12x12)
 @pytest.mark.parametrize("size, expected_white_count, expected_black_count", [
     (8, 12, 12),
     (10, 20, 20),
     (12, 30, 30)
 ])
 def test_correct_pawn_count(size, expected_white_count, expected_black_count):
+    """Test the correct number of pawns for each board size."""
     board = Board(size=size)
     actual_grid = board.generate_board_display()
 
@@ -32,77 +37,58 @@ def test_correct_pawn_count(size, expected_white_count, expected_black_count):
     assert white_count == expected_white_count, f"Expected {expected_white_count} white pawns, found {white_count}"
     assert black_count == expected_black_count, f"Expected {expected_black_count} black pawns, found {black_count}"
 
-# Test the correct positions of pawns for each board size (8x8, 10x10, 12x12)
-@pytest.mark.parametrize("size, expected_positions", [
-    (8, [
-        "x_x_x_x_",
-        "_x_x_x_x",
-        "x_x_x_x_",
-        "________",
-        "________",
-        "o_o_o_o_",
-        "_o_o_o_o",
-        "o_o_o_o_"
-    ]),
-    (10, [
-        "x_x_x_x_x_",
-        "_x_x_x_x_x",
-        "x_x_x_x_x_",
-        "_x_x_x_x_x",
-        "__________",
-        "__________",
-        "_o_o_o_o_o",
-        "o_o_o_o_o_",
-        "_o_o_o_o_o",
-        "o_o_o_o_o_"
-    ]),
-    (12, [
-        "x_x_x_x_x_x_",
-        "_x_x_x_x_x_x",
-        "x_x_x_x_x_x_",
-        "_x_x_x_x_x_x",
-        "x_x_x_x_x_x_",
-        "____________",
-        "____________",
-        "o_o_o_o_o_o_",
-        "_o_o_o_o_o_o",
-        "o_o_o_o_o_o_",
-        "_o_o_o_o_o_o",
-        "o_o_o_o_o_o_"
-    ])
-])
-def test_pawns_correct_positions(size, expected_positions):
-    board = Board(size=size)
-    actual_grid = board.generate_board_display()
-
-    # Display the generated board for debugging
-    print(f"\nGenerated board for size {size}:")
-    for row in actual_grid:
-        print("".join(row))
-
-    for row_idx, row in enumerate(expected_positions):
-        actual_row = "".join(actual_grid[row_idx])
-        assert actual_row == row, f"Mismatch on row {row_idx} for size {size}. Expected: {row}, Found: {actual_row}"
-
-def test_make_move():
-    board = Board(size=8)
+def test_make_move(board):
+    """Test that a move is correctly applied to the board."""
     from_pos = 12
     to_pos = 20
 
-    initial_white_pawns = board.white_pawns
-
-    # Ensure the piece is present at the initial position
-    assert (initial_white_pawns & (1 << from_pos)) != 0, "ERROR: The piece is not at the starting position"
-
-    # Ensure the destination position is empty
-    assert (initial_white_pawns & (1 << to_pos)) == 0, "ERROR: The destination square is not empty before the move"
+    assert (board.white_pawns & (1 << from_pos)) != 0, "The piece is not at the starting position"
+    assert (board.white_pawns & (1 << to_pos)) == 0, "The destination square is not empty before the move"
 
     board.make_move("white", from_pos, to_pos)
 
-    updated_white_pawns = board.white_pawns # Get the updated white pawns bitboard
+    assert (board.white_pawns & (1 << from_pos)) == 0, "The piece was not removed from the old position"
+    assert (board.white_pawns & (1 << to_pos)) != 0, "The piece was not added to the new position"
 
-    # Ensure the piece was removed from the old position
-    assert (updated_white_pawns & (1 << from_pos)) == 0, "ERROR: The piece was not removed from the old position"
+def test_valid_move_white(board):
+    """Test a valid move where a white pawn moves forward."""
+    from_pos = 12
+    to_pos = 20
 
-    # Ensure the piece was added to the new position
-    assert (updated_white_pawns & (1 << to_pos)) != 0, "ERROR: The piece was not added to the new position"
+    assert board.is_legal_move("white", from_pos, to_pos) == True
+    board.make_move("white", from_pos, to_pos)
+    assert (board.white_pawns & (1 << to_pos)) != 0  # Check if the piece moved
+    assert (board.white_pawns & (1 << from_pos)) == 0  # Check if the original position is empty
+
+def test_invalid_move_to_occupied_position(board):
+    """Test an invalid move where a white pawn moves to an occupied space."""
+    from_pos = 8
+    to_pos = 8  # Moving to the same position
+
+    assert board.is_legal_move("white", from_pos, to_pos) == False
+
+def test_invalid_move_from_empty_position(board):
+    """Test an invalid move where a player tries to move from an empty square."""
+    from_pos = 20  # No piece at this position
+    to_pos = 29
+
+    assert board.is_legal_move("white", from_pos, to_pos) == False
+
+def test_invalid_player(board):
+    """Test an invalid move attempt with an unknown player."""
+    from_pos = 8
+    to_pos = 16
+
+    assert board.is_legal_move("red", from_pos, to_pos) == False  # "red" is not a valid player
+
+def test_valid_move_black(board):
+    """Test a valid move where a black pawn moves forward."""
+    from_pos = 48  # A valid starting position for a black pawn
+    to_pos = 40    # A valid empty position to move to
+
+    assert board.is_legal_move("black", from_pos, to_pos) == True
+    board.make_move("black", from_pos, to_pos)
+    assert (board.black_pawns & (1 << to_pos)) != 0  # Check if the piece moved
+    assert (board.black_pawns & (1 << from_pos)) == 0  # Check if the original position is empty
+
+

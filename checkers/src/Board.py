@@ -1,4 +1,4 @@
-from bitboard import move_piece
+from bitboard import move_piece, remove_piece, add_piece
 
 class Board:
     def __init__(self, size=8):
@@ -7,7 +7,7 @@ class Board:
 
     def initialize_board(self):
         """
-        Intitialize the bitboards
+        Initialize the bitboards.
         """
         white_queens = 0
         black_queens = 0
@@ -31,7 +31,7 @@ class Board:
         binary = format(bitboard, f'0{self.size*self.size}b')  # Converts to binary (size*size bits)
         grid = [[symbol if binary[i * self.size + j] == '1' else "_" for j in range(self.size)] for i in range(self.size)]
         return grid
-    
+
     def generate_board_display(self):
         """
         Generates an ASCII grid by merging all bitboards.
@@ -56,7 +56,7 @@ class Board:
                     board[i][j] = "X"
 
         return board
-    
+
     def display_board(self):
         """
         Displays the board with coordinates.
@@ -73,16 +73,72 @@ class Board:
                 number = "B"
             print(f"{number} " + " ".join(row))  # Display with row numbers
         print()
-    
+
+    def is_legal_move(self, player: str, from_pos: int, to_pos: int) -> bool:
+        """
+        Checks if a move is legal:
+        - The starting position must contain a piece of the player.
+        - The target position must be empty.
+        - The move must be forward (pawns cannot move backwards).
+        - The move must be diagonal.
+        """
+        row_from = from_pos // self.size
+        col_from = from_pos % self.size
+        row_to = to_pos // self.size
+        col_to = to_pos % self.size
+
+        # Verify that the source position contains a valid piece
+        if player == "white":
+            if not (self.white_pawns & (1 << from_pos)):  # No white pawn at from_pos
+                return False
+            if row_to <= row_from:  # White pawns must move downward
+                return False
+        elif player == "black":
+            if not (self.black_pawns & (1 << from_pos)):  # No black pawn at from_pos
+                return False
+            if row_to >= row_from:  # Black pawns must move upward
+                return False
+        else:
+            return False  # Invalid player
+
+        # Ensure the destination is empty
+        if (self.white_pawns | self.black_pawns | self.white_queens | self.black_queens) & (1 << to_pos):
+            return False  # The target position is occupied
+
+        # Ensure the move is diagonal (column difference must be 1)
+        if abs(col_to - col_from) != 1:
+            return False
+
+        return True
+
+    def can_promote_pawn(self, player: str, pos: int):
+        """
+        Promotes a pawn to a queen if it reaches the last row.
+        """
+        row = pos // self.size  # Get row index
+
+        if player == "white" and row == self.size - 1:  # White reaches last row
+            self.white_pawns = remove_piece(self.white_pawns, pos)
+            self.white_queens = add_piece(self.white_queens, pos)
+            print(f"White pawn at position {pos} is promoted to a queen!")
+        elif player == "black" and row == 0:  # Black reaches first row
+            self.black_pawns = remove_piece(self.black_pawns, pos)
+            self.black_queens = add_piece(self.black_queens, pos)
+            print(f"Black pawn at position {pos} is promoted to a queen!")
+
     def make_move(self, player: str, from_pos: int, to_pos: int):
         """
-        Moves a piece from one position to another.
+        Moves a piece from one position to another if the move is legal.
         """
+        if not self.is_legal_move(player, from_pos, to_pos):
+            print("Illegal move")
+            return
+
         if player == "white":
-            if(self.white_pawns & (1 << from_pos)): # Check if a white pawn is at the from_pos
-                self.white_pawns = move_piece(self.white_pawns, from_pos, to_pos)
+            self.white_pawns = move_piece(self.white_pawns, from_pos, to_pos)
+            self.can_promote_pawn("white", to_pos) #if true, call the function to promote the pawn
         elif player == "black":
-            if(self.black_pawns & (1 << from_pos)): 
-                self.black_pawns = move_piece(self.black_pawns, from_pos, to_pos) # Check if a black pawn is at the from_pos
+            self.black_pawns = move_piece(self.black_pawns, from_pos, to_pos)
+            self.can_promote_pawn("black", to_pos) #if true, call the function to promote the pawn
         else:
             print("Invalid player")
