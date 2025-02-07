@@ -11,8 +11,8 @@ class Board:
         black_queens = 0
 
         if self.size == 8:
-            white_pawns = 0xAA55AA0000000000
-            black_pawns = 0x00000000000000AA55AA
+            white_pawns = 0x00000000000000AA55AA
+            black_pawns = 0xAA55AA0000000000
         elif self.size == 10:
             white_pawns = 0x556AA556AA
             black_pawns = 0xAA955AA955000000000000000  
