@@ -75,3 +75,24 @@ def test_merge_bitboards(white_pawns):
     black_pawns = bitboard.initialize_pawns(8, "black")
     combined = bitboard.merge_bitboards(white_pawns, black_pawns)
     assert combined == white_pawns | black_pawns
+
+def test_empty_position(white_pawns):
+ assert bitboard.empty_position(white_pawns, 8) == 0x55AA55AA55000000
+
+def test_empty_neighbors_in_each_direction(white_pawns):
+    empty_neighbors = bitboard.empty_neighbors_in_each_direction(white_pawns, [8 - 1, 8 + 1, -8 -1, -8+1], 8)
+    assert empty_neighbors == 0x55000000
+
+def test_ennemy_neighbors(white_pawns):
+    black_pawns = bitboard.initialize_pawns(8, "black")
+    
+    ennemy_neighbors = bitboard.enemy_neighbors_in_each_direction(white_pawns, [8 - 1, 8 + 1, -8 -1, -8+1], black_pawns)
+    assert ennemy_neighbors == 0x0
+
+    black_pawns = bitboard.move_piece(black_pawns, 62, 26)
+    ennemy_neighbors = bitboard.enemy_neighbors_in_each_direction(white_pawns, [8 - 1, 8 + 1, -8 -1, -8+1], black_pawns)
+    assert ennemy_neighbors == 0x4000000
+
+    ennemy_neighbors = bitboard.enemy_neighbors_in_each_direction(black_pawns, [8 - 1, 8 + 1, -8 -1, -8+1], white_pawns)
+    assert ennemy_neighbors == 0xA0000
+
