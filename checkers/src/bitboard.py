@@ -90,12 +90,11 @@ def empty_position(bitboard: int, size: int) -> int:
     """
     Returns the empty positions of the given bitboard.
     """
-    print(size)
     mask = checkers_mask(size)
     return ~bitboard & mask
 
 
-def empty_neighbors_in_each_direction(bitboard: int, direction: int, size: int) -> int:
+def empty_neighbors_in_each_direction(bitboard: int, direction: list, size: int) -> int:
     """
     Returns the empty neighbors of the given bitboard in each direction.
     """
@@ -109,7 +108,7 @@ def empty_neighbors_in_each_direction(bitboard: int, direction: int, size: int) 
             empty_neighbors |= (bitboard << -shift) & empty_position(bitboard, size)
     return empty_neighbors
 
-def enemy_neighbors_in_each_direction(bitboard: int, direction: int, enemy_bitboard: int) -> int:
+def enemy_neighbors_in_each_direction(bitboard: int, direction: list, enemy_bitboard: int) -> int:
     """
     Returns the enemy neighbors of the given bitboard in each direction.
     """
