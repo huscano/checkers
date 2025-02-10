@@ -90,3 +90,39 @@ def test_valid_move_black(board):
     board.make_move("black", from_pos, to_pos)
     assert (board.black_pawns & (1 << to_pos)) != 0  # Check if the piece moved
     assert (board.black_pawns & (1 << from_pos)) == 0  # Check if the original position is empty
+
+def test_promote_pawn(board):
+    """Test the promotion of a pawn to a queen."""
+
+     #Test on a white pawn (promotion)
+    from_pos = 17
+    to_pos = 63
+
+    board.make_move("white", from_pos, to_pos)
+    board.promote_pawn("white", to_pos)
+
+    assert (board.white_pawns & (1 << to_pos)) == 0  # The pawn should be removed
+    assert (board.white_queens & (1 << to_pos)) != 0  # The queen should be added
+
+    board.promote_pawn("white", 1) 
+    assert (board.white_pawns & (1 << 1)) != 0  # The pawn shouldn't be removed
+    assert (board.white_queens & (1 << 1)) == 0  # The queen shouldn't be added
+
+    #Test on a black pawn (promotion)
+
+    from_pos = 55
+    to_pos = 0
+
+    board.make_move("black", from_pos, to_pos)
+    board.promote_pawn("black", to_pos)
+
+    assert (board.black_pawns & (1 << to_pos)) == 0  # The pawn should be removed
+    assert (board.black_queens & (1 << to_pos)) != 0  # The queen should be added
+
+    board.promote_pawn("black", 56) 
+    assert (board.black_pawns & (1 << 56)) != 0  # The pawn shouldn't be removed
+    assert (board.black_queens & (1 << 56)) == 0  # The queen shouldn't be added
+
+    
+
+   

@@ -111,7 +111,7 @@ class Board:
 
         return True
 
-    def can_promote_pawn(self, player: str, pos: int):
+    def promote_pawn(self, player: str, pos: int):
         """
         Promotes a pawn to a queen if it reaches the last row.
         """
@@ -121,24 +121,29 @@ class Board:
             self.white_pawns = bitboard.remove_piece(self.white_pawns, pos)
             self.white_queens = bitboard.add_piece(self.white_queens, pos)
             print(f"White pawn at position {pos} is promoted to a queen!")
+            return True
         elif player == "black" and row == 0:  # Black reaches first row
             self.black_pawns = bitboard.remove_piece(self.black_pawns, pos)
             self.black_queens = bitboard.add_piece(self.black_queens, pos)
             print(f"Black pawn at position {pos} is promoted to a queen!")
+            return True
+        
+        return False
 
     def make_move(self, player: str, from_pos: int, to_pos: int):
         """
         Moves a piece from one position to another if the move is legal.
         """
-        if not self.is_legal_move(player, from_pos, to_pos):
-            print("Illegal move")
-            return
+        #TODO: ra rajouter dans la classe GAME (player)
+        #if not self.is_legal_move(player, from_pos, to_pos):
+        #    print("Illegal move")
+        #    return
 
         if player == "white":
             self.white_pawns = bitboard.move_piece(self.white_pawns, from_pos, to_pos)
-            self.can_promote_pawn("white", to_pos) #if true, call the function to promote the pawn
+            self.promote_pawn("white", to_pos) #if true, call the function to promote the pawn
         elif player == "black":
             self.black_pawns = bitboard.move_piece(self.black_pawns, from_pos, to_pos)
-            self.can_promote_pawn("black", to_pos) #if true, call the function to promote the pawn
+            self.promote_pawn("black", to_pos) #if true, call the function to promote the pawn
         else:
             print("Invalid player")
