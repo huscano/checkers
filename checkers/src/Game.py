@@ -1,5 +1,39 @@
+import Board
+import Player
+import AIPlayer
+
 class Game:
-    def __init__(self):
+    def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
+        """
+        Initializes a game with a board, players, and game state.
+
+        :param size: The size of the board.
+        :param blitz_mode: If the game is in blitz mode.
+        :param timer: The timer of the players in minutes if the game is in blitz mode.
+        :param ai_mode: If the game is in AI mode.
+        :param ai_color: The color of the AI player.
+        """
+        self.Board = Board(size)
+        self.blitz = blitz_mode
+        if(blitz_mode):
+            player_timer = timer
+        else:
+            player_timer = None
+        self.ai_mode = ai_mode
+        if(ai_mode):
+            if ai_color == "W":
+                self.Player1 = AIPlayer("white", player_timer)
+                self.Player2 = Player("black", player_timer)
+            if ai_color == "B":
+                self.Player1 = Player("white", player_timer)
+                self.Player2 = AIPlayer("black", player_timer)
+            if ai_color == "A":
+                self.Player1 = Player("white", player_timer)
+                self.Player2 = AIPlayer("black", player_timer)
+        else:
+            self.Player1 = Player("white", player_timer)
+            self.Player2 = Player("black", player_timer)
+
         self.game_state = {
             "current_player": None,  
             "time_J1": None,  
