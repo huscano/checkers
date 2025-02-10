@@ -60,6 +60,16 @@ def test_valid_move_white(board):
     assert (board.white_pawns & (1 << to_pos)) != 0  # Check if the piece moved
     assert (board.white_pawns & (1 << from_pos)) == 0  # Check if the original position is empty
 
+def test_valid_move_black(board):
+    """Test a valid move where a white pawn moves forward."""
+    from_pos = 40
+    to_pos = 25
+
+    assert board.is_legal_move("black", from_pos, to_pos) == True
+    board.make_move("black", from_pos, to_pos)
+    assert (board.black_pawns & (1 << to_pos)) != 0  # Check if the piece moved
+    assert (board.black_pawns & (1 << from_pos)) == 0  # Check if the original position is empty
+
 def test_invalid_move_to_occupied_position(board):
     """Test an invalid move where a white pawn moves to an occupied space."""
     from_pos = 8
@@ -67,12 +77,19 @@ def test_invalid_move_to_occupied_position(board):
 
     assert board.is_legal_move("white", from_pos, to_pos) == False
 
-def test_invalid_move_from_empty_position(board):
+def test_invalid_move_from_empty_position_white(board):
     """Test an invalid move where a player tries to move from an empty square."""
     from_pos = 20  # No piece at this position
     to_pos = 29
 
     assert board.is_legal_move("white", from_pos, to_pos) == False
+
+def test_invalid_move_from_empty_position_black(board):
+    """Test an invalid move where a player tries to move from an empty square."""
+    from_pos = 63  # No piece at this position
+    to_pos = 29
+
+    assert board.is_legal_move("black", from_pos, to_pos) == False
 
 def test_invalid_player(board):
     """Test an invalid move attempt with an unknown player."""
