@@ -17,3 +17,7 @@ class Player:
     def start_timer(self):
         # Start the timer
         pass
+
+
+    def print_player_info(self):
+        print(f"Player {self.color} with timer: {self.timer}")
