@@ -93,29 +93,28 @@ def empty_position(bitboard: int, size: int) -> int:
     mask = checkers_mask(size)
     return ~bitboard & mask
 
-
-def empty_neighbors_in_each_direction(bitboard: int, direction: list, size: int) -> int:
+def empty_neighbors_in_each_direction(bitboard: int, directions: dict, size: int, enemy_bitboard: int) -> int:
     """
     Returns the empty neighbors of the given bitboard in each direction.
     """
     if(Config.debug):
         print(f"Debug: Empty neighbors in each direction")
-    empty_neighbors = 0
-    for shift in direction:
+    empty_neighbors = {direction: 0 for direction in directions}
+    for direction, shift in directions.items():
         if shift > 0:
-            empty_neighbors |= (bitboard >> shift) & empty_position(bitboard, size)
+            empty_neighbors[direction] = (bitboard << shift) & empty_position(merge_bitboards(bitboard, enemy_bitboard), size)
         else:
-            empty_neighbors |= (bitboard << -shift) & empty_position(bitboard, size)
+            empty_neighbors[direction] = (bitboard >> -shift) & empty_position(merge_bitboards(bitboard, enemy_bitboard), size)
     return empty_neighbors
 
-def enemy_neighbors_in_each_direction(bitboard: int, direction: list, enemy_bitboard: int) -> int:
+def enemy_neighbors_in_each_direction(bitboard: int, directions: dict, enemy_bitboard: int) -> int:
     """
     Returns the enemy neighbors of the given bitboard in each direction.
     """
-    enemy_neighbors = 0
-    for shift in direction:
+    enemy_neighbors = {direction: 0 for direction in directions}
+    for direction, shift in directions.items():
         if shift > 0:
-            enemy_neighbors |= (bitboard >> shift) & enemy_bitboard
+            enemy_neighbors[direction] = (bitboard << shift) & enemy_bitboard
         else:
-            enemy_neighbors |= (bitboard << -shift) & enemy_bitboard
+            enemy_neighbors[direction] = (bitboard >> -shift) & enemy_bitboard
     return enemy_neighbors
