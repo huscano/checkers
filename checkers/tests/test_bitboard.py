@@ -1,0 +1,125 @@
+import pytest
+import checkers.src.bitboard as bitboard # type: ignore
+
+@pytest.mark.parametrize("size, expected_mask", [
+    (8, 0x55aa55aa55aa55aa),
+    (10, 0x556aa556aa556aa556aa556aa),
+    (12, 0x555aaa555aaa555aaa555aaa555aaa555aaa)
+])
+def test_checkers_mask(size, expected_mask):
+   mask = bitboard.checkers_mask(size)
+   assert mask == expected_mask, f"Expected mask {expected_mask}, but got {mask}"
+
+@pytest.mark.parametrize("size", [
+    (8), (10), (12)
+])
+def test_pawns_on_black_squares(size):
+    mask = bitboard.checkers_mask(size)
+    white_pawns = bitboard.initialize_pawns(size, "white")
+    black_pawns = bitboard.initialize_pawns(size, "black")
+
+    assert (white_pawns & ~mask) == 0, f"Error: White pawns are not on black squares on a {size}x{size} board"
+    assert (black_pawns & ~mask) == 0, f"Error: Black pawns are not on black squares on a {size}x{size} board"
+    assert white_pawns != black_pawns, "Error: White and black pawns overlap"
+
+@pytest.mark.parametrize("size", [
+    (8), (10), (12)
+])
+def test_pawns_good_placement(size):
+    white_pawns = bitboard.initialize_pawns(size, "white")
+    black_pawns = bitboard.initialize_pawns(size, "black")
+
+    for row in range(size):
+        for col in range(size):
+            if (row + col) % 2 == 1:
+                bit_position = row * size + col
+                if row < size / 2 - 1:
+                    assert white_pawns & (1 << bit_position) != 0, f"Error: White pawn missing at position {bit_position}"
+                    assert black_pawns & (1 << bit_position) == 0, f"Error: Black pawn at position {bit_position} on a {size}x{size} board"
+                elif row >= size / 2 + 1:
+                    assert black_pawns & (1 << bit_position) != 0, f"Error: Black pawn missing at position {bit_position}"
+                    assert white_pawns & (1 << bit_position) == 0, f"Error: White pawn at position {bit_position} on a {size}x{size} board"
+
+@pytest.fixture
+def white_pawns():
+    return bitboard.initialize_pawns(8, "white")
+
+def test_is_empty(white_pawns):
+    position_true = 0
+    position_false = 1
+    assert bitboard.is_empty(white_pawns, position_true) == True
+    assert bitboard.is_empty(white_pawns, position_false) == False
+
+def test_add_piece(white_pawns):
+    position = 0
+
+    assert bitboard.is_empty(white_pawns, position)
+    new_pawns = bitboard.add_piece(white_pawns, position)
+    assert not bitboard.is_empty(new_pawns, position)
+
+def test_remove_piece(white_pawns):
+    position = 0
+    new_pawns = bitboard.add_piece(white_pawns, position)
+    assert not bitboard.is_empty(new_pawns, position)
+    new_pawns = bitboard.remove_piece(new_pawns, position)
+    assert bitboard.is_empty(new_pawns, position)
+
+def test_move_piece(white_pawns):
+    from_pos = 1
+    to_pos = 0
+    assert not bitboard.is_empty(white_pawns, from_pos) and bitboard.is_empty(white_pawns, to_pos)
+    new_pawns = bitboard.move_piece(white_pawns, from_pos, to_pos)
+    assert bitboard.is_empty(new_pawns, from_pos) and not bitboard.is_empty(new_pawns, to_pos)
+
+def test_merge_bitboards(white_pawns):
+    black_pawns = bitboard.initialize_pawns(8, "black")
+    combined = bitboard.merge_bitboards(white_pawns, black_pawns)
+    assert combined == white_pawns | black_pawns
+
+def test_empty_position(white_pawns):
+ assert bitboard.empty_position(white_pawns, 8) == 0x55AA55AA55000000
+
+def test_empty_neighbors_in_each_direction(white_pawns):
+    directions = {
+        "NE": 8 - 1,  # 8 = size of the board
+        "NW": 8 + 1,
+        "SE": -8 - 1,
+        "SW": -8 + 1
+    }
+    black_pawns = bitboard.initialize_pawns(8, "black")
+    black_pawns = bitboard.move_piece(black_pawns, 62, 26)
+    empty_neighbors = bitboard.empty_neighbors_in_each_direction(white_pawns, directions, 8, black_pawns)
+    assert empty_neighbors["NE"] == 0x51000000  
+    assert empty_neighbors["NW"] == 0x50000000
+    assert empty_neighbors["SE"] == 0x0
+    assert empty_neighbors["SW"] == 0x0
+
+def test_ennemy_neighbors(white_pawns):
+    black_pawns = bitboard.initialize_pawns(8, "black")
+    
+    directions = {
+        "NE": 8 - 1,  # 8 = size of the board
+        "NW": 8 + 1,
+        "SE": -8 - 1,
+        "SW": -8 + 1
+    }
+    # No ennemy neighbors
+    ennemy_neighbors = bitboard.enemy_neighbors_in_each_direction(white_pawns, directions, black_pawns)
+    for direction, board in ennemy_neighbors.items():
+        assert board == 0x0
+
+    # Ennemy neighbors of white pawns
+    black_pawns = bitboard.move_piece(black_pawns, 62, 26)
+    ennemy_neighbors = bitboard.enemy_neighbors_in_each_direction(white_pawns, directions, black_pawns)
+    assert ennemy_neighbors["NE"] == 0x4000000
+    assert ennemy_neighbors["NW"] == 0x4000000
+    assert ennemy_neighbors["SE"] == 0x0
+    assert ennemy_neighbors["SW"] == 0x0
+
+    # Ennemy neighbors of black pawns
+    ennemy_neighbors = bitboard.enemy_neighbors_in_each_direction(black_pawns, directions, white_pawns)
+    assert ennemy_neighbors["NE"] == 0x0
+    assert ennemy_neighbors["NW"] == 0x0
+    assert ennemy_neighbors["SE"] == 0x20000
+    assert ennemy_neighbors["SW"] == 0x80000
+
