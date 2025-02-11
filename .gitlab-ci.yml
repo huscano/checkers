@@ -9,7 +9,9 @@ before_script:
 
 test:
   stage: test
+  tags:
+    - docker  # Ajout d'un espace après le tiret pour éviter une erreur
   script:
     - pytest --maxfail=1 --disable-warnings
   except:
-    - tags  # Test on all branches at every push on gitlab
+    - tags  # Test sur toutes les branches sauf les tags
