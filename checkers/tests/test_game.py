@@ -1,4 +1,4 @@
-from checkers.src.Game import Game
+from checkers.src.Game import Game, AIPlayer, Player
 
 import pytest
 
@@ -29,3 +29,35 @@ def test_add_game_state(game):
     assert game.game_state["bitboard_white_queen"] == "0x0000000000000000"
     assert game.game_state["bitboard_black_queen"] == "0x0000000000000000"
     assert game.game_state["historical"] == []
+
+@pytest.fixture
+def game_ai_white():
+    return Game(8, False, None, True, "W")
+
+@pytest.fixture
+def game_ai_black():
+    return Game(8, False, None, True, "B")
+
+@pytest.fixture
+def game_ai_any():
+    return Game(8, False, None, True, "A")
+
+def test_initialize_ai_player_white(game_ai_white):
+    assert isinstance(game_ai_white.Player1, AIPlayer)
+    assert isinstance(game_ai_white.Player2, Player)
+    assert game_ai_white.Player1.color == "white"
+    assert game_ai_white.Player2.color == "black"
+
+def test_initialize_ai_player_black(game_ai_black):
+    assert isinstance(game_ai_black.Player1, Player)
+    assert isinstance(game_ai_black.Player2, AIPlayer)
+    assert game_ai_black.Player1.color == "white"
+    assert game_ai_black.Player2.color == "black"
+
+def test_initialize_ai_player_any(game_ai_any):
+    assert isinstance(game_ai_any.Player1, Player)
+    assert isinstance(game_ai_any.Player2, AIPlayer)
+    assert game_ai_any.Player1.color == "white"
+    assert game_ai_any.Player2.color == "black"
+
+
