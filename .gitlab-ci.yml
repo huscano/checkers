@@ -1,17 +1,11 @@
-image: python:3.9  
-
-stages:
-  - test 
-
-before_script:
-  - pip install --upgrade pip
-  - pip install pytest
-
-test:
+pytest_test:
   stage: test
+  image: python:3.11
   tags:
-    - debian  # Ajout d'un espace après le tiret pour éviter une erreur
+    - Podman
+  before_script:
+    - pip install -e ./checkers/
   script:
-    - pytest --maxfail=1 --disable-warnings
-  except:
-    - tags  # Test sur toutes les branches sauf les tags
+    - cd checkers && pytest
+  only:
+    - branches
