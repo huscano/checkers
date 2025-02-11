@@ -26,9 +26,6 @@ class GameConsole(Game):
         elif self.is_manoury_format(command):
             print("Coup joué")
             #Appel a la fonction manoury F28 avec les paramètres xx et yy (xx-yy)
-            #
-            #TO DO
-            #
         else:
             print(f"Unknown command: {command}")
 
