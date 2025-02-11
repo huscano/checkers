@@ -24,6 +24,8 @@ class GameConsole(Game):
             print("  q  - Quit the game")
             print("  h - Display this help message")
         elif self.is_manoury_format(command):
+            xx, yy = map(int, command.split('-'))
+            #self.make_move(self, current xx, yy)
             print("Coup joué")
             #Appel a la fonction manoury F28 avec les paramètres xx et yy (xx-yy)
         else:
