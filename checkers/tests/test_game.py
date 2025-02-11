@@ -4,7 +4,7 @@ import pytest
 
 @pytest.fixture
 def game():
-    return Game()
+    return Game(8, False, None, False, None)
 
 def test_initialize_game(game): 
     assert game.game_state["historical"] == [] 
