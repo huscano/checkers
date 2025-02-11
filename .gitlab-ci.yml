@@ -5,7 +5,9 @@ pytest_test:
     - Podman
   before_script:
     - pip install -e ./checkers/
+    - pip install black
   script:
+    - black --check checkers/
     - cd checkers && pytest
   only:
     - branches
