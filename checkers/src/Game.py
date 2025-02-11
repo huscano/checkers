@@ -61,6 +61,7 @@ class Game:
         self.game_state["historical"] = historical
 
     def print_game_state(self):
+        # For testing purposes
         print("Board :")
         self.Board.display_board()
         print("Blitz mode :", self.blitz)

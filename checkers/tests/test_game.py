@@ -1,6 +1,8 @@
 from checkers.src.Game import Game, AIPlayer, Player
 
 import pytest
+import io
+import sys
 
 @pytest.fixture
 def game():
@@ -42,6 +44,10 @@ def game_ai_black():
 def game_ai_any():
     return Game(8, False, None, True, "A")
 
+@pytest.fixture
+def game_blitz():
+    return Game(8, True, 5, False, None)
+
 def test_initialize_ai_player_white(game_ai_white):
     assert isinstance(game_ai_white.Player1, AIPlayer)
     assert isinstance(game_ai_white.Player2, Player)
@@ -60,4 +66,6 @@ def test_initialize_ai_player_any(game_ai_any):
     assert game_ai_any.Player1.color == "white"
     assert game_ai_any.Player2.color == "black"
 
-
+def test_print_game_state(game_blitz):
+    game_blitz.print_game_state()
+    assert True
