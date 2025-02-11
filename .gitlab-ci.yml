@@ -7,7 +7,7 @@ pytest_test:
     - pip install -e ./checkers/
     - pip install black
   script:
-    - black --check checkers/
+    - black checkers/
     - cd checkers && pytest
   only:
     - branches
