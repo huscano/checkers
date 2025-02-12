@@ -6,7 +6,8 @@ from .Game import Game
 from .GameConsole import GameConsole
 from .GameGUI import GameGUI
 from .Player import Player
-
+from .Config import Config
+from .bitboard import Bitboard
 
 
 __version__ = "0.1.0"

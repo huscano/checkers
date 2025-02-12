@@ -1,10 +1,11 @@
-verbose = False
-debug = False
+class Config:
+    verbose = False
+    debug = False
 
-def set_verbose(value):
-    global verbose
-    verbose = value
+    @classmethod
+    def set_verbose(cls, value: bool):
+        cls.verbose = value
 
-def set_debug(value):
-    global debug
-    debug = value
+    @classmethod
+    def set_debug(cls, value: bool):
+        cls.debug = value

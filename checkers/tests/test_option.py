@@ -1,18 +1,29 @@
 """A test case to check the chechers module"""
 
-from unittest import result
 import pytest
 import sys
 import os
 import subprocess # To run the program
 from checkers.src import __version__
-from checkers.src.AIPlayer import AIPlayer
-from checkers.src.Player import Player
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-
-from checkers.Main import create_game # type: ignore
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))) # Add the parent directory to the path
+from src.Config import Config
+from checkers.Main import create_game, setup_config # type: ignore
 from argparse import Namespace
+
+@pytest.fixture(autouse=True)
+def reset_config():
+    """Réinitialiser Config seulement après le test."""
+    Config.set_verbose(False)
+    Config.set_debug(False)
+
+def test_duplicate_option():
+    result = subprocess.run(["python", "Main.py", "-v", "-v"], capture_output=True)
+    assert "Error: Argument --verbose is duplicated." in result.stderr.decode()
+    assert result.returncode == 1
+    result = subprocess.run(["python", "Main.py", "-d", "--debug"], capture_output=True)
+    assert "Error: Argument --debug is duplicated." in result.stderr.decode()
+    assert result.returncode == 1
 
 def test_option_order():
     result = subprocess.run(["python", "Main.py", "Filename", "-v", "-d"], capture_output=True)
@@ -44,21 +55,33 @@ def test_version():
     result = subprocess.run(["python", "Main.py"], capture_output=True)
     assert __version__ not in result.stdout.decode()
 
+
 def test_verbose():
-    result = subprocess.run(["python", "Main.py", "-v"], capture_output=True)
-    assert "Verbose mode activated" in result.stdout.decode()
-    result = subprocess.run(["python", "Main.py", "--verbose"], capture_output=True)
-    assert "Verbose mode activated" in result.stdout.decode()
-    result = subprocess.run(["python", "Main.py"], capture_output=True)
-    assert "Verbose mode activated" not in result.stdout.decode()
+    args = Namespace(verbose=True, debug=False)
+    setup_config(args)
+    print(f"BEFORE ASSERTION: Config.verbose = {Config.verbose}, Config.debug = {Config.debug}")  # Debug
+    assert Config.verbose == True
 
 def test_debug():
-    result = subprocess.run(["python", "Main.py", "-d"], capture_output=True)
-    assert "Debug mode activated" in result.stdout.decode()
-    result = subprocess.run(["python", "Main.py", "--debug"], capture_output=True)
-    assert "Debug mode activated" in result.stdout.decode()
-    result = subprocess.run(["python", "Main.py"], capture_output=True)
-    assert "Debug mode activated" not in result.stdout.decode()
+    args = Namespace(verbose=False, debug=True)
+    setup_config(args)
+    print(f"BEFORE ASSERTION: Config.verbose = {Config.verbose}, Config.debug = {Config.debug}")  # Debug
+    assert Config.debug == True
+
+def test_verbose_and_debug():
+    args = Namespace(verbose=True, debug=True)
+    setup_config(args)
+    print(f"AFTER CALLING setup_config: Config.verbose = {Config.verbose}, Config.debug = {Config.debug}")  # Debug
+    assert Config.verbose == True
+    assert Config.debug == True
+
+def test_no_verbose_and_debug():
+    args = Namespace(verbose=False, debug=False)
+    setup_config(args)
+    print(f"AFTER CALLING setup_config: Config.verbose = {Config.verbose}, Config.debug = {Config.debug}")  # Debug
+    assert Config.verbose == False
+    assert Config.debug == False
+
 
 def test_create_default_game():
     args = Namespace(size=None, blitz=False, time=None, contest=None, ai=None, filename=None, verbose=False, debug=False)
@@ -104,7 +127,6 @@ def test_create_game_ai_option():
     assert type(game.Player1).__name__ == "AIPlayer" and game.Player1.color == "white"
     assert type(game.Player2).__name__ == "Player" and game.Player2.color == "black"
 
-
     # AI is set to black color
     args = Namespace(size=None, blitz=False, time=None, contest=None, ai="B", filename=None, verbose=False, debug=False)
     game = create_game(args)
@@ -127,10 +149,12 @@ def test_create_game_ai_option_error(capsys):
     captured = capsys.readouterr()  # Capture the output
     assert "Error: AI color must be W, B or A" in captured.err
 
-def test_duplicate_option():
-    result = subprocess.run(["python", "Main.py", "-v", "-v"], capture_output=True)
-    assert "Error: Argument --verbose is duplicated." in result.stderr.decode()
-    assert result.returncode == 1
-    result = subprocess.run(["python", "Main.py", "-d", "--debug"], capture_output=True)
-    assert "Error: Argument --debug is duplicated." in result.stderr.decode()
-    assert result.returncode == 1
+def test_combine_options():
+    args = Namespace(size=10, blitz=True, time=10, contest=None, ai="W", filename=None, verbose=True, debug=True)
+    game = create_game(args)
+    assert game.Board.size == 10
+    assert game.blitz == True
+    assert game.Player1.timer == game.Player2.timer == 10
+    assert game.ai_mode == True
+    assert type(game.Player1).__name__ == "AIPlayer" and game.Player1.color == "white"
+    assert type(game.Player2).__name__ == "Player" and game.Player2.color == "black"

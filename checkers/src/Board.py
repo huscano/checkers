@@ -1,4 +1,4 @@
-import bitboard
+from .bitboard import Bitboard
 
 class Board:
     def __init__(self, size=8):
@@ -12,8 +12,8 @@ class Board:
         white_queens = 0
         black_queens = 0
         
-        white_pawns = bitboard.initialize_pawns(self.size, "white")
-        black_pawns = bitboard.initialize_pawns(self.size, "black")
+        white_pawns = Bitboard.initialize_pawns(self.size, "white")
+        black_pawns = Bitboard.initialize_pawns(self.size, "black")
         return white_pawns, black_pawns, white_queens, black_queens
 
     def bitboard_to_grid(self, bitboard: int, symbol: str) -> list:
@@ -86,12 +86,12 @@ class Board:
 
         # Verify that the source position contains a valid piece
         if player == "white":
-            if bitboard.is_empty(self.white_pawns, from_pos):  # No white pawn at from_pos
+            if Bitboard.is_empty(self.white_pawns, from_pos):  # No white pawn at from_pos
                 return False
             if row_to <= row_from:  # White pawns must move downward
                 return False
         elif player == "black":
-            if bitboard.is_empty(self.black_pawns, from_pos):  # No black pawn at from_pos
+            if Bitboard.is_empty(self.black_pawns, from_pos):  # No black pawn at from_pos
                 return False
             if row_to >= row_from:  # Black pawns must move upward
                 return False
@@ -99,10 +99,10 @@ class Board:
             return False  # Invalid player
 
         # Ensure the destination is empty
-        full_board = bitboard.merge_bitboards(self.white_pawns, self.black_pawns)
-        full_board = bitboard.merge_bitboards(full_board, self.white_queens)
-        full_board = bitboard.merge_bitboards(full_board, self.black_queens)
-        if (not bitboard.is_empty(full_board, to_pos)):
+        full_board = Bitboard.merge_bitboards(self.white_pawns, self.black_pawns)
+        full_board = Bitboard.merge_bitboards(full_board, self.white_queens)
+        full_board = Bitboard.merge_bitboards(full_board, self.black_queens)
+        if (not Bitboard.is_empty(full_board, to_pos)):
             return False  # The target position is occupied
 
         # Ensure the move is diagonal (column difference must be 1)
@@ -118,13 +118,13 @@ class Board:
         row = pos // self.size  # Get row index
 
         if player == "white" and row == self.size - 1:  # White reaches last row
-            self.white_pawns = bitboard.remove_piece(self.white_pawns, pos)
-            self.white_queens = bitboard.add_piece(self.white_queens, pos)
+            self.white_pawns = Bitboard.remove_piece(self.white_pawns, pos)
+            self.white_queens = Bitboard.add_piece(self.white_queens, pos)
             print(f"White pawn at position {pos} is promoted to a queen!")
             return True
         elif player == "black" and row == 0:  # Black reaches first row
-            self.black_pawns = bitboard.remove_piece(self.black_pawns, pos)
-            self.black_queens = bitboard.add_piece(self.black_queens, pos)
+            self.black_pawns = Bitboard.remove_piece(self.black_pawns, pos)
+            self.black_queens = Bitboard.add_piece(self.black_queens, pos)
             print(f"Black pawn at position {pos} is promoted to a queen!")
             return True
         
@@ -140,10 +140,10 @@ class Board:
         #    return
 
         if player == "white":
-            self.white_pawns = bitboard.move_piece(self.white_pawns, from_pos, to_pos)
+            self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
             self.promote_pawn("white", to_pos) #if true, call the function to promote the pawn
         elif player == "black":
-            self.black_pawns = bitboard.move_piece(self.black_pawns, from_pos, to_pos)
+            self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
             self.promote_pawn("black", to_pos) #if true, call the function to promote the pawn
         else:
             print("Invalid player")

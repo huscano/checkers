@@ -1,15 +1,16 @@
 import sys
 import argparse
-import src.Config as Config
+from src.Config import Config
 from src.Game import Game
 
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
 
 def main():
+    """Main function for the program."""
     try:
         args = parse_args()
-    except SystemExit:
+    except SystemExit:  # If there is an error in the arguments
         print_help()
         sys.exit(EXIT_FAILURE)
     
@@ -26,22 +27,27 @@ def main():
         sys.exit(EXIT_SUCCESS)
     
     if args.version:
-        get_version()
+        print_version()
         sys.exit(EXIT_SUCCESS)    
 
-    if args.verbose:
-        Config.set_verbose(True)
-        print("Verbose mode activated")
-
-    if args.debug:
-        Config.set_debug(True)
-        print("Debug mode activated")
+    setup_config(args)
 
     game = create_game(args)
     game.print_game_state()
     sys.exit(EXIT_SUCCESS)
 
+def setup_config(args: argparse.Namespace):
+    """Setup the configuration with the given arguments."""
+    if args.verbose:
+        Config.set_verbose(True)
+        print("Verbose mode activated")
+    
+    if args.debug:
+        Config.set_debug(True)
+        print("Debug mode activated")
+    
 def create_game(args: argparse.Namespace):
+    """Create a game with the given arguments."""
     # Default values
     size = 8
     blitz = False
@@ -50,12 +56,11 @@ def create_game(args: argparse.Namespace):
     ai = False
     ai_color = "W"
 
-
     if args.size:
         size = args.size
         if(Config.verbose):
-            print("Board size set to:", args.size)
-
+            print("Verbose: Board size set to:", args.size)
+    
     if args.blitz:
         if(Config.verbose):
             print("Verbose: Blitz mode activated")
@@ -83,7 +88,6 @@ def create_game(args: argparse.Namespace):
         ai = True
         ai_color = args.ai
     
-
     # Load game from file
     if args.filename:
         #TODO: Load game from file
@@ -95,6 +99,9 @@ def create_game(args: argparse.Namespace):
 
 
 def parse_args():
+    """Parse the arguments of the program with argparse with some customizations.
+       And check if there are duplicated arguments.
+    """
     parser = argparse.ArgumentParser(
         prog="checkers",
         description="Checkers game",
@@ -107,7 +114,6 @@ def parse_args():
     parser.add_argument("-d", "--debug", action="store_true", help="Enable debug.")
     
      # Game options
-    
     parser.add_argument("-s", "--size", type=int, choices=[8, 10, 12], help="Board size (8, 10 or 12).")
     parser.add_argument("-b", "--blitz", action="store_true", help="Enable blitz mode.")
     parser.add_argument("-t", "--time", type=int, help="Limit time for blitz mode (in minutes).")
@@ -147,13 +153,11 @@ def parse_args():
             print(f"Error: Argument {arg} is duplicated.", file=sys.stderr)
             sys.exit(EXIT_FAILURE)
         seen.add(arg)
-   
-        
+           
     return parser.parse_args()
 
-
-# Print the help message for the program
 def print_help():
+    """Print the help of the program."""
     print(
         """
 Usage : checkers [OPTIONS] [FILENAME]
@@ -174,8 +178,8 @@ FILENAME :
 """
     )
 
-# Get the version of the program
-def get_version():
+def print_version():
+    """Print the version of the program."""
     from src import __version__
     print(f"Checkers version {__version__}")
 
