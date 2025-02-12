@@ -15,8 +15,9 @@ class GameConsole(Game):
         Returns:
             int: Corresponding position in the bitboard.
         """
-        if manoury_number < 1 or manoury_number > 50:
-            raise ValueError("The Manoury number must be between 1 and 50.")
+        if manoury_number < 1 or manoury_number > (self.size*self.size) / 2:
+            print("The Manoury number must be between 1 and", (self.size*self.size) // 2)
+            return
         
         # dynamic mapping calculation
         manoury_to_bit = {}
@@ -25,7 +26,7 @@ class GameConsole(Game):
         
         for row in range(self.size):  # Route of lines
             for col in range(self.size):  # Column traversal
-                bit_position = total_cells - 1 - (row * self.board.size + col)  # Position in the bitboard
+                bit_position = total_cells - 1 - (row * self.size + col)  # Position in the bitboard
                 if (row + col) % 2 == 1:  # Black box only
                     if current_manoury <= 50:
                         manoury_to_bit[current_manoury] = bit_position
