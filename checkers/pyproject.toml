@@ -22,8 +22,15 @@ dependencies = [
 
 [tool.pytest.ini_options]
 addopts = [ # Add options for pytest
-  "--cov=src",
+  "--cov=.",
   "--cov-report=html",
   "--cov-report=term",
   "--cov-branch",
+]
+
+# Exclure le dossier tests du coverage
+[tool.coverage.run]
+omit = [
+  "tests/*",
+  "venv.py",
 ]

@@ -1,55 +1,36 @@
+import bitboard
+
 class Board:
     def __init__(self, size=8):
         self.size = size
         self.white_pawns, self.black_pawns, self.white_queens, self.black_queens = self.initialize_board()
 
     def initialize_board(self):
-        white_pawns = 0
-        black_pawns = 0
+        """
+        Initialize the bitboards.
+        """
         white_queens = 0
         black_queens = 0
-
-        if self.size == 8:
-            white_pawns = 0xAA55AA0000000000
-            black_pawns = 0x00000000000000AA55AA
-        elif self.size == 10:
-            for row in range(4):  # 4 rows of pawns
-                for col in range(self.size):
-                    if (row + col) % 2 == 1:
-                        pos = row * self.size + col
-                        white_pawns |= (1 << pos)
-                    
-                    pos_black = (self.size * self.size - 1) - (row * self.size + col)
-                    if (row + col) % 2 == 1:
-                        black_pawns |= (1 << pos_black)
-        elif self.size == 12:
-            for row in range(5):  # 5 rows of pawns
-                for col in range(self.size):
-                    if (row + col) % 2 == 1:
-                        pos = row * self.size + col
-                        white_pawns |= (1 << pos)
-                    
-                    pos_black = (self.size * self.size - 1) - (row * self.size + col)
-                    if (row + col) % 2 == 1:
-                        black_pawns |= (1 << pos_black)
         
+        white_pawns = bitboard.initialize_pawns(self.size, "white")
+        black_pawns = bitboard.initialize_pawns(self.size, "black")
         return white_pawns, black_pawns, white_queens, black_queens
 
     def bitboard_to_grid(self, bitboard: int, symbol: str) -> list:
         """
-        Convertit un bitboard en une grille size x size avec le symbole donné pour les pièces.
+        Converts a bitboard into a size x size grid with the given symbol for the pieces.
         """
-        binary = format(bitboard, f'0{self.size*self.size}b')  # Convertit en binaire (size*size bits)
+        binary = format(bitboard, f'0{self.size*self.size}b')  # Converts to binary (size*size bits)
         grid = [[symbol if binary[i * self.size + j] == '1' else "_" for j in range(self.size)] for i in range(self.size)]
         return grid
-    
+
     def generate_board_display(self):
         """
-        Génère une grille ASCII en fusionnant tous les bitboards.
+        Generates an ASCII grid by merging all bitboards.
         """
         board = [["_" for _ in range(self.size)] for _ in range(self.size)]
 
-        # Générer les grilles à partir des bitboards
+        # Generate grids from bitboards
         white_pawns_grid = self.bitboard_to_grid(self.white_pawns, "o")
         black_pawns_grid = self.bitboard_to_grid(self.black_pawns, "x")
         white_queens_grid = self.bitboard_to_grid(self.white_queens, "O")
@@ -67,15 +48,105 @@ class Board:
                     board[i][j] = "X"
 
         return board
-    
+
     def display_board(self):
         """
-        Affiche le plateau avec les coordonnées.
+        Displays the board with coordinates.
         """
         board = self.generate_board_display()
-        print("\n  " + " ".join(str(i) for i in range(self.size)))  # Numéros de colonnes
+        column_labels = [str(i) if i < 10 else chr(55 + i) for i in range(self.size)]
+        print("  " + " ".join(column_labels))  # Display with columns numbers
+            
         for idx, row in enumerate(board):
-            print(f"{idx} " + " ".join(row))  # Affichage avec numéros de ligne
+            number = idx
+            if idx == 10:
+                number = "A"
+            if idx == 11:
+                number = "B"
+            print(f"{number} " + " ".join(row))  # Display with row numbers
         print()
 
-    
+    def is_legal_move(self, player: str, from_pos: int, to_pos: int) -> bool:
+        """
+        Checks if a move is legal:
+        - The starting position must contain a piece of the player.
+        - The target position must be empty.
+        - The move must be forward (pawns cannot move backwards).
+        - The move must be diagonal.
+        """
+
+        # Verify that the positions are within the board
+        if(from_pos < 0 or from_pos >= self.size*self.size or to_pos < 0 or to_pos >= self.size*self.size):
+            return False
+
+        row_from = from_pos // self.size
+        col_from = from_pos % self.size
+        row_to = to_pos // self.size
+        col_to = to_pos % self.size
+
+        # Verify that the source position contains a valid piece
+        if player == "white":
+            if bitboard.is_empty(self.white_pawns, from_pos):  # No white pawn at from_pos
+                return False
+            if row_to <= row_from:  # White pawns must move downward
+                return False
+        elif player == "black":
+            if bitboard.is_empty(self.black_pawns, from_pos):  # No black pawn at from_pos
+                return False
+            if row_to >= row_from:  # Black pawns must move upward
+                return False
+        else:
+            return False  # Invalid player
+
+        # Ensure the destination is empty
+        full_board = bitboard.merge_bitboards(self.white_pawns, self.black_pawns)
+        full_board = bitboard.merge_bitboards(full_board, self.white_queens)
+        full_board = bitboard.merge_bitboards(full_board, self.black_queens)
+        if (not bitboard.is_empty(full_board, to_pos)):
+            return False  # The target position is occupied
+
+        # Ensure the move is diagonal (column difference must be 1)
+        if abs(col_to - col_from) != 1:
+            return False
+
+        return True
+
+    def promote_pawn(self, player: str, pos: int):
+        """
+        Promotes a pawn to a queen if it reaches the last row.
+        """
+        row = pos // self.size  # Get row index
+
+        if player == "white" and row == self.size - 1:  # White reaches last row
+            self.white_pawns = bitboard.remove_piece(self.white_pawns, pos)
+            self.white_queens = bitboard.add_piece(self.white_queens, pos)
+            print(f"White pawn at position {pos} is promoted to a queen!")
+            return True
+        elif player == "black" and row == 0:  # Black reaches first row
+            self.black_pawns = bitboard.remove_piece(self.black_pawns, pos)
+            self.black_queens = bitboard.add_piece(self.black_queens, pos)
+            print(f"Black pawn at position {pos} is promoted to a queen!")
+            return True
+        
+        return False
+
+    def make_move(self, player: str, from_pos: int, to_pos: int):
+        """
+        Moves a piece from one position to another if the move is legal.
+        """
+        #TODO: ra rajouter dans la classe GAME (player)
+        #if not self.is_legal_move(player, from_pos, to_pos):
+        #    print("Illegal move")
+        #    return
+
+        if from_pos == None or to_pos == None :
+            return 
+
+        if player == "white":
+            self.white_pawns = bitboard.move_piece(self.white_pawns, from_pos, to_pos)
+            self.promote_pawn("white", to_pos) #if true, call the function to promote the pawn
+        elif player == "black":
+            self.black_pawns = bitboard.move_piece(self.black_pawns, from_pos, to_pos)
+            self.promote_pawn("black", to_pos) #if true, call the function to promote the pawn
+        else:
+            print("Invalid player")

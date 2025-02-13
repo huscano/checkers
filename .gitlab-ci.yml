@@ -1,0 +1,13 @@
+pytest_test:
+  stage: test
+  image: python:3.11
+  tags:
+    - Podman
+  before_script:
+    - pip install -e ./checkers/
+    - pip install black
+  script:
+    - black checkers/
+    - cd checkers && pytest
+  only:
+    - branches
