@@ -39,6 +39,7 @@ class Game:
 
         # History of the game (moves played)
         self.historical = []
+        current_player = self.Player1 if self.Player1.color == "white" else self.Player2
 
         self.game_state = {
             "current_player": None,  
@@ -73,3 +74,6 @@ class Game:
         print("Ai mode :", self.ai_mode)
         print("Verbose mode :", Config.verbose)
         print("Debug mode :", Config.debug)
+
+    def get_current_player(self):
+        return self.current_player

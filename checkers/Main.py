@@ -1,5 +1,6 @@
 import sys
 import argparse
+from src.GameConsole import GameConsole
 from src.Config import Config
 from src.Game import Game
 
@@ -33,7 +34,7 @@ def main():
     setup_config(args)
 
     game = create_game(args)
-    game.print_game_state()
+    game.run()
     sys.exit(EXIT_SUCCESS)
 
 def setup_config(args: argparse.Namespace):
@@ -95,7 +96,7 @@ def create_game(args: argparse.Namespace):
             print("Verbose: Load game from file:", args.filename)
         print("Load game from file is in development")
     
-    return Game(size, blitz, time, ai, ai_color)
+    return GameConsole(size, blitz, time, ai, ai_color)
 
 
 def parse_args():

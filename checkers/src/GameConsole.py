@@ -2,10 +2,8 @@ from .Game import Game
 from .Board import Board
 
 class GameConsole(Game):
-    def __init__(self):
-        super().__init__()
-        self.board = Board()
-        self.run()
+    def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
+        super().__init__(size, blitz_mode, timer, ai_mode, ai_color)
 
 #loop UI
     def run(self):
@@ -25,10 +23,11 @@ class GameConsole(Game):
             print("  h - Display this help message")
         elif self.is_manoury_format(command):
             xx, yy = map(int, command.split('-'))
-            cur_pos = manoury_to_bit_position(self, xx)
-            next_pos = manoury_to_bit_position(self, yy)
-            self.make_move(self, self.currentplayer.color, cur_pos, next_pos)
+            cur_pos = self.manoury_to_bit_position(xx)
+            next_pos = self.manoury_to_bit_position(yy)
+            self.Board.make_move("black", cur_pos, next_pos)
             print("Coup joué : %d -> %d", (cur_pos, next_pos))
+            self.Board.display_board()
         else:
             print(f"Unknown command: {command}")
 
@@ -48,18 +47,18 @@ class GameConsole(Game):
         Returns:
             int: Corresponding position in the bitboard.
         """
-        if manoury_number < 1 or manoury_number > (self.size*self.size) / 2:
-            print("The Manoury number must be between 1 and", (self.size*self.size) // 2)
+        if manoury_number < 1 or manoury_number > (self.Board.size*self.Board.size) / 2:
+            print("The Manoury number must be between 1 and", (self.Board.size*self.Board.size) // 2)
             return
         
         # dynamic mapping calculation
         manoury_to_bit = {}
         current_manoury = 1
-        total_cells = self.size * self.size  # Total cells in bitboard
+        total_cells = self.Board.size * self.Board.size  # Total cells in bitboard
         
-        for row in range(self.size):  # Route of lines
-            for col in range(self.size):  # Column traversal
-                bit_position = total_cells - 1 - (row * self.size + col)  # Position in the bitboard
+        for row in range(self.Board.size):  # Route of lines
+            for col in range(self.Board.size):  # Column traversal
+                bit_position = total_cells - 1 - (row * self.Board.size + col)  # Position in the bitboard
                 if (row + col) % 2 == 1:  # Black box only
                     if current_manoury <= 50:
                         manoury_to_bit[current_manoury] = bit_position
