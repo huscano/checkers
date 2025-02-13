@@ -24,9 +24,11 @@ class GameConsole(Game):
             print("  q  - Quit the game")
             print("  h - Display this help message")
         elif self.is_manoury_format(command):
-            pos, next_pos = map(int, command.split('-'))
-            self.make_move(self, self.currentplayer.color, pos, next_pos)
-            print("Coup joué : %d -> %d" % (pos, next_pos))
+            xx, yy = map(int, command.split('-'))
+            cur_pos = manoury_to_bit_position(self, xx)
+            next_pos = manoury_to_bit_position(self, yy)
+            self.make_move(self, self.currentplayer.color, cur_pos, next_pos)
+            print("Coup joué : %d -> %d", (cur_pos, next_pos))
         else:
             print(f"Unknown command: {command}")
 
