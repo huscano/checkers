@@ -1,6 +1,7 @@
 from .Board import Board
 from .Player import Player
 from .AIPlayer import AIPlayer
+from .Config import Config
 
 class Game:
     def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
@@ -26,11 +27,11 @@ class Game:
             if ai_color == "W":
                 self.Player1 = AIPlayer("white", player_timer)
                 self.Player2 = Player("black", player_timer)
-            if ai_color == "B":
+            elif ai_color == "B":
                 self.Player1 = Player("white", player_timer)
                 self.Player2 = AIPlayer("black", player_timer)
-            if ai_color == "A":
-                self.Player1 = Player("white", player_timer)
+            elif ai_color == "A":
+                self.Player1 = AIPlayer("white", player_timer)
                 self.Player2 = AIPlayer("black", player_timer)
         else:
             self.Player1 = Player("white", player_timer)
@@ -70,3 +71,5 @@ class Game:
         print("Player 2 :")
         self.Player2.print_player_info()
         print("Ai mode :", self.ai_mode)
+        print("Verbose mode :", Config.verbose)
+        print("Debug mode :", Config.debug)

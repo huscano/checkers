@@ -1,4 +1,4 @@
-import bitboard
+from checkers.src.bitboard import Bitboard
 import pytest
 from checkers.src.Board import Board
 
@@ -43,11 +43,11 @@ def test_make_move(board):
     from_pos = 17
     to_pos = 24
 
-    assert (not bitboard.is_empty(board.white_pawns, from_pos)), "The piece is not at the starting position"
+    assert (not Bitboard.is_empty(board.white_pawns, from_pos)), "The piece is not at the starting position"
     assert (board.white_pawns & (1 << to_pos)) == 0, "The destination square is not empty before the move"
 
     board.make_move("white", from_pos, to_pos)
-    assert (bitboard.is_empty(board.white_pawns, from_pos)), "The piece was not removed from the old position"
+    assert (Bitboard.is_empty(board.white_pawns, from_pos)), "The piece was not removed from the old position"
     assert (board.white_pawns & (1 << to_pos)) != 0, "The piece was not added to the new position"
 
 def test_valid_move_white(board):
