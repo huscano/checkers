@@ -1,5 +1,5 @@
-from Game import Game
-from Board import Board
+from .Game import Game
+from .Board import Board
 
 class GameConsole(Game):
     def __init__(self):
@@ -25,7 +25,7 @@ class GameConsole(Game):
             print("  h - Display this help message")
         elif self.is_manoury_format(command):
             pos, next_pos = map(int, command.split('-'))
-            self.make_move(self, self.currentplayer.color, pos, next_pos)
+            self.Board.make_move(self, self.currentplayer.color, pos, next_pos)
             print("Coup joué : %d -> %d" % (pos, next_pos))
         else:
             print(f"Unknown command: {command}")
