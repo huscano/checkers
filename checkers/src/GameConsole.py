@@ -3,7 +3,6 @@ from Board import Board
 
 class GameConsole(Game):
     def __init__(self):
-<<<<<<< checkers/src/GameConsole.py
         super().__init__()
         self.board = Board()
         self.run()
@@ -67,7 +66,6 @@ class GameConsole(Game):
                         current_manoury += 1
 
         return manoury_to_bit[manoury_number]
->>>>>>> checkers/src/GameConsole.py
 
 if __name__ == "__main__":
     GameConsole()
