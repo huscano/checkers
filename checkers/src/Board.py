@@ -139,6 +139,9 @@ class Board:
         #    print("Illegal move")
         #    return
 
+        if from_pos == None or to_pos == None :
+            return 
+
         if player == "white":
             self.white_pawns = bitboard.move_piece(self.white_pawns, from_pos, to_pos)
             self.promote_pawn("white", to_pos) #if true, call the function to promote the pawn
