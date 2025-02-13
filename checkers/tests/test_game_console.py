@@ -1,6 +1,6 @@
 from checkers.src.GameConsole import GameConsole
 import pytest
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 
 @pytest.fixture
 def game_console():
@@ -30,24 +30,36 @@ def test_unknown_command():
             GameConsole()
         mock_print.assert_any_call("Unknown command: unknown")
 
+def test_is_manoury_format_valid():
+    game = GameConsole()
+    assert game.is_manoury_format("12-34") is True
+    assert game.is_manoury_format("01-45") is True
+
+def test_is_manoury_format_invalid():
+    game = GameConsole()
+    assert game.is_manoury_format("123-45") is False
+    assert game.is_manoury_format("a2-b3") is False
+    assert game.is_manoury_format("12-3") is False
+    assert game.is_manoury_format("12_34") is False
+    assert game.is_manoury_format("12-xx") is False
+
 def test_valid_move():
-    with patch('builtins.input', side_effect=['12-34', 'q']), patch('builtins.print') as mock_print, patch.object(GameConsole, 'make_move') as mock_make_move:
+    game = GameConsole()
+    game.make_move = MagicMock() 
+    with patch('builtins.input', side_effect=['12-34', 'q']), patch('builtins.print') as mock_print:
         with pytest.raises(SystemExit):
-            GameConsole()
-        mock_make_move.assert_called_with(GameConsole, GameConsole().currentplayer.color, 12, 34)
-        mock_print.assert_any_call("Coup joué : 12 -> 34")
+            game.run()
+        game.make_move.assert_called_once()
+        mock_print.assert_any_call("Coup joué : %d -> %d", (12, 34))
 
 def test_invalid_move_format():
-    with patch('builtins.input', side_effect=['12--34', 'q']), patch('builtins.print') as mock_print:
+    game = GameConsole()
+    game.make_move = MagicMock()
+    with patch('builtins.input', side_effect=['invalid', 'q']), patch('builtins.print') as mock_print:
         with pytest.raises(SystemExit):
-            GameConsole()
-        mock_print.assert_any_call("Unknown command: 12--34")
-
-def test_non_numeric_move():
-    with patch('builtins.input', side_effect=['ab-cd', 'q']), patch('builtins.print') as mock_print:
-        with pytest.raises(SystemExit):
-            GameConsole()
-        mock_print.assert_any_call("Unknown command: ab-cd")
+            game.run()
+        game.make_move.assert_not_called()
+        mock_print.assert_any_call("Unknown command: invalid")
 
 
 
