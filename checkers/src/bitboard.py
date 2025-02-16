@@ -73,11 +73,11 @@ class Bitboard:
         """
         Merge two given bitboards. 
 
-        :param bitboard: the bitboard you want to merge
-        :type bitboard: int
+        :param bitboard1: the bitboard you want to merge
+        :type bitboard1: int
 
-        :param bitboard: other bitboard you want to merge
-        :type bitboard: int
+        :param bitboard2: other bitboard you want to merge
+        :type bitboard2: int
 
         :return: One bitboard containing the two bitboards given merged
         :rtype: int
@@ -148,8 +148,8 @@ class Bitboard:
         :param bitboard: the bitboard you want to check
         :type bitboard: int
 
-        :param position: bitboard size (8, 10, 12)
-        :type position: int
+        :param size: bitboard size (8, 10, 12)
+        :type size: int
 
         :return: bitboard with the empty positions of the given bitboard.
         :rtype: int
@@ -157,9 +157,9 @@ class Bitboard:
         mask = Bitboard.checkers_mask(size)
         return ~bitboard & mask
 
-    def empty_neighbors_in_each_direction(bitboard: int, directions: dict, size: int, enemy_bitboard: int) -> int:
+    def empty_neighbors_in_each_direction(bitboard: int, directions: dict, size: int, enemy_bitboard: int) -> dict:
         """
-        Check for two givens bitboard (friend & enemy) empty neighbors in directions given
+        Check for two givens bitboard (friend & enemy) if for directions given on the friend board, no neighbors are present
 
         :param bitboard: the bitboard you want to check
         :type bitboard: int
@@ -175,8 +175,8 @@ class Bitboard:
         :param enemy_bitboard: the bitboard representing enemy pieces,
         :type enemy_bitboard: int
 
-        :return: bitboard representing the empty neighbors of the given bitboard in each direction.
-        :rtype: int
+        :return: A dictionary mapping each direction to a bitboard representing the empty neighbors of the given bitboard in each direction.
+        :rtype: dict[str, int]
         """
         if(Config.debug):
             print(f"Debug: Empty neighbors in each direction")
@@ -188,7 +188,7 @@ class Bitboard:
                 empty_neighbors[direction] = (bitboard >> -shift) & Bitboard.empty_position(Bitboard.merge_bitboards(bitboard, enemy_bitboard), size)
         return empty_neighbors
 
-    def enemy_neighbors_in_each_direction(bitboard: int, directions: dict, enemy_bitboard: int) -> int:
+    def enemy_neighbors_in_each_direction(bitboard: int, directions: dict, enemy_bitboard: int) -> dict:
         """
         Checks for two given boards (friends and enemies) if for directions given on the friend board, enemies are present
 
@@ -203,8 +203,8 @@ class Bitboard:
         :param enemy_bitboard: the bitboard representing enemy pieces,
         :type enemy_bitboard: int
 
-        :return: bitboard representing the enemy neighbors of the given bitboard in each direction.
-        :rtype: int
+        :return: A dictionary mapping each direction to a bitboard representing the enemy neighbors of the given bitboard in each direction.
+        :rtype: dict[str, int]
         """
         enemy_neighbors = {direction: 0 for direction in directions}
         for direction, shift in directions.items():
