@@ -1,3 +1,4 @@
+import os
 import sys
 import argparse
 from src.GameConsole import GameConsole
@@ -32,8 +33,17 @@ def main():
         sys.exit(EXIT_SUCCESS)    
 
     setup_config(args)
-
-    game = create_game(args)
+    if args.filename:
+        if(Config.verbose):
+            print("Verbose: Load game from file:", args.filename)
+        if not os.path.exists(args.filename):
+            print("Error: File not found.", file=sys.stderr)
+            print_help()
+            sys.exit(EXIT_FAILURE)
+            
+        game = GameConsole.load_game(args.filename, GameConsole)
+    else:
+        game = create_game(args)
     game.run()
     sys.exit(EXIT_SUCCESS)
 
@@ -88,14 +98,7 @@ def create_game(args: argparse.Namespace):
             sys.exit(EXIT_FAILURE)
         ai = True
         ai_color = args.ai
-    
-    # Load game from file
-    if args.filename:
-        #TODO: Load game from file
-        if(Config.verbose):
-            print("Verbose: Load game from file:", args.filename)
-        print("Load game from file is in development")
-    
+
     return GameConsole(size, blitz, time, ai, ai_color)
 
 
