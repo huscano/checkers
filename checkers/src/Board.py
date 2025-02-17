@@ -7,7 +7,10 @@ class Board:
 
     def initialize_board(self):
         """
-        Initialize the bitboards whith 0 on empty case and 1 on the case occupied by a piece.        
+        Initialize the bitboards whith 0 on empty case and 1 on the case occupied by a piece.    
+
+        :return: 4 bitboards(white pawn/queen and black pawn/quenn) representing the initial state of the game
+        :rtype: Bitboard, Bitboard, Bitboard, Bitboard    
         """
         white_queens = 0
         black_queens = 0
@@ -36,6 +39,9 @@ class Board:
     def generate_board_display(self):
         """
         Generates an ASCII grid by merging all bitboards. White pawn are reprensting by 'o', whith queen by 'O', black pawn by'x', black queen by 'X'.
+        
+        :return: a board representing the game with '_' on empty case, 'x' and 'o' for black and white pawn and 'X' and 'O' for black and white queen
+        :rtype: Board
         """
         board = [["_" for _ in range(self.size)] for _ in range(self.size)]
 
@@ -60,7 +66,7 @@ class Board:
 
     def display_board(self):
         """
-        Displays the board with coordinates.
+        Displays the current board with coordinates.
         """
         board = self.generate_board_display()
         column_labels = [str(i) if i < 10 else chr(55 + i) for i in range(self.size)]
@@ -142,6 +148,9 @@ class Board:
 
         :param pos: position where the piece need to go. The given position need to be the bit number not the manoury notation.
         :type pos: int
+
+        :return: True if the pawn is promote, False otherwise
+        :rtype: bool
         """
         row = pos // self.size  # Get row index
 
