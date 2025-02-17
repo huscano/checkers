@@ -1,16 +1,56 @@
 from checkers.src.GameConsole import GameConsole
+from checkers.src.Board import Board
 import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch
 
-@pytest.fixture
-def game_console():
-    return GameConsole()
+def test_process_command_quit():
+    console = GameConsole(10, False, None, False, "black")
+
+    with pytest.raises(SystemExit):  # On s'attend à ce que la commande "q" quitte le programme
+        console.process_command("q")
+
+def test_process_command_help(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    
+    console.process_command("h")
+    
+    # Capture la sortie du terminal
+    out, err = capfd.readouterr()
+    assert "Help:" in out
+    assert "q  - Quit the game" in out
+    assert "h - Display this help message" in out
+
+def test_process_command_unknown(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    
+    console.process_command("xyz")  # Commande inconnue
+    
+    out, err = capfd.readouterr()
+    assert "Unknown command: xyz" in out
 
 
+def test_is_manoury_format():
+    game_console = GameConsole(8,False,None,False,"white")
 
-###############################     F25     ############################################
+    assert game_console.is_manoury_format("12-34") == True
+    assert game_console.is_manoury_format("1-34") == False
+    assert game_console.is_manoury_format("ab-cd") == False
+    assert game_console.is_manoury_format("12_34") == False
+
+def test_manoury_to_bit_position():
+    game_console = GameConsole(10,False,None,False,"black")
+
+    assert game_console.manoury_to_bit_position(1) is not None
+    assert game_console.manoury_to_bit_position(50) is not None
+    assert game_console.manoury_to_bit_position(0) is None
+    assert game_console.manoury_to_bit_position(51) is None
 
 
+@patch.object(GameConsole, 'manoury_to_bit_position', return_value=42)
+@patch.object(Board, 'make_move') 
+def test_process_command_move(tmp_make_move, _):
+    console = GameConsole(10, False, None, False, "black")
 
+    console.process_command("12-34") #Simulate entering a move command
 
-########################################################################################
+    tmp_make_move.assert_called_once_with("black", 42, 42) #Ensure 'make_move' is called exactly once with the expected arguments
