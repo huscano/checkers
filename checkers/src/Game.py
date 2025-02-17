@@ -9,10 +9,20 @@ class Game:
         Initializes a game with a board, players, and game state.
 
         :param size: The size of the board.
+        :type size: int
+
         :param blitz_mode: If the game is in blitz mode.
+        :type blitz_mode: bool
+
         :param timer: The timer of the players in minutes if the game is in blitz mode.
+        :type timer: int
+
         :param ai_mode: If the game is in AI mode.
+        :type ai_mode: bool
+
         :param ai_color: The color of the AI player.
+        :type ai_color: str
+
         """
         self.Board = Board(size)
 
@@ -52,7 +62,36 @@ class Game:
             "historical": []  
         }
 
-    def add_game_state(self, cur_player, bitboard_white_pawn, bitboard_black_pawn, bitboard_white_queen, bitboard_black_queen, historical, time_J1=None, time_J2=None):
+    def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
+        """
+        Add a state in the game_state dict
+
+        :param cur_player: Current player (J1 or J2)
+        :type size: str
+
+        :param bitboard_white_pawn: The bitboard representing white pawn
+        :type bitboard_white_pawn: int
+
+        :param bitboard_black_pawn: The bitboard representing black pawn
+        :type bitboard_black_pawn: int
+
+        :param bitboard_white_queen: The bitboard representing white queen
+        :type bitboard_white_queen: int
+
+        :param bitboard_black_queen: The bitboard representing black queen
+        :type bitboard_black_queen: int
+
+        :param historical: history of shots played
+        :type historical: list
+
+        :param time_J1: time remaining to player 1 (if blitz mode is active, None otherwise)
+        :type time_J1: int
+
+        :param time_J2: time remaining to player 2 (if blitz mode is active, None otherwise)
+        :type time_J2: int
+
+
+        """
         self.game_state["current_player"] = cur_player
         self.game_state["time_J1"] = time_J1
         self.game_state["time_J2"] = time_J2
@@ -63,6 +102,10 @@ class Game:
         self.game_state["historical"] = historical
 
     def print_game_state(self):
+        """
+        Function only use for testing purpose
+        """
+        
         # For testing purposes
         print("Board :")
         self.Board.display_board()
@@ -76,4 +119,10 @@ class Game:
         print("Debug mode :", Config.debug)
 
     def get_current_player(self):
+        """
+        Return the current player
+
+        :return: current player
+        :rtype: Player
+        """
         return self.current_player

@@ -7,7 +7,10 @@ class Board:
 
     def initialize_board(self):
         """
-        Initialize the bitboards.
+        Initialize the bitboards whith 0 on empty case and 1 on the case occupied by a piece.    
+
+        :return: 4 bitboards(white pawn/queen and black pawn/quenn) representing the initial state of the game
+        :rtype: Bitboard, Bitboard, Bitboard, Bitboard    
         """
         white_queens = 0
         black_queens = 0
@@ -19,6 +22,15 @@ class Board:
     def bitboard_to_grid(self, bitboard: int, symbol: str) -> list:
         """
         Converts a bitboard into a size x size grid with the given symbol for the pieces.
+
+        :param bitboard: the bitboard you want  to convert into grid
+        :type bitboard: int
+
+        :param symbol: symbole that you want use to represent piece on the grid
+        :type symbol: str
+
+        :return: A list containing '_' on empty case and the symbol given on the case with a piece
+        :rtype: list
         """
         binary = format(bitboard, f'0{self.size*self.size}b')  # Converts to binary (size*size bits)
         grid = [[symbol if binary[i * self.size + j] == '1' else "_" for j in range(self.size)] for i in range(self.size)]
@@ -26,7 +38,10 @@ class Board:
 
     def generate_board_display(self):
         """
-        Generates an ASCII grid by merging all bitboards.
+        Generates an ASCII grid by merging all bitboards. White pawn are reprensting by 'o', whith queen by 'O', black pawn by'x', black queen by 'X'.
+        
+        :return: a board representing the game with '_' on empty case, 'x' and 'o' for black and white pawn and 'X' and 'O' for black and white queen
+        :rtype: Board
         """
         board = [["_" for _ in range(self.size)] for _ in range(self.size)]
 
@@ -51,7 +66,7 @@ class Board:
 
     def display_board(self):
         """
-        Displays the board with coordinates.
+        Displays the current board with coordinates.
         """
         board = self.generate_board_display()
         column_labels = [str(i) if i < 10 else chr(55 + i) for i in range(self.size)]
@@ -73,6 +88,19 @@ class Board:
         - The target position must be empty.
         - The move must be forward (pawns cannot move backwards).
         - The move must be diagonal.
+
+
+        :param player: The player (J1 or J2) which make the move
+        :type player: str
+
+        :param from_pos: position where the piece come from. The given position need to be the bit number not the manoury notation.
+        :type from_pos: int
+
+        :param to_pos: position where the piece need to go. The given position need to be the bit number not the manoury notation.
+        :type to_pos: int
+
+        :return: True if the move is legal, false otherwise
+        :rtype: bool
         """
 
         # Verify that the positions are within the board
@@ -114,6 +142,15 @@ class Board:
     def promote_pawn(self, player: str, pos: int):
         """
         Promotes a pawn to a queen if it reaches the last row.
+
+        :param player: The player (J1 or J2) which make the move
+        :type player: str
+
+        :param pos: position where the piece need to go. The given position need to be the bit number not the manoury notation.
+        :type pos: int
+
+        :return: True if the pawn is promote, False otherwise
+        :rtype: bool
         """
         row = pos // self.size  # Get row index
 
@@ -133,6 +170,15 @@ class Board:
     def make_move(self, player: str, from_pos: int, to_pos: int):
         """
         Moves a piece from one position to another if the move is legal.
+
+        :param player: The player (J1 or J2) which make the move
+        :type player: str
+
+        :param from_pos: position where the piece come from. The given position need to be the bit number not the manoury notation.
+        :type from_pos: int
+
+        :param to_pos: position where the piece need to go. The given position need to be the bit number not the manoury notation.
+        :type to_pos: int
         """
         #TODO: ra rajouter dans la classe GAME (player)
         #if not self.is_legal_move(player, from_pos, to_pos):
