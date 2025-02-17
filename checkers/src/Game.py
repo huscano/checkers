@@ -121,5 +121,8 @@ class Game:
     def get_current_player(self):
         """
         Return the current player
+
+        :return: current player
+        :rtype: Player
         """
         return self.current_player
