@@ -7,6 +7,8 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
+        self.Board.display_board()
+        print("Current player: ", self.current_player.color)
         while True:
             #self.display_board()
             command = input("Enter your command: ")
@@ -37,9 +39,10 @@ class GameConsole(Game):
             xx, yy = map(int, command.split('-'))
             cur_pos = self.manoury_to_bit_position(xx)
             next_pos = self.manoury_to_bit_position(yy)
-            self.Board.make_move("black", cur_pos, next_pos)
-            print("Coup joué : %d -> %d", (cur_pos, next_pos))
+            self.player_move(cur_pos, next_pos)
             self.Board.display_board()
+            print("Coup joué :" ,cur_pos ,"->", next_pos)
+            print("Current player: ", self.current_player.color)
         else:
             print(f"Unknown command: {command}")
 

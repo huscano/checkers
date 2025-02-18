@@ -49,7 +49,7 @@ class Game:
 
         # History of the game (moves played)
         self.historical = []
-        current_player = self.Player1 if self.Player1.color == "white" else self.Player2
+        self.current_player = self.Player1 if self.Player1.color == "white" else self.Player2
 
         self.game_state = {
             "current_player": None,  
@@ -61,6 +61,16 @@ class Game:
             "bitboard_black_queen": None,  
             "historical": []  
         }
+
+    def player_move(self, from_pos: int, to_pos: int ):
+        if not self.Board.is_legal_move(self.current_player.color, from_pos, to_pos):
+            print("Move is illegal")
+            return
+        self.Board.make_move(self.current_player.color, from_pos, to_pos)
+        self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+        
+        
+
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
         """
