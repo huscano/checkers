@@ -35,14 +35,17 @@ class GameConsole(Game):
             print("Help:")
             print("  q  - Quit the game")
             print("  h - Display this help message")
+            print("  xx-xx - Play a move")
         elif self.is_manoury_format(command):
             xx, yy = map(int, command.split('-'))
             cur_pos = self.manoury_to_bit_position(xx)
             next_pos = self.manoury_to_bit_position(yy)
             self.player_move(cur_pos, next_pos)
+            cur_color_player = self.get_current_player().color
+            self.Board.make_move(cur_color_player, cur_pos, next_pos)
+            self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
             self.Board.display_board()
-            print("Coup joué :" ,cur_pos ,"->", next_pos)
-            print("Current player: ", self.current_player.color)
+            print(f"{cur_color_player} a joué : {xx} -> {yy}")
         else:
             print(f"Unknown command: {command}")
 
