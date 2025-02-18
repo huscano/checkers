@@ -49,7 +49,7 @@ class Game:
 
         # History of the game (moves played)
         self.historical = []
-        current_player = self.Player1 if self.Player1.color == "white" else self.Player2
+        self.current_player = self.Player1 if self.Player1.color == "white" else self.Player2
 
         self.game_state = {
             "current_player": None,  

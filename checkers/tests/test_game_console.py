@@ -50,8 +50,8 @@ def test_manoury_to_bit_position():
 @patch.object(GameConsole, 'manoury_to_bit_position', return_value=42)
 @patch.object(Board, 'make_move') 
 def test_process_command_move(tmp_make_move, _):
-    console = GameConsole(10, False, None, False, "black")
+    console = GameConsole(10, False, None, False, "white")
 
     console.process_command("12-34") #Simulate entering a move command
 
-    tmp_make_move.assert_called_once_with("black", 42, 42) #Ensure 'make_move' is called exactly once with the expected arguments
+    tmp_make_move.assert_called_once_with("white", 42, 42) #Ensure 'make_move' is called exactly once with the expected arguments
