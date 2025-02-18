@@ -33,6 +33,7 @@ class GameConsole(Game):
             print("Help:")
             print("  q  - Quit the game")
             print("  h - Display this help message")
+            print("  xx-xx - Play a move")
         elif self.is_manoury_format(command):
             xx, yy = map(int, command.split('-'))
             cur_pos = self.manoury_to_bit_position(xx)
