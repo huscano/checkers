@@ -1,7 +1,7 @@
 from checkers.src.GameConsole import GameConsole
-from checkers.src.Board import Board
+from checkers.src.bitboard import Bitboard
 import pytest
-from unittest.mock import patch
+
 
 def test_process_command_quit():
     console = GameConsole(10, False, None, False, "black")
@@ -47,11 +47,11 @@ def test_manoury_to_bit_position():
     assert game_console.manoury_to_bit_position(51) is None
 
 
-@patch.object(GameConsole, 'manoury_to_bit_position', return_value=42)
-@patch.object(Board, 'make_move') 
-def test_process_command_move(tmp_make_move, _):
-    console = GameConsole(10, False, None, False, "white")
 
-    console.process_command("12-34") #Simulate entering a move command
+def test_process_command_move():
+    console = GameConsole(10, False, None, False, "black")
+    console.current_player = console.Player2
+    console.process_command("20-25") #Simulate entering a move command
 
-    tmp_make_move.assert_called_once_with("white", 42, 42) #Ensure 'make_move' is called exactly once with the expected arguments
+    assert Bitboard.is_empty(Bitboard.merge_bitboards(console.Board.black_pawns, console.Board.black_queens), 61)
+    assert not Bitboard.is_empty(Bitboard.merge_bitboards(console.Board.black_pawns, console.Board.black_queens), 50)
