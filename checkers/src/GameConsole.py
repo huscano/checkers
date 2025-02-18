@@ -28,6 +28,13 @@ class GameConsole(Game):
             self.Board.make_move("black", cur_pos, next_pos)
             print("Coup joué : %d -> %d", (cur_pos, next_pos))
             self.Board.display_board()
+        elif command == "s":
+            filename = input("Enter the name of the save file: ")
+            save_history = input("Do you want to save the history? (y/n): ")
+            if save_history == "y":
+                self.save_game(filename, True)
+            else:
+                self.save_game(filename, False)
         else:
             print(f"Unknown command: {command}")
 
