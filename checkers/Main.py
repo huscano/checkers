@@ -39,9 +39,10 @@ def main():
         if not os.path.exists(args.filename):
             print("Error: File not found.", file=sys.stderr)
             print_help()
-            sys.exit(EXIT_FAILURE)
-            
+            sys.exit(EXIT_FAILURE)    
         game = GameConsole.load_game(args.filename, GameConsole)
+        if game is None:
+            sys.exit(EXIT_FAILURE)
     else:
         game = create_game(args)
     game.run()
