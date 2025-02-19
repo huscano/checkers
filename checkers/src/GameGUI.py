@@ -33,13 +33,17 @@ class GameGUI(Gtk.Window, Game):
         self.show_all()
 
     def run(self):
+        """
+        Use to show the graphic window
+        """
         Gtk.main()
 
 
     def display_grid(self):
-        """Affiche le damier en ajoutant des zones de dessin pour chaque case."""
+        """
+        Display the grid depending in the current game state
+        """
         cell_size = 60  # Taille d'une cellule
-        size = 8
 
         for row in range(self.Board.size):
             for col in range(self.Board.size):
