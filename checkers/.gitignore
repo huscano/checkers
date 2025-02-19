@@ -210,3 +210,6 @@ cython_debug/
 *.out
 *.toc
 brouillon.txt
+
+# Saves directory
+saves*

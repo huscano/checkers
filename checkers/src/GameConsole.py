@@ -7,6 +7,8 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
+        self.Board.display_board()
+        print("Current player: ", self.current_player.color)
         while True:
             #self.display_board()
             command = input("Enter your command: ")
@@ -38,9 +40,19 @@ class GameConsole(Game):
             xx, yy = map(int, command.split('-'))
             cur_pos = self.manoury_to_bit_position(xx)
             next_pos = self.manoury_to_bit_position(yy)
-            self.Board.make_move("black", cur_pos, next_pos)
-            print("Coup joué : %d -> %d", (cur_pos, next_pos))
+            self.player_move(cur_pos, next_pos)
+            cur_color_player = self.current_player.color
+            self.Board.make_move(cur_color_player, cur_pos, next_pos)
+            self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
             self.Board.display_board()
+            print(f"{cur_color_player} a joué : {xx} -> {yy}")
+        elif command == "s":
+            filename = input("Enter the name of the save file: ")
+            save_history = input("Do you want to save the history? (y/n): ")
+            if save_history == "y":
+                self.save_game(filename, True)
+            else:
+                self.save_game(filename, False)
         else:
             print(f"Unknown command: {command}")
 

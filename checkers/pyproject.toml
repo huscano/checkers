@@ -34,5 +34,5 @@ addopts = [ # Add options for pytest
 [tool.coverage.run]
 omit = [
   "tests/*",
-  "venv.py",
+  "install_venv.py",
 ]

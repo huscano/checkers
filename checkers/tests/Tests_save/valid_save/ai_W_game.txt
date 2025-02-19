@@ -1,0 +1,14 @@
+# Save File
+black # Current player
+# AI mode
+W # AI color
+Board :
+_ x _ x _ x _ x
+x _ x _ x _ x _
+_ x _ x _ x _ x
+_ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _
+o _ o _ o _ o _
+_ o _ o _ o _ o
+o _ o _ o _ o _
+# End of Board

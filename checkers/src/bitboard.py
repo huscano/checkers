@@ -213,3 +213,27 @@ class Bitboard:
             else:
                 enemy_neighbors[direction] = (bitboard >> -shift) & enemy_bitboard
         return enemy_neighbors
+
+    def grid_to_bitboard(grid: list[list[str]], symbol: str, size: int) -> int:
+        """
+        Converts the given symbol representation of the board to a bitboard.
+
+        :param grid: A 2D list representing the board.
+        :type grid: list[list[str]]
+
+        :param symbol: The symbol to convert to a bitboard. "o" for white pawns, "x" for black pawns, "O" for white queens, "X" for black queens.
+        :type symbol: str
+
+        :param size: The size of the board.
+        :type size: int
+
+        :return: The bitboard representing the given symbol.
+        :rtype: int
+        """        
+        bitboard = 0
+        for i in range(size):
+            for j in range(size):
+                if grid[i][j] == symbol:
+                    bit_position = (size - 1 - i) * size + (size - 1 - j)
+                    bitboard |= (1 << bit_position)
+        return bitboard
