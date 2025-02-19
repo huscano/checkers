@@ -10,6 +10,7 @@ EXIT_FAILURE = 1
 
 def main():
     """Main function for the program."""
+    
     try:
         args = parse_args()
     except SystemExit:  # If there is an error in the arguments
@@ -32,7 +33,11 @@ def main():
         print_version()
         sys.exit(EXIT_SUCCESS)    
 
+    # Load the default params from .chekersrc
+    Config.load_config()
+    
     setup_config(args)
+
     if args.filename:
         if(Config.verbose):
             print("Verbose: Load game from file:", args.filename)
@@ -58,15 +63,21 @@ def setup_config(args: argparse.Namespace):
         Config.set_debug(True)
         print("Debug mode activated")
     
+
+    
 def create_game(args: argparse.Namespace):
     """Create a game with the given arguments."""
     # Default values
-    size = 8
-    blitz = False
-    time = 30
-    contest = False
+    size = Config.size
+    blitz = Config.blitz
+    time = Config.time
     ai = False
-    ai_color = "W"
+    ai_color = Config.ai_color
+    print(ai_color)
+    if ai_color is not None:
+        print("aaa")
+        ai = True
+    
 
     if args.size:
         size = args.size
@@ -99,7 +110,6 @@ def create_game(args: argparse.Namespace):
             sys.exit(EXIT_FAILURE)
         ai = True
         ai_color = args.ai
-
     return GameConsole(size, blitz, time, ai, ai_color)
 
 

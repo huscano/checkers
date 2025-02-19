@@ -1,0 +1,10 @@
+[Default]
+size = 10
+blitz = True
+time = 20
+ai_color = A
+ai-mode = minimax
+ai-depth = 3
+ai-heuristic = default
+ai-time = 5
+ai-level = medium
