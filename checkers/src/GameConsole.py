@@ -41,7 +41,7 @@ class GameConsole(Game):
             cur_pos = self.manoury_to_bit_position(xx)
             next_pos = self.manoury_to_bit_position(yy)
             self.player_move(cur_pos, next_pos)
-            cur_color_player = self.get_current_player().color
+            cur_color_player = self.current_player.color
             self.Board.make_move(cur_color_player, cur_pos, next_pos)
             self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
             self.Board.display_board()
