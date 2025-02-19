@@ -16,11 +16,16 @@ def main():
         print_help()
         sys.exit(EXIT_FAILURE)
     
-    # Verify the order of the arguments
-    # Should be: [OPTIONS] [FILENAME]
+    # Check that the filename is the only argument used
     if args.filename:
-        if len(sys.argv) > 2 and sys.argv[-1] != args.filename:
-            print("Error: The filename must be the last argument.", file=sys.stderr)
+        if len(sys.argv) > 2:
+            print("Error: The filename must not be accompanied by any other arguments.", file=sys.stderr)
+            print_help()
+            sys.exit(EXIT_FAILURE)
+    # Same for the contest mode
+    if args.contest:
+        if len(sys.argv) > 3:
+            print("Error: The contest mode must not be accompanied by any other arguments.", file=sys.stderr)
             print_help()
             sys.exit(EXIT_FAILURE)
     
@@ -33,18 +38,10 @@ def main():
         sys.exit(EXIT_SUCCESS)    
 
     setup_config(args)
-    if args.filename:
-        if(Config.verbose):
-            print("Verbose: Load game from file:", args.filename)
-        if not os.path.exists(args.filename):
-            print("Error: File not found.", file=sys.stderr)
-            print_help()
-            sys.exit(EXIT_FAILURE)    
-        game = GameConsole.load_game(args.filename, GameConsole)
-        if game is None:
-            sys.exit(EXIT_FAILURE)
-    else:
-        game = create_game(args)
+    game = create_game(args)
+    if game is None:
+        print_help()
+        sys.exit(EXIT_FAILURE)
     game.run()
     sys.exit(EXIT_SUCCESS)
 
@@ -57,9 +54,32 @@ def setup_config(args: argparse.Namespace):
     if args.debug:
         Config.set_debug(True)
         print("Debug mode activated")
-    
+
+
 def create_game(args: argparse.Namespace):
     """Create a game with the given arguments."""
+    if args.filename:
+        if(Config.verbose):
+            print("Verbose: Load game from file:", args.filename)
+        if not os.path.exists(args.filename):
+            print("Error: File not found.", file=sys.stderr)
+            return None    
+        game = GameConsole.load_game(args.filename, GameConsole)
+        if game is None:
+            return None
+        return game
+    elif args.contest:
+        if(Config.verbose):
+            print("Verbose: Contest mode activated from file:", args.contest)
+        if not os.path.exists(args.contest):
+            print("Error: File not found.", file=sys.stderr)
+            return None
+        game = GameConsole.load_game(args.contest, GameConsole)
+        if game is None:
+            return None
+        game.contest = True
+        return game
+    
     # Default values
     size = 8
     blitz = False
@@ -84,11 +104,6 @@ def create_game(args: argparse.Namespace):
 
     if args.time and not args.blitz:
             print("Error: -t/--time can only be used with -b/--blitz", file=sys.stderr)
-    
-    if args.contest:
-        #TODO: Contest mode
-        print("Contest mode is in development")
-        print("Contest:", args.contest)
     
     if args.ai:
         if(Config.verbose):
@@ -125,7 +140,7 @@ def parse_args():
     parser.add_argument("-c", "--contest", type=str, help="Launch Contest mode with filename.")
 
     # AI options
-    parser.add_argument("-a", "--ai", nargs="?", choices=["W", "B", "A"], type=str, help="To play against AI (W, B ou A).")
+    parser.add_argument("-a", "--ai", choices=["W", "B", "A"], type=str, help="To play against AI (W, B ou A).")
 
     # Filename
     parser.add_argument("filename", nargs="?", type=str, help="Load a game from a save file")
@@ -142,7 +157,6 @@ def parse_args():
         "-c": "--contest",
         "-a": "--ai",
     }
-
     # replace short options by long options
     normalized_args = []
     for arg in sys.argv[1:]:

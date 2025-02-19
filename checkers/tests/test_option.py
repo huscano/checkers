@@ -13,7 +13,6 @@ from argparse import Namespace
 
 @pytest.fixture(autouse=True)
 def reset_config():
-    """Réinitialiser Config seulement après le test."""
     Config.set_verbose(False)
     Config.set_debug(False)
 
@@ -25,15 +24,17 @@ def test_duplicate_option():
     assert "Error: Argument --debug is duplicated." in result.stderr.decode()
     assert result.returncode == 1
 
-def test_option_order():
+def test_option_file():
     result = subprocess.run(["python", "Main.py", "Filename", "-v", "-d"], capture_output=True)
-    assert "Error: The filename must be the last argument." in result.stderr.decode()
+    assert "Error: The filename must not be accompanied by any other arguments." in result.stderr.decode()
     assert result.returncode == 1
-    result = subprocess.run(["python", "Main.py", "-v", "Filename", "-d"], capture_output=True)
-    assert "Error: The filename must be the last argument." in result.stderr.decode()
+    result = subprocess.run(["python", "Main.py", "Filename"], capture_output=True)
     assert result.returncode == 1
-    result = subprocess.run(["python", "Main.py", "-s 10", "-d", "Filename"], capture_output=True)
-    assert "Debug mode activated" in result.stdout.decode()
+    result = subprocess.run(["python", "Main.py", "-s", "10", "-c", "Filename"], capture_output=True)
+    assert "Error: The contest mode must not be accompanied by any other arguments." in result.stderr.decode()
+    assert result.returncode == 1
+    result = subprocess.run(["python", "Main.py", "-c", "Filename"], capture_output=True)
+    assert result.returncode == 1
 
 def test_help():
     result = subprocess.run(["python", "Main.py", "-h"], capture_output=True)
@@ -158,3 +159,41 @@ def test_combine_options():
     assert game.ai_mode == True
     assert type(game.Player1).__name__ == "AIPlayer" and game.Player1.color == "white"
     assert type(game.Player2).__name__ == "Player" and game.Player2.color == "black"
+
+def test_create_game_from_file():
+    args = Namespace(size=None, blitz=False, time=None, contest=None, ai=None, filename="tests/Tests_save/valid_save/default_game.txt", verbose=False, debug=False)
+    game = create_game(args)
+    assert game is not None
+    assert game.Board.size == 8
+    assert game.blitz == False
+    assert game.ai_mode == False
+    assert game.Player1.color == "white"
+    assert game.Player2.color == "black"
+    assert game.current_player.color == "white"
+    assert game.Player1.timer == game.Player2.timer == None
+
+def test_create_game_from_nonexistent_file():
+    args = Namespace(size=None, blitz=False, time=None, contest=None, ai=None, filename="tests/Tests_save/valid_save/nonexistent_file.txt", verbose=False, debug=False)
+    game = create_game(args)
+    assert game is None
+    
+def test_create_contest_game():
+    args = Namespace(size=None, blitz=False, time=None, contest="tests/Tests_save/valid_save/default_game.txt", ai=None, filename=None, verbose=False, debug=False)
+    game = create_game(args)
+    assert game is not None
+    assert game.contest == True
+
+def test_create_contest_game_from_nonexistent_file():
+    args = Namespace(size=None, blitz=False, time=None, contest="tests/Tests_save/valid_save/nonexistent_file.txt", ai=None, filename=None, verbose=False, debug=False)
+    game = create_game(args)
+    assert game is None
+
+def test_create_game_from_bad_file():
+    args = Namespace(size=None, blitz=False, time=None, contest=None, ai=None, filename="tests/Tests_save/invalid_save/ai.txt", verbose=False, debug=False)
+    game = create_game(args)
+    assert game is None
+
+def test_create_contest_game_from_bad_file():
+    args = Namespace(size=None, blitz=False, time=None, contest="tests/Tests_save/invalid_save/ai.txt", ai=None, filename=None, verbose=False, debug=False)
+    game = create_game(args)
+    assert game is None
