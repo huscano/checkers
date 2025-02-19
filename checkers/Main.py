@@ -1,6 +1,7 @@
 import sys
 import argparse
 from src.GameConsole import GameConsole
+from src.GameGUI import GameGUI
 from src.Config import Config
 from src.Game import Game
 
@@ -95,6 +96,11 @@ def create_game(args: argparse.Namespace):
         if(Config.verbose):
             print("Verbose: Load game from file:", args.filename)
         print("Load game from file is in development")
+
+    if args.gui:
+        return GameGUI(size, blitz, time, ai, ai_color)
+
+    
     
     return GameConsole(size, blitz, time, ai, ai_color)
 
@@ -126,6 +132,11 @@ def parse_args():
     # Filename
     parser.add_argument("filename", nargs="?", type=str, help="Load a game from a save file")
 
+    # GUI Mode
+    parser.add_argument("-g", "--gui", action="store_true", help="Launch game in gui mode.")
+
+
+
     # Dictionary to map short options to long options
     alias_map = {
         "-h": "--help",
@@ -137,6 +148,7 @@ def parse_args():
         "-t": "--time",
         "-c": "--contest",
         "-a": "--ai",
+        "-g": "--gui",
     }
 
     # replace short options by long options
@@ -173,6 +185,7 @@ Options :
   -t, --time TIME      Limit time for blitz mode (in minutes, 30 by default), you need to use the blitz mode to use this option
   -c, --contest FILE   In Development - Launch Contest mode with filename
   -a, --ai[=COLOR]     In Development - To play against AI (W, B or A)
+  -g, --gui            Launch game in GUI mode
 
 FILENAME :
   Load a game from a save file
