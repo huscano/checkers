@@ -15,11 +15,25 @@ class AIPlayer(Player):
 
         
     #ISH53
+    #Différentes heuristiques en option (Voir txt.txt):
+    #simple: Basé uniquement sur le matériel.
+    #advanced: Combine matériel + contrôle du plateau + mobilité.
+    #aggressive: Priorité aux prises et à la mobilité.
+    #defensive: Favorise la protection des pions.
     def evaluate_board(self, board):
         # Implementer Heuristic
         pass
 
+
+
+    #ISH59
+    #detecter si on est en fin de partie
+    #Definir critère spéciaux
+    def evaluate_board_endgame(self, board):
+        # Implementer Heuristic
+        pass
     
+
 
     #ISH54
     def minimax(self, board, depth, maximizing_player):   
