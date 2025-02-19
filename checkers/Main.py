@@ -118,14 +118,18 @@ def parse_args():
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose.")
     parser.add_argument("-d", "--debug", action="store_true", help="Enable debug.")
     
-     # Game options
+    # Game options
     parser.add_argument("-s", "--size", type=int, choices=[8, 10, 12], help="Board size (8, 10 or 12).")
     parser.add_argument("-b", "--blitz", action="store_true", help="Enable blitz mode.")
     parser.add_argument("-t", "--time", type=int, help="Limit time for blitz mode (in minutes).")
     parser.add_argument("-c", "--contest", type=str, help="Launch Contest mode with filename.")
 
     # AI options
-    parser.add_argument("-a", "--ai", nargs="?", choices=["W", "B", "A"], type=str, help="To play against AI (W, B ou A).")
+    parser.add_argument("-a", "--ai", type=str, choices=["W", "B", "A"], help="To play against AI (W, B ou A).")
+    parser.add_argument("--ai-mode", type=str, choices=["ab, mcts"], help="AI mode (alpha-beta, montecarlo, etc...)")                                              #ISH55/56
+    parser.add_argument("--ai-depth", type=int, help="Search depth for the algorithm.")                                                                            #ISH57
+    parser.add_argument("--ai-heuristic", type=str, choices=["A_COMPLETER_1, A_COMPLETER_2"], help="Choose heuristic (A_COMPLETER_1, A_COMPLETER_2, etc.)")        #ISH55
+    parser.add_argument("--ai-time", type=int, help="Time limit for the algorithm.")                                                                               #ISH60
 
     # Filename
     parser.add_argument("filename", nargs="?", type=str, help="Load a game from a save file")
@@ -168,15 +172,19 @@ def print_help():
 Usage : checkers [OPTIONS] [FILENAME]
 
 Options :
-  -h, --help           Print the help and exit the program
-  -V, --version        Print the version and exit the program
-  -v, --verbose        Enable verbose
-  -d, --debug          Enable debug
-  -s, --size SIZE      Give the board size you want between 8, 10 or 12. Default size of the board is 8
-  -b, --blitz          Enable Blitz mode
-  -t, --time TIME      Limit time for blitz mode (in minutes, 30 by default), you need to use the blitz mode to use this option
-  -c, --contest FILE   In Development - Launch Contest mode with filename
-  -a, --ai[=COLOR]     In Development - To play against AI (W, B or A)
+  -h, --help                Print the help and exit the program
+  -V, --version             Print the version and exit the program
+  -v, --verbose             Enable verbose
+  -d, --debug               Enable debug
+  -s, --size SIZE           Give the board size you want between 8, 10 or 12. Default size of the board is 8
+  -b, --blitz               Enable Blitz mode
+  -t, --time TIME           Limit time for blitz mode (in minutes, 30 by default), you need to use the blitz mode to use this option
+  -c, --contest FILE        In Development - Launch Contest mode with filename
+  -a, --ai[=COLOR]          In Development - To play against AI (W, B or A)
+  --ai-mode MODE            In Development - AI mode (alpha-beta, montecarlo, etc...)      #ISH55/56
+  --ai-depth DEPTH          In Development - Search depth for the algorithm                #ISH57
+  --ai-heuristic HEURISTIC  In Development - Choose heuristic (A_COMPLETER_1, A_COMPLETER_2, etc.)  #ISH58
+  --ai-time TIME            In Development - Time limit for the algorithm                  #ISH60
 
 FILENAME :
   Load a game from a save file
