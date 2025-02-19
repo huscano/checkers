@@ -6,11 +6,11 @@ class Bitboard:
         Generates a mask for the given board size.
         Where the black squares are represented by 1s and the white squares by 0s.
 
-        Args:
-        - size (int): Board Size (8, 10, 12).
+        :param size: board size (8, 10, 12)
+        :type size: int
 
-        Returns:
-        - int: The mask representing the black squares.
+        :return: The mask representing the black squares.
+        :rtype: int
         """
         mask = 0
         for row in range(size):
@@ -24,13 +24,15 @@ class Bitboard:
     def initialize_pawns(size: int, color: str) -> int:
         """
         Initialize the pawns bitboard for the given color.
+
+        :param size: board size (8, 10, 12)
+        :type size: int
+
+        :param color: "white" for white pawns, "black" for the black ones.
+        :type color: str
         
-        Args:
-        - size (int): Board Size (8, 10, 12).
-        - color (str): "white" for white pawns, "black" for the black ones.
-        
-        Returns:
-        - int: The bitboard representing the pawns of the given color.
+        :return: The bitboard representing the pawns of the given color.
+        :rtype: int
         """
         pawns = 0
         rows_to_fill = (size / 2) - 1
@@ -54,30 +56,82 @@ class Bitboard:
     def is_empty(bitboard: int, position: int) -> bool:
         """
         Checks if the given position in the bitboard is empty.
+
+        :param bitboard: the bitboard you want check
+        :type bitboard: int
+
+        :param position: position you want check on the bitboard. The given position need to be the bit number not the manoury notation.
+        :type position: int
+
+        :return: True if the given position is empty false otherwise
+        :rtype: bool
+
         """
         return (bitboard & (1 << position)) == 0
 
     def merge_bitboards(bitboard1: int, bitboard2: int) -> int:
         """
-        Merge two bitboards. 
+        Merge two given bitboards. 
+
+        :param bitboard1: the bitboard you want to merge
+        :type bitboard1: int
+
+        :param bitboard2: other bitboard you want to merge
+        :type bitboard2: int
+
+        :return: One bitboard containing the two bitboards given merged
+        :rtype: int
         """
         return bitboard1 | bitboard2
 
     def add_piece(bitboard: int, position: int) -> int:
         """
-        Adds a piece to the given position in the bitboard.
+        Add a piece to the given position in the bitboard.
+
+        :param bitboard: the bitboard you want to perform the action
+        :type bitboard: int
+
+        :param position: position on which you want to add a piece. The given position need to be the bit number not the manoury notation.
+        :type position: int
+
+        :return: The given bitboard edited with piece (1) on the given position
+        :rtype: int
+
         """
         return bitboard | (1 << position)
 
     def remove_piece(bitboard: int, position: int) -> int:
         """
         Removes a piece from the given position in the bitboard.
+
+
+        :param bitboard: the bitboard you want to perform the action
+        :type bitboard: int
+
+        :param position: position on which you want to remove a piece. The given position need to be the bit number not the manoury notation.
+        :type position: int
+
+        :return: The given bitboard edited with empty (0) on the given position
+        :rtype: int
+
         """
         return bitboard & ~(1 << position)
 
     def move_piece(bitboard: int, from_pos: int, to_pos: int) -> int:
         """
         Moves a piece from one position to another.
+
+        :param bitboard: the bitboard you want to perform the action
+        :type bitboard: int
+
+        :param from_pos: position where the piece come from. The given position need to be the bit number not the manoury notation.
+        :type position: int
+
+        :param to_pos: position where the piece must go. The given position need to be the bit number not the manoury notation.
+        :type position: int
+
+        :return: New bitboard with an empty (0) on the from position and a piece (1) on the given position
+        :rtype: int
         """
         if(Config.debug):
             print(f"Debug: Moving piece from {from_pos} to {to_pos}")
@@ -89,14 +143,40 @@ class Bitboard:
 
     def empty_position(bitboard: int, size: int) -> int:
         """
-        Returns the empty positions of the given bitboard.
+        Find all empty position on a given bitboard
+
+        :param bitboard: the bitboard you want to check
+        :type bitboard: int
+
+        :param size: bitboard size (8, 10, 12)
+        :type size: int
+
+        :return: bitboard with the empty positions of the given bitboard.
+        :rtype: int
         """
         mask = Bitboard.checkers_mask(size)
         return ~bitboard & mask
 
-    def empty_neighbors_in_each_direction(bitboard: int, directions: dict, size: int, enemy_bitboard: int) -> int:
+    def empty_neighbors_in_each_direction(bitboard: int, directions: dict, size: int, enemy_bitboard: int) -> dict:
         """
-        Returns the empty neighbors of the given bitboard in each direction.
+        Check for two givens bitboard (friend & enemy) if for directions given on the friend board, no neighbors are present
+
+        :param bitboard: the bitboard you want to check
+        :type bitboard: int
+
+        :param direction: A dictionary mapping each direction to a binary shift value. 
+                        
+                        - Example : ``directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1} #8 is the board size``
+        :type direction: dict[str, int]
+
+        :param size: bitboard size (8, 10, 12)
+        :type size: int
+
+        :param enemy_bitboard: the bitboard representing enemy pieces,
+        :type enemy_bitboard: int
+
+        :return: A dictionary mapping each direction to a bitboard representing the empty neighbors of the given bitboard in each direction.
+        :rtype: dict[str, int]
         """
         if(Config.debug):
             print(f"Debug: Empty neighbors in each direction")
@@ -108,9 +188,23 @@ class Bitboard:
                 empty_neighbors[direction] = (bitboard >> -shift) & Bitboard.empty_position(Bitboard.merge_bitboards(bitboard, enemy_bitboard), size)
         return empty_neighbors
 
-    def enemy_neighbors_in_each_direction(bitboard: int, directions: dict, enemy_bitboard: int) -> int:
+    def enemy_neighbors_in_each_direction(bitboard: int, directions: dict, enemy_bitboard: int) -> dict:
         """
-        Returns the enemy neighbors of the given bitboard in each direction.
+        Checks for two given boards (friends and enemies) if for directions given on the friend board, enemies are present
+
+        :param bitboard: the bitboard you want to check
+        :type bitboard: int
+
+        :param direction: A dictionary mapping each direction to a binary shift value. 
+                        
+                        - Example : ``directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1} #8 is the board size``
+        :type direction: dict[str, int]
+
+        :param enemy_bitboard: the bitboard representing enemy pieces,
+        :type enemy_bitboard: int
+
+        :return: A dictionary mapping each direction to a bitboard representing the enemy neighbors of the given bitboard in each direction.
+        :rtype: dict[str, int]
         """
         enemy_neighbors = {direction: 0 for direction in directions}
         for direction, shift in directions.items():

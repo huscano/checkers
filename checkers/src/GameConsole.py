@@ -7,6 +7,8 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
+        self.Board.display_board()
+        print("Current player: ", self.current_player.color)
         while True:
             #self.display_board()
             command = input("Enter your command: ")
@@ -14,6 +16,18 @@ class GameConsole(Game):
 
 #interaction user
     def process_command(self, command):
+        """
+        Read and perform the command input by user
+
+        Command accepted are :
+
+        - q for quit the game
+        - h for print the help
+        - xx-yy two manoury number separate by '-' (Example '31-27')
+
+        :param command: string representing the action that the user want to perform
+        :type command: str
+        """        
         if command == "q":
             print("Exiting the game.")
             exit()
@@ -21,13 +35,17 @@ class GameConsole(Game):
             print("Help:")
             print("  q  - Quit the game")
             print("  h - Display this help message")
+            print("  xx-xx - Play a move")
         elif self.is_manoury_format(command):
             xx, yy = map(int, command.split('-'))
             cur_pos = self.manoury_to_bit_position(xx)
             next_pos = self.manoury_to_bit_position(yy)
-            self.Board.make_move("black", cur_pos, next_pos)
-            print("Coup joué : %d -> %d", (cur_pos, next_pos))
+            self.player_move(cur_pos, next_pos)
+            cur_color_player = self.get_current_player().color
+            self.Board.make_move(cur_color_player, cur_pos, next_pos)
+            self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
             self.Board.display_board()
+            print(f"{cur_color_player} a joué : {xx} -> {yy}")
         elif command == "s":
             filename = input("Enter the name of the save file: ")
             save_history = input("Do you want to save the history? (y/n): ")
@@ -40,19 +58,28 @@ class GameConsole(Game):
 
     #check si la commande est un coup a jouer
     def is_manoury_format(self, command):
+        """
+        Use in process_command() function to know if the user input is a move that he want to perform
+
+        :param command: string representing the action that the user want to perform
+        :type command: str
+
+        :return: True if the command is a Manoury_number-Manouty_number, False otherwise
+        :rtype: bool
+        """
         import re
         return re.match(r'^\d{2}-\d{2}$', command) is not None
 
     
-    def manoury_to_bit_position(self, manoury_number):
+    def manoury_to_bit_position(self, manoury_number: int):
         """
-        Converts a Manoury number (1-50) to position in the bitboard (0 to size*size - 1).
+        Converts a Manoury number (1 to (size*size)/2) to position in the bitboard (0 to size*size - 1).
 
-        Args:
-            manoury_number (int): Number in Manoury notation (1-50).
+        :param manoury_number: number between 1 to (size*size)/2
+        :type manoury_number: int
 
-        Returns:
-            int: Corresponding position in the bitboard.
+        :return: Corresponding position in the bitboard.
+        :rtype: int
         """
         if manoury_number < 1 or manoury_number > (self.Board.size*self.Board.size) / 2:
             print("The Manoury number must be between 1 and", (self.Board.size*self.Board.size) // 2)
