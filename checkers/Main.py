@@ -126,10 +126,10 @@ def parse_args():
 
     # AI options
     parser.add_argument("-a", "--ai", type=str, choices=["W", "B", "A"], help="To play against AI (W, B ou A).")
-    parser.add_argument("--ai-mode", type=str, choices=["ab, mcts"], help="AI mode (alpha-beta, montecarlo, etc...)")                                              #ISH55/56
-    parser.add_argument("--ai-depth", type=int, help="Search depth for the algorithm.")                                                                            #ISH57
-    parser.add_argument("--ai-heuristic", type=str, choices=["A_COMPLETER_1, A_COMPLETER_2"], help="Choose heuristic (A_COMPLETER_1, A_COMPLETER_2, etc.)")        #ISH55
-    parser.add_argument("--ai-time", type=int, help="Time limit for the algorithm.")                                                                               #ISH60
+    parser.add_argument("--ai-mode", type=str, choices=["ab, mcts"], help="AI mode (alpha-beta, montecarlo, etc...)")                                                                      #ISH55/56
+    parser.add_argument("--ai-depth", type=int, help="Search depth for the algorithm.")                                                                                                    #ISH57
+    parser.add_argument("--ai-heuristic", type=str, choices=["simple, advanced, aggressive, defensive"], help="Choose heuristic (simple, advanced, aggressive, defensive, etc...)")        #ISH55
+    parser.add_argument("--ai-time", type=int, help="Time limit for the algorithm.")                                                                                                       #ISH60
 
     # Filename
     parser.add_argument("filename", nargs="?", type=str, help="Load a game from a save file")
@@ -183,7 +183,7 @@ Options :
   -a, --ai[=COLOR]          In Development - To play against AI (W, B or A)
   --ai-mode MODE            In Development - AI mode (alpha-beta, montecarlo, etc...)      #ISH55/56
   --ai-depth DEPTH          In Development - Search depth for the algorithm                #ISH57
-  --ai-heuristic HEURISTIC  In Development - Choose heuristic (A_COMPLETER_1, A_COMPLETER_2, etc.)  #ISH58
+  --ai-heuristic HEURISTIC  In Development - Choose heuristic (simple, advanced, aggressive, defensive, etc...)  #ISH58
   --ai-time TIME            In Development - Time limit for the algorithm                  #ISH60
 
 FILENAME :
