@@ -2,10 +2,16 @@ from .Player import Player
 from .Board import Board
 
 
+
+
 class AIPlayer(Player):
     def __init__(self, color, timer):
         super().__init__(color, timer)
-        is_ai = True
+        self.mode = self.minimax
+        self.depth = 3
+        self.heuristic = "simple"
+        self.time = 5
+        self.is_ai = True
         return
     
     def print_player_info(self):
@@ -13,18 +19,29 @@ class AIPlayer(Player):
         return
     
 
+
         
-    #ISH53
+    #ISH53/58/59
     #Différentes heuristiques en option (Voir txt.txt):
     #simple: Basé uniquement sur le matériel.
     #advanced: Combine matériel + contrôle du plateau + mobilité.
     #aggressive: Priorité aux prises et à la mobilité.
     #defensive: Favorise la protection des pions.
-    def evaluate_board(self, board):
+    def evaluate_board_simple(self, board):
         # Implementer Heuristic
         pass
 
+    def evaluate_board_advanced(self, board):
+        # Implementer Heuristic
+        pass
 
+    def evaluate_board_aggressive(self, board):
+        # Implementer Heuristic
+        pass
+
+    def evaluate_board_defensive(self, board):
+        # Implementer Heuristic
+        pass
 
     #ISH59
     #detecter si on est en fin de partie
@@ -33,6 +50,7 @@ class AIPlayer(Player):
         # Implementer Heuristic
         pass
     
+
 
 
     #ISH54
@@ -70,6 +88,7 @@ class AIPlayer(Player):
         return best_move
 
     
+
 
     #ISH55
     def alphabeta(self, board, depth, alpha, beta, maximizing_player):
@@ -115,4 +134,23 @@ class AIPlayer(Player):
     
 
 
-    
+
+    def set_ai_mode(self, mode: str):
+        if mode == "ab":
+            self.mode = self.alphabeta
+        elif mode == "mcts":
+            #TODO
+            return
+
+    def set_heuristic(self, heuristic: str):
+        if heuristic == "simple":
+            self.heuristic = self.evaluate_board_simple
+        if heuristic == "advanced":
+            self.heuristic = self.evaluate_board_advanced
+        if heuristic == "aggressive":
+            self.heuristic = self.evaluate_board_aggressive
+        if heuristic == "defensive":
+            self.heuristic = self.evaluate_board_defensive
+        if heuristic == "endgame":
+            self.heuristic = self.evaluate_board_endgame
+        
