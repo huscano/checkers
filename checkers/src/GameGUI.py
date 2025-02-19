@@ -10,6 +10,18 @@ class GameGUI(Gtk.Window, Game):
         Game.__init__(self, size, blitz_mode, timer, ai_mode, ai_color)
         Gtk.Window.__init__(self, title="Checkers Game")
 
+        css_provider = Gtk.CssProvider()
+        css_provider.load_from_data(b"""
+            .white-cell { background-color: #ececec; }
+            .black-cell { background-color: #323232; }
+        """)
+
+        Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(),
+        css_provider,
+        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+        )
+
 
         self.connect("destroy", Gtk.main_quit)
 
@@ -35,9 +47,9 @@ class GameGUI(Gtk.Window, Game):
                 frame.set_size_request(cell_size, cell_size)
                 
                 if (row + col) % 2 == 0:
-                    frame.modify_bg(Gtk.StateType.NORMAL, Gdk.color_parse("#ececec"))
+                    frame.get_style_context().add_class("white-cell")
                 else:
-                    frame.modify_bg(Gtk.StateType.NORMAL, Gdk.color_parse("#323232"))
+                    frame.get_style_context().add_class("black-cell")
 
                 self.grid.attach(frame, col, row, 1, 1)
 
