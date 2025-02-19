@@ -1,7 +1,11 @@
+import os
+import sys
+from .bitboard import Bitboard
 from .Board import Board
 from .Player import Player
 from .AIPlayer import AIPlayer
 from .Config import Config
+from .File import File
 
 class Game:
     def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
@@ -127,12 +131,74 @@ class Game:
         print("Ai mode :", self.ai_mode)
         print("Verbose mode :", Config.verbose)
         print("Debug mode :", Config.debug)
+        print("Current player :", self.current_player.color)
 
-    def get_current_player(self):
-        """
-        Return the current player
 
-        :return: current player
-        :rtype: Player
+    def save_game(self, filename : str, save_historical : bool):
         """
-        return self.current_player
+        Save the current game to a file to the saves directory.
+
+        :param filename: The name of the file to save the game to.
+        :type filename: str
+        :param save_historical: If the historical of the game should be saved.
+        :type save_historical: bool
+
+        :rtype: None
+        """        
+        # Directory where the save files are stored
+        filename = "saves/" + filename + ".txt"
+        if not os.path.exists("saves"):
+            os.makedirs("saves")
+
+        game_data = {
+            "current_player": self.current_player.color,
+            "Blitz_mode": self.blitz,
+            "AI_mode": self.ai_mode,
+            "Player1": self.Player1,
+            "Player2": self.Player2,
+            "Board": self.Board.generate_board_display()
+        }
+
+        # Save the game
+        File.write_save_file(filename, game_data)
+
+        
+
+
+    def load_game(filename: str, game_class: type):
+        """
+        Loads a game state from a file.
+
+        :param filename: The name of the file to load the game from.
+        :type filename: str
+
+        :param game_class: The class of the game to load. (GameConsole/ GameGUI/ Game) 
+        :type game_class: type
+
+        :return: The game loaded from the file.
+        :rtype: game_class
+        """
+        # Read the game data from the file
+        game_data = File.read_save_file(filename)
+        if game_data is None:
+            return None
+        
+        # Create the game
+        size = len(game_data["Board"])
+        game = game_class(size, game_data["Blitz_mode"], None, game_data["AI_mode"], game_data["AI_color"])
+
+        # Set the timers if the game is in blitz mode
+        if game.blitz:
+            game.Player1.timer = game_data["Player1"]
+            game.Player2.timer = game_data["Player2"]
+
+        # Load the board
+        game.Board.white_pawns = Bitboard.grid_to_bitboard(game_data["Board"], "o", size)
+        game.Board.black_pawns = Bitboard.grid_to_bitboard(game_data["Board"], "x", size)
+        game.Board.white_queens = Bitboard.grid_to_bitboard(game_data["Board"], "O", size)
+        game.Board.black_queens = Bitboard.grid_to_bitboard(game_data["Board"], "X", size)
+
+        # Load the current player
+        game.current_player = game.Player1 if game_data["current_player"] == game.Player1.color else game.Player2
+        return game
+            
