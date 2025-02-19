@@ -4,6 +4,7 @@ import argparse
 from src.GameConsole import GameConsole
 from src.Config import Config
 from src.Game import Game
+from src.AIPlayer import AIPlayer
 
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
@@ -45,8 +46,54 @@ def main():
             sys.exit(EXIT_FAILURE)
     else:
         game = create_game(args)
+    game.print_game_state()
+    if args.ai:
+        ai_option(args, game)
     game.run()
     sys.exit(EXIT_SUCCESS)
+
+def ai_option(args: argparse.Namespace, game: Game):
+    
+    #ISH54/55/56
+    if args.ai_mode:
+        if args.ai == "W":
+            game.Player1.set_ai_mode(args.ai_mode)
+        elif args.ai == "B":
+            game.Player2.set_ai_mode(args.ai_mode)
+        else:
+            game.Player1.set_ai_mode(args.ai_mode)
+            game.Player2.set_ai_mode(args.ai_mode)
+    
+    #ISH57
+    if args.ai_depth:
+        if args.ai == "W":
+            game.Player1.depth = args.ai_depth
+        elif args.ai == "B":
+            game.Player2.ai_depth = args.ai_depth
+        else:
+            game.Player1.ai_depth = args.ai_depth
+            game.Player2.ai_depth = args.ai_depth
+
+    #ISH58/59
+    if args.ai_heuristic:
+        if args.ai == "W":
+            game.Player1.set_heuristic(args.ai_heuristic)
+        elif args.ai == "B":
+            game.Player2.set_heuristic(args.ai_heuristic)
+        else:
+            game.Player1.set_heuristic(args.ai_heuristic)
+            game.Player2.set_heuristic(args.ai_heuristic)
+
+    #ISH60
+    if args.ai_time:
+        if args.ai == "W":
+            game.Player1.time = args.ai_time
+        elif args.ai == "B":
+            game.Player2.time = args.ai_time
+        else:
+            game.Player1.time = args.ai_time
+            game.Player2.time = args.ai_time
+
 
 def setup_config(args: argparse.Namespace):
     """Setup the configuration with the given arguments."""
@@ -60,6 +107,7 @@ def setup_config(args: argparse.Namespace):
     
 def create_game(args: argparse.Namespace):
     """Create a game with the given arguments."""
+    print(args)
     # Default values
     size = 8
     blitz = False
@@ -126,7 +174,7 @@ def parse_args():
 
     # AI options
     parser.add_argument("-a", "--ai", type=str, choices=["W", "B", "A"], help="To play against AI (W, B ou A).")
-    parser.add_argument("--ai-mode", type=str, choices=["ab, mcts"], help="AI mode (alpha-beta, montecarlo, etc...)")                                                                      #ISH55/56
+    parser.add_argument("--ai-mode", type=str, choices=["ab", "mcts"], help="AI mode (alpha-beta, montecarlo, etc...)")                                                                      #ISH55/56
     parser.add_argument("--ai-depth", type=int, help="Search depth for the algorithm.")                                                                                                    #ISH57
     parser.add_argument("--ai-heuristic", type=str, choices=["simple, advanced, aggressive, defensive"], help="Choose heuristic (simple, advanced, aggressive, defensive, etc...)")        #ISH55
     parser.add_argument("--ai-time", type=int, help="Time limit for the algorithm.")                                                                                                       #ISH60
@@ -181,10 +229,10 @@ Options :
   -t, --time TIME           Limit time for blitz mode (in minutes, 30 by default), you need to use the blitz mode to use this option
   -c, --contest FILE        In Development - Launch Contest mode with filename
   -a, --ai[=COLOR]          In Development - To play against AI (W, B or A)
-  --ai-mode MODE            In Development - AI mode (alpha-beta, montecarlo, etc...)      #ISH55/56
-  --ai-depth DEPTH          In Development - Search depth for the algorithm                #ISH57
-  --ai-heuristic HEURISTIC  In Development - Choose heuristic (simple, advanced, aggressive, defensive, etc...)  #ISH58
-  --ai-time TIME            In Development - Time limit for the algorithm                  #ISH60
+  --ai-mode MODE            In Development - AI mode (alpha-beta, montecarlo, etc...)                              #ISH55/56
+  --ai-depth DEPTH          In Development - Search depth for the algorithm                                        #ISH57
+  --ai-heuristic HEURISTIC  In Development - Choose heuristic (simple, advanced, aggressive, defensive, etc...)    #ISH58
+  --ai-time TIME            In Development - Time limit for the algorithm                                          #ISH60
 
 FILENAME :
   Load a game from a save file
