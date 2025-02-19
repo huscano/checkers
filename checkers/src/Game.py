@@ -79,7 +79,7 @@ class Game:
         :return: True if the move is legal, False otherwise
         :rtype: bool
         """           
-        if not self.Board.is_legal_move(self.current_player.color, from_pos, to_pos):
+        if not self.Board.is_valid_move(self.current_player.color, from_pos, to_pos):
             print("Move is illegal")
             return False
         self.Board.make_move(self.current_player.color, from_pos, to_pos)

@@ -81,61 +81,145 @@ class Board:
             print(f"{number} " + " ".join(row))  # Display with row numbers
         print()
 
-    def is_legal_move(self, player: str, from_pos: int, to_pos: int) -> bool:
+    def is_valid_move(self, player: str, from_pos: int, to_pos: int) -> bool:
         """
-        Checks if a move is legal:
-        - The starting position must contain a piece of the player.
-        - The target position must be empty.
-        - The move must be forward (pawns cannot move backwards).
-        - The move must be diagonal.
+        Checks if a move is valid according to the checkers rules.
 
-
-        :param player: The player (J1 or J2) which make the move
-        :type player: str
-
-        :param from_pos: position where the piece come from. The given position need to be the bit number not the manoury notation.
-        :type from_pos: int
-
-        :param to_pos: position where the piece need to go. The given position need to be the bit number not the manoury notation.
-        :type to_pos: int
-
-        :return: True if the move is legal, false otherwise
-        :rtype: bool
+        :param player: "white" or "black"
+        :param from_pos: Start position in bitboard format
+        :param to_pos: Target position in bitboard format
+        :return: True if the move is valid, False otherwise
         """
-
-        # Verify that the positions are within the board
-        if(from_pos < 0 or from_pos >= self.size*self.size or to_pos < 0 or to_pos >= self.size*self.size):
-            return False
-
-        row_from = from_pos // self.size
-        col_from = from_pos % self.size
-        row_to = to_pos // self.size
-        col_to = to_pos % self.size
-
-        # Verify that the source position contains a valid piece
+        # Ensure the starting position contains a piece belonging to the player
         if player == "white":
-            if Bitboard.is_empty(self.white_pawns, from_pos):  # No white pawn at from_pos
-                return False
-            if row_to <= row_from:  # White pawns must move downward
+            if Bitboard.is_empty(self.white_pawns, from_pos) and Bitboard.is_empty(self.white_queens, from_pos):
+                print("Error: The starting position does not contain a white piece.")
                 return False
         elif player == "black":
-            if Bitboard.is_empty(self.black_pawns, from_pos):  # No black pawn at from_pos
+            if Bitboard.is_empty(self.black_pawns, from_pos) and Bitboard.is_empty(self.black_queens, from_pos):
+                print("Error: The starting position does not contain a black piece.")
                 return False
-            if row_to >= row_from:  # Black pawns must move upward
-                return False
-        else:
-            return False  # Invalid player
-
-        # Ensure the destination is empty
-        full_board = Bitboard.merge_bitboards(self.white_pawns, self.black_pawns)
-        full_board = Bitboard.merge_bitboards(full_board, self.white_queens)
-        full_board = Bitboard.merge_bitboards(full_board, self.black_queens)
-        if (not Bitboard.is_empty(full_board, to_pos)):
-            return False  # The target position is occupied
-
-        # Ensure the move is diagonal (column difference must be 1)
-        if abs(col_to - col_from) != 1:
+        else :
+            print("Error: Unknown team color")
             return False
+
+        # Ensure the target position is empty
+        occupied_positions = self.white_pawns | self.black_pawns | self.white_queens | self.black_queens
+        if not Bitboard.is_empty(occupied_positions, to_pos):
+            print("Error: The target position is occupied.")
+            return False
+
+        # Check if the piece is a queen or a pawn
+        is_queen = (player == "white" and not Bitboard.is_empty(self.white_queens, from_pos)) or \
+                   (player == "black" and not Bitboard.is_empty(self.black_queens, from_pos))
+
+        if is_queen:
+            print("its a queen")
+            return self.is_valid_queen_move(player, from_pos, to_pos)
+        else:
+            print("its a pawn")
+            return self.is_valid_pawn_move(player, from_pos, to_pos)
+        
+    def is_valid_pawn_move(self, player: str, from_pos: int, to_pos: int) -> bool:
+        """
+        Checks if a pawn's move is valid (diagonal, forward movement, capturing).
+
+        :param player: "white" or "black"
+        :param from_pos: Start position in bitboard format
+        :param to_pos: Target position in bitboard format
+        :return: True if the move is valid, False otherwise
+        """
+        row_from, col_from = divmod(from_pos, self.size)
+        row_to, col_to = divmod(to_pos, self.size)
+
+        row_diff = abs(row_to - row_from)
+        col_diff = abs(col_to - col_from)
+
+        # Check if the move is diagonal
+        if col_diff != row_diff:
+            print("Error: Pawns must move diagonally.")
+            return False
+
+        # Ensure the pawn moves forward only (no backward movement)
+        if player == "white" and row_to <= row_from:
+            print("Error: A white pawn cannot move backward.")
+            return False
+        if player == "black" and row_to >= row_from:
+            print("Error: A black pawn cannot move backward.")
+            return False
+
+        # Normal move (one step diagonal)
+        if row_diff == 1:
+            return True
+
+        # Capture move (jumping over an opponent's piece)
+        if row_diff == 2:
+            middle_row = (row_from + row_to) // 2
+            middle_col = (col_from + col_to) // 2
+            middle_pos = middle_row * self.size + middle_col
+
+            # Check if there is an opponent's piece to capture
+            if player == "white":
+                if Bitboard.is_empty(self.black_pawns | self.black_queens, middle_pos):
+                    print("Error: No black piece to capture.")
+                    return False
+            else:
+                if Bitboard.is_empty(self.white_pawns | self.white_queens, middle_pos):
+                    print("Error: No white piece to capture.")
+                    return False
+
+            return True  # Valid capture move
+
+        print("Error: Invalid move for a pawn.")
+        return False
+    
+    def is_valid_queen_move(self, player: str, from_pos: int, to_pos: int) -> bool:
+        """
+        Checks if a queen's move is valid (diagonal movement, capturing rules, taking player's color into account).
+
+        :param player: "white" or "black"
+        :param from_pos: Start position in bitboard format
+        :param to_pos: Target position in bitboard format
+        :return: True if the move is valid, False otherwise
+        """
+        row_from, col_from = divmod(from_pos, self.size)
+        row_to, col_to = divmod(to_pos, self.size)
+
+        row_diff = abs(row_to - row_from)
+        col_diff = abs(col_to - col_from)
+
+        # Ensure the move is diagonal
+        if row_diff != col_diff:
+            print("Error: Queens must move diagonally.")
+            return False
+
+        # Check that all intermediate squares are empty, unless capturing
+        step_row = 1 if row_to > row_from else -1
+        step_col = 1 if col_to > col_from else -1
+        current_row, current_col = row_from + step_row, col_from + step_col
+
+        enemy_pieces = self.black_pawns | self.black_queens if player == "white" else self.white_pawns | self.white_queens
+        friendly_pieces = self.white_pawns | self.white_queens if player == "white" else self.black_pawns | self.black_queens
+
+        found_enemy = False
+
+        while current_row != row_to and current_col != col_to:
+            current_pos = current_row * self.size + current_col
+
+            if not Bitboard.is_empty(self.white_pawns | self.black_pawns | self.white_queens | self.black_queens, current_pos):
+                if Bitboard.is_empty(friendly_pieces, current_pos):
+                    # It's an opponent's piece
+                    if found_enemy:
+                        print("Error: A queen cannot jump over multiple pieces.")
+                        return False
+                    found_enemy = True
+                else:
+                    # It's a friendly piece
+                    print("Error: A queen cannot move through a friendly piece.")
+                    return False
+
+            current_row += step_row
+            current_col += step_col
 
         return True
 
@@ -181,7 +265,7 @@ class Board:
         :type to_pos: int
         """
         #TODO: ra rajouter dans la classe GAME (player)
-        #if not self.is_legal_move(player, from_pos, to_pos):
+        #if not self.is_valid_move(player, from_pos, to_pos):
         #    print("Illegal move")
         #    return
 

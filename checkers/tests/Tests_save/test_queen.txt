@@ -1,0 +1,14 @@
+# Save File
+white # Color of the current player
+Board : 
+_ x _ x _ x _ x _ x
+_ _ _ _ x _ x _ x _
+_ x _ _ _ _ _ x _ _
+x _ x _ X _ _ _ x _
+_ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _
+_ o _ o _ O _ o _ o
+_ _ o _ _ _ o _ o _
+_ _ _ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _ _ _
+# End of Board
