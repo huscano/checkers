@@ -7,7 +7,7 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
-        self.Board.display_board()
+        self.print_game_state()
         print("Current player: ", self.current_player.color)
         while True:
             #self.display_board()
