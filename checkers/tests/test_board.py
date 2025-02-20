@@ -105,6 +105,49 @@ def test_is_valid_queen_move():
     assert not board.is_valid_queen_move("white", 34, 89), "White queen should not be able to jump over two pieces"
     assert not board.is_valid_queen_move("black", 65, 10), "Black queen should not be able to jump over two pieces"
 
+def test_is_valid_capture():
+    """Test if capture move is valid"""
+
+    # Pawn moves
+    board = Board(size=10)
+
+    board.make_move("white", 36, 47)
+    board.make_move("black", 69, 58)
+    assert board.is_valid_capture("white", 47, 69), "White pawn should be able to take the black pawn"
+
+    # Queen moves
+    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
+    board = game.Board
+
+    # Valid queen capturing
+    assert board.is_valid_capture("white", 34, 70), "White queen should be able to capture a black pawn"
+    assert board.is_valid_queen_move("black", 65, 29), "Black queen should be able to capture a white pawn"
+
+    # Test queen trying to jump over two pieces
+    assert not board.is_valid_capture("white", 34, 89), "White queen should not be able to jump over two pieces"
+    assert not board.is_valid_capture("black", 65, 10), "Black queen should not be able to jump over two pieces"
+
+def test_execute_capture():
+    """Test if capture move is valid"""
+
+    # Pawn moves
+    board = Board(size=10)
+
+    board.make_move("white", 36, 47)
+    board.make_move("black", 69, 58)
+    board.execute_capture("white", 47, 69), "White pawn should be able to take the black pawn"
+    assert Bitboard.is_empty(board.black_pawns, 58)
+    
+    # Queen moves
+    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
+    board = game.Board
+
+    # Valid queen capturing
+    board.execute_capture("white", 34, 70), "White queen should be able to capture a black pawn"
+    assert Bitboard.is_empty(board.black_pawns, 61)
+    board.execute_capture("black", 65, 29), "Black queen should be able to capture a white pawn"
+    assert Bitboard.is_empty(board.white_pawns, 38)
+    
 
 def test_make_move(board):
     """Test that a move is correctly applied to the board."""

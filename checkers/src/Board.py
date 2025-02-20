@@ -131,47 +131,47 @@ class Board:
         """
         row_from, col_from = divmod(from_pos, self.size)
         row_to, col_to = divmod(to_pos, self.size)
-
-        row_diff = abs(row_to - row_from)
+    
+        row_diff = row_to - row_from
         col_diff = abs(col_to - col_from)
-
-        # Check if the move is diagonal
-        if col_diff != row_diff:
+    
+        # Checking diagonal displacement
+        if col_diff != abs(row_diff):
             print("Error: Pawns must move diagonally.")
             return False
-
-        # Ensure the pawn moves forward only (no backward movement)
-        if player == "white" and row_to <= row_from:
+    
+        # Ensure that the pawn moves in the right direction
+        if player == "white" and row_diff <= 0:
             print("Error: A white pawn cannot move backward.")
             return False
-        if player == "black" and row_to >= row_from:
+        if player == "black" and row_diff >= 0:
             print("Error: A black pawn cannot move backward.")
             return False
-
-        # Normal move (one step diagonal)
-        if row_diff == 1:
-            return True
-
-        # Capture move (jumping over an opponent's piece)
-        if row_diff == 2:
+    
+        # Verification of simple movement (without capture)
+        if abs(row_diff) == 1:
+            return True  # Single movement authorized
+    
+        # Checking the capture move (jump 2 squares diagonally)
+        if abs(row_diff) == 2:
             middle_row = (row_from + row_to) // 2
             middle_col = (col_from + col_to) // 2
             middle_pos = middle_row * self.size + middle_col
-
-            # Check if there is an opponent's piece to capture
-            if player == "white":
-                if Bitboard.is_empty(self.black_pawns | self.black_queens, middle_pos):
-                    print("Error: No black piece to capture.")
-                    return False
-            else:
-                if Bitboard.is_empty(self.white_pawns | self.white_queens, middle_pos):
-                    print("Error: No white piece to capture.")
-                    return False
-
-            return True  # Valid capture move
-
+    
+            enemy_pieces = self.black_pawns | self.black_queens if player == "white" else self.white_pawns | self.white_queens
+    
+            # Check that an enemy piece is present in the middle
+            if not Bitboard.is_empty(enemy_pieces, middle_pos):
+                return True  # Valide capture
+    
+            print("Error: No enemy piece to capture.")
+            return False
+    
+        # If none of the above conditions are met, invalid movement
         print("Error: Invalid move for a pawn.")
         return False
+
+
     
     def is_valid_queen_move(self, player: str, from_pos: int, to_pos: int) -> bool:
         """
@@ -188,12 +188,12 @@ class Board:
         row_diff = abs(row_to - row_from)
         col_diff = abs(col_to - col_from)
 
-        # Ensure the move is diagonal
+        # Check that the movement is diagonal
         if row_diff != col_diff:
             print("Error: Queens must move diagonally.")
             return False
 
-        # Check that all intermediate squares are empty, unless capturing
+        # Determine the direction of movement
         step_row = 1 if row_to > row_from else -1
         step_col = 1 if col_to > col_from else -1
         current_row, current_col = row_from + step_row, col_from + step_col
@@ -208,20 +208,134 @@ class Board:
 
             if not Bitboard.is_empty(self.white_pawns | self.black_pawns | self.white_queens | self.black_queens, current_pos):
                 if Bitboard.is_empty(friendly_pieces, current_pos):
-                    # It's an opponent's piece
+                    # An enemy piece is detected on the path
                     if found_enemy:
                         print("Error: A queen cannot jump over multiple pieces.")
                         return False
                     found_enemy = True
                 else:
-                    # It's a friendly piece
                     print("Error: A queen cannot move through a friendly piece.")
-                    return False
+                    return False  # The queen cannot pass over a friendly piece
 
             current_row += step_row
             current_col += step_col
 
+        # If an enemy was found on the way, capture is mandatory
+        if found_enemy:
+            return True
+
+        # If no enemy has been found and the square is free, the movement is valid
         return True
+    
+    def is_valid_capture(self, player: str, from_pos: int, to_pos: int) -> bool:
+        """
+        Checks if a capture is valid for a pawn or a queen.
+
+        :param player: "white" or "black"
+        :param from_pos: Initial position of the part
+        :param to_pos: Destination position
+        :return: True if the capture is valid, False otherwise
+        """
+        row_from, col_from = divmod(from_pos, self.size)
+        row_to, col_to = divmod(to_pos, self.size)
+
+        row_diff = abs(row_to - row_from)
+        col_diff = abs(col_to - col_from)
+
+        # Check that the movement is diagonal and two squares for a pawn
+        if row_diff == 2 and col_diff == 2:
+            middle_row = (row_from + row_to) // 2
+            middle_col = (col_from + col_to) // 2
+            middle_pos = middle_row * self.size + middle_col
+
+            enemy_pieces = self.black_pawns | self.black_queens if player == "white" else self.white_pawns | self.white_queens
+
+            if not Bitboard.is_empty(enemy_pieces, middle_pos):
+                return True
+
+        # Check catches for a queen
+        if row_diff == col_diff:  # Diagonal movement
+            step_row = 1 if row_to > row_from else -1
+            step_col = 1 if col_to > col_from else -1
+            current_row, current_col = row_from + step_row, col_from + step_col
+
+            enemy_pieces = self.black_pawns | self.black_queens if player == "white" else self.white_pawns | self.white_queens
+            friendly_pieces = self.white_pawns | self.white_queens if player == "white" else self.black_pawns | self.black_queens
+
+            found_enemy = False
+
+            while current_row != row_to and current_col != col_to:
+                current_pos = current_row * self.size + current_col
+
+                if not Bitboard.is_empty(self.white_pawns | self.black_pawns | self.white_queens | self.black_queens, current_pos):
+                    if Bitboard.is_empty(friendly_pieces, current_pos):
+                        # It's an enemy piece
+                        if found_enemy:
+                            return False  # A Queen can only capture one coin at a time
+                        found_enemy = True
+                    else:
+                        return False  # An obstacle blocks the way
+
+                current_row += step_row
+                current_col += step_col
+
+            return found_enemy  # A valid capture if only one piece was found on the path
+
+        return False
+
+    
+    def execute_capture(self, player: str, from_pos: int, to_pos: int):
+        """
+        Effectue une capture et supprime la pièce adverse capturée.
+
+        :param player: "white" or "black"
+        :param from_pos: Initial position of the part
+        :param to_pos: Destination position
+        """
+        row_from, col_from = divmod(from_pos, self.size)
+        row_to, col_to = divmod(to_pos, self.size)
+
+        if abs(row_to - row_from) == 2:  # Capture of a pawn (a single intermediate square)
+            middle_row = (row_from + row_to) // 2
+            middle_col = (col_from + col_to) // 2
+            middle_pos = middle_row * self.size + middle_col
+        else:  # Capture of a queen (search for the middle room)
+            step_row = 1 if row_to > row_from else -1
+            step_col = 1 if col_to > col_from else -1
+            current_row, current_col = row_from + step_row, col_from + step_col
+
+            while current_row != row_to and current_col != col_to:
+                middle_pos = current_row * self.size + current_col
+                if not Bitboard.is_empty(self.black_pawns | self.black_queens | self.white_pawns | self.white_queens, middle_pos):
+                    break
+                current_row += step_row
+                current_col += step_col
+
+        # Delete captured part
+        if player == "white":
+            self.black_pawns = Bitboard.remove_piece(self.black_pawns, middle_pos)
+            self.black_queens = Bitboard.remove_piece(self.black_queens, middle_pos)
+        else:
+            self.white_pawns = Bitboard.remove_piece(self.white_pawns, middle_pos)
+            self.white_queens = Bitboard.remove_piece(self.white_queens, middle_pos)
+
+        # Move the piece
+        if player == "white":
+            if not Bitboard.is_empty(self.white_pawns, from_pos):
+                self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
+                self.promote_pawn("white", to_pos)
+            else:
+                self.white_queens = Bitboard.move_piece(self.white_queens, from_pos, to_pos)
+        else:
+            if not Bitboard.is_empty(self.black_pawns, from_pos):
+                self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
+                self.promote_pawn("black", to_pos)
+            else:
+                self.black_queens = Bitboard.move_piece(self.black_queens, from_pos, to_pos)
+
+        print(f"Capture taken : {from_pos} -> {to_pos}, piece captured in {middle_pos}")
+
+
 
     def promote_pawn(self, player: str, pos: int):
         """
@@ -264,19 +378,18 @@ class Board:
         :param to_pos: position where the piece need to go. The given position need to be the bit number not the manoury notation.
         :type to_pos: int
         """
-        #TODO: ra rajouter dans la classe GAME (player)
-        #if not self.is_valid_move(player, from_pos, to_pos):
-        #    print("Illegal move")
-        #    return
-
-        if from_pos == None or to_pos == None :
-            return 
-
-        if player == "white":
-            self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
-            self.promote_pawn("white", to_pos) #if true, call the function to promote the pawn
-        elif player == "black":
-            self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
-            self.promote_pawn("black", to_pos) #if true, call the function to promote the pawn
+        if self.is_valid_capture(player, from_pos, to_pos):
+            self.execute_capture(player, from_pos, to_pos)
         else:
-            print("Invalid player")
+            if player == "white":
+                if not Bitboard.is_empty(self.white_pawns, from_pos):
+                    self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
+                    self.promote_pawn("white", to_pos)
+                else:
+                    self.white_queens = Bitboard.move_piece(self.white_queens, from_pos, to_pos)
+            else:
+                if not Bitboard.is_empty(self.black_pawns, from_pos):
+                    self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
+                    self.promote_pawn("black", to_pos)
+                else:
+                    self.black_queens = Bitboard.move_piece(self.black_queens, from_pos, to_pos)
