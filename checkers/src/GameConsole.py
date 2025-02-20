@@ -7,8 +7,11 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
+        
         self.Board.display_board()
         print("Current player: ", self.current_player.color)
+        if self.blitz:
+            self.current_player.start_timer()
         while True:
             #self.display_board()
             command = input("Enter your command: ")
@@ -29,6 +32,8 @@ class GameConsole(Game):
         :type command: str
         """        
         if command == "q":
+            if self.blitz:
+                self.current_player.end_timer()
             print("Exiting the game.")
             exit()
         elif command == "h":
@@ -40,15 +45,17 @@ class GameConsole(Game):
             xx, yy = map(int, command.split('-'))
             cur_pos = self.manoury_to_bit_position(xx)
             next_pos = self.manoury_to_bit_position(yy)
+            cur_color_player = self.current_player.color
+            print(f"{cur_color_player} played : {xx} -> {yy}")
             if self.player_move(cur_pos, next_pos):
-                cur_color_player = self.current_player.color
                 if self.contest:
                     self.Board.display_board()
                     print("Closing the game.")
                     exit()
-                self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
                 self.Board.display_board()
-                print(f"{cur_color_player} a joué : {xx} -> {yy}")
+                if self.blitz:
+                    self.current_player.print_timer()
+                print("Current player: ", self.current_player.color)
         elif command == "s":
             filename = input("Enter the name of the save file: ")
             save_history = input("Do you want to save the history? (y/n): ")

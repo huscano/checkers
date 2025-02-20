@@ -83,7 +83,11 @@ class Game:
             print("Move is illegal")
             return False
         self.Board.make_move(self.current_player.color, from_pos, to_pos)
+        if self.blitz:
+            self.current_player.end_timer()
         self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+        if self.blitz:
+            self.current_player.start_timer()
         return True
         
 
