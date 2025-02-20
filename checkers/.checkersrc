@@ -1,8 +1,8 @@
 [Default]
-size = 10
-blitz = True
-time = 20
-ai_color = A
+size = 8
+blitz = False
+time = 30
+ai_color = None
 ai-mode = minimax
 ai-depth = 3
 ai-heuristic = default

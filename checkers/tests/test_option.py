@@ -158,3 +158,23 @@ def test_combine_options():
     assert game.ai_mode == True
     assert type(game.Player1).__name__ == "AIPlayer" and game.Player1.color == "white"
     assert type(game.Player2).__name__ == "Player" and game.Player2.color == "black"
+
+def test_load_config():
+    filename = ".checkersrc"
+    
+    if not os.path.exists(filename):
+        pytest.skip("No .checkersrc file found in the current directory.")
+    
+    # Load the configuration from the local file
+    Config.load_config(filename)
+
+    # Validate expected values (according to the fike .checkersrc)
+    assert Config.size == 8
+    assert Config.blitz is False
+    assert Config.time == 30
+    assert Config.ai_color == None
+    assert Config.ai_mode == "minimax"
+    assert Config.ai_depth == 3
+    assert Config.ai_heuristic == "default"
+    assert Config.ai_time == 5
+    assert Config.ai_level == "medium"
