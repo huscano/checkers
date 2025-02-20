@@ -178,3 +178,32 @@ def test_load_config():
     assert Config.ai_heuristic == "default"
     assert Config.ai_time == 5
     assert Config.ai_level == "medium"
+
+def test_load_config_and_create_game(tmp_path):
+    config_file = tmp_path / ".checkersrc"
+    config_content = """size = 10
+blitz = True
+time = 20
+ai_color = A
+ai-mode = minimax
+ai-depth = 3
+ai-heuristic = default
+ai-time = 5
+ai-level = medium"""
+    
+    config_file.write_text(config_content)
+    
+    # Load the configuration from the test file
+    Config.load_config(str(config_file))
+    
+    # Create a game instance based on the loaded configuration
+    args = Namespace(size=Config.size, blitz=Config.blitz, time=Config.time,contest=Config.contest, ai=Config.ai_color, filename=None, verbose=False, debug=False)
+    game = create_game(args)
+    
+    # Check if the game parameters match the configuration
+    assert game.Board.size == 10
+    assert game.blitz is True
+    assert game.Player1.timer == game.Player2.timer == 20
+    assert game.ai_mode is True
+    assert game.Player1.color == "white"
+    assert game.Player2.color == "black"

@@ -14,6 +14,7 @@ class Config:
     ai_heuristic = "default"
     ai_time = 5
     ai_level = "medium"
+    contest = None
 
     @classmethod
     def set_verbose(cls, value: bool):
