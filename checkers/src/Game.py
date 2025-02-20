@@ -54,6 +54,7 @@ class Game:
         # History of the game (moves played)
         self.historical = []
         self.current_player = self.Player1 if self.Player1.color == "white" else self.Player2
+        self.contest = False
 
         self.game_state = {
             "current_player": None,  
@@ -66,13 +67,24 @@ class Game:
             "historical": []  
         }
 
-    def player_move(self, from_pos: int, to_pos: int ):
-        if not self.Board.is_legal_move(self.current_player.color, from_pos, to_pos):
+    def player_move(self, from_pos: int, to_pos: int ) -> bool:
+        """
+        The current player make a move from a position to another if it's a legal_move
+
+        :param from_pos: starting position of the move
+        :type from_pos: int
+        :param to_pos: target position of the move
+        :type to_pos: int
+
+        :return: True if the move is legal, False otherwise
+        :rtype: bool
+        """           
+        if not self.Board.is_valid_move(self.current_player.color, from_pos, to_pos):
             print("Move is illegal")
-            return
+            return False
         self.Board.make_move(self.current_player.color, from_pos, to_pos)
         self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
-        
+        return True
         
 
 
