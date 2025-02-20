@@ -52,13 +52,29 @@ class Config:
                 value = value.strip()
 
                 if key == "size":
-                    cls.size = int(value)
+                    if int(value) not in [8,10,12]:
+                        print("Invalid size, choose from (8, 10, 12)")
+                        return
+                    else:
+                        cls.size = int(value)
                 elif key == "blitz":
-                    cls.blitz = True if value == "True" else False
+                    if value not in ["True","False"]:
+                        print("Blitz must be True or False")
+                        return
+                    else:
+                        cls.blitz = True if value == "True" else False
                 elif key == "time":
-                    cls.time = int(value)
+                    if int(value) <= 0:
+                        print("Time can not be negative or equal to 0")
+                        return
+                    else:
+                        cls.time = int(value)
                 elif key == "ai_color":
-                    cls.ai_color = None if value == "None" else value
+                    if value not in ["W","B","None"]:
+                        print("Ai color must be W, B or None")
+                        return
+                    else:
+                        cls.ai_color = None if value == "None" else value
                 elif key == "ai-mode":
                     cls.ai_mode = value
                 elif key == "ai-depth":

@@ -91,7 +91,6 @@ def create_game(args: argparse.Namespace):
     time = Config.time
     ai = False
     ai_color = Config.ai_color
-    print("AI color:",ai_color)
 
     if ai_color is not None:
         ai = True

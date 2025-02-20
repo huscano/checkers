@@ -160,49 +160,6 @@ def test_combine_options():
     assert type(game.Player1).__name__ == "AIPlayer" and game.Player1.color == "white"
     assert type(game.Player2).__name__ == "Player" and game.Player2.color == "black"
 
-
-
-def test_load_config_and_create_game(tmp_path):
-    config_file = tmp_path / ".checkersrc"
-    config_content = """size = 10
-blitz = True
-time = 20
-ai_color = A
-ai-mode = minimax
-ai-depth = 3
-ai-heuristic = default
-ai-time = 5
-ai-level = medium"""
-    
-    config_file.write_text(config_content)
-    
-    # Load the configuration from the test file
-    Config.load_config(str(config_file))
-    
-        # Validate expected values (according to the fike .checkersrc)
-    assert Config.size == 10
-    assert Config.blitz is True
-    assert Config.time == 20
-    assert Config.ai_color == "A"
-    assert Config.ai_mode == "minimax"
-    assert Config.ai_depth == 3
-    assert Config.ai_heuristic == "default"
-    assert Config.ai_time == 5
-    assert Config.ai_level == "medium"
-    # Create a game instance based on the loaded configuration
-
-    args = Namespace(size=Config.size, blitz=Config.blitz, time=Config.time,contest=Config.contest, ai=Config.ai_color, filename=None, verbose=False, debug=False, gui=False)
-    game = create_game(args)
-    
-    # Check if the game parameters match the configuration
-    assert game.Board.size == 10
-    assert game.blitz is True
-    assert game.Player1.timer == game.Player2.timer == 20
-    assert game.ai_mode is True
-    assert game.Player1.color == "white"
-    assert game.Player2.color == "black"
-
-
 def test_create_game_from_file():
     args = Namespace(size=None, blitz=False, time=None, contest=None, ai=None, filename="tests/Tests_save/valid_save/default_game.txt", verbose=False, debug=False)
     game = create_game(args)
@@ -240,3 +197,64 @@ def test_create_contest_game_from_bad_file():
     args = Namespace(size=None, blitz=False, time=None, contest="tests/Tests_save/invalid_save/ai.txt", ai=None, filename=None, verbose=False, debug=False)
     game = create_game(args)
     assert game is None
+
+
+def test_load_config_and_create_game(tmp_path):
+    config_file = tmp_path / ".checkersrc"
+    config_content = """size = 10
+blitz = True
+time = 20
+ai_color = W
+ai-mode = minimax
+ai-depth = 3
+ai-heuristic = default
+ai-time = 5
+ai-level = medium"""
+    
+    config_file.write_text(config_content)
+    
+    # Load the configuration from the test file
+    Config.load_config(str(config_file))
+    
+        # Validate expected values (according to the fike .checkersrc)
+    assert Config.size == 10
+    assert Config.blitz is True
+    assert Config.time == 20
+    assert Config.ai_color == "W"
+    assert Config.ai_mode == "minimax"
+    assert Config.ai_depth == 3
+    assert Config.ai_heuristic == "default"
+    assert Config.ai_time == 5
+    assert Config.ai_level == "medium"
+    # Create a game instance based on the loaded configuration
+
+    args = Namespace(size=Config.size, blitz=Config.blitz, time=Config.time,contest=Config.contest, ai=Config.ai_color, filename=None, verbose=False, debug=False, gui=False)
+    game = create_game(args)
+    
+    # Check if the game parameters match the configuration
+    assert game.Board.size == 10
+    assert game.blitz is True
+    assert game.Player1.timer == game.Player2.timer == 20
+    assert game.ai_mode is True
+    assert game.Player1.color == "white"
+    assert game.Player2.color == "black"
+
+
+def test_load_invalid_config(tmp_path):
+    # Create a malformed configuration file
+    config_file = tmp_path / ".checkersrc"
+    config_content = """size = ten  
+blitz = maybe  
+time = -5  
+ai_color = X 
+ai-mode = unknown 
+ai-depth = three  
+ai-heuristic =  default
+ai-time = 5.5  
+ai-level = extreme
+"""
+    config_file.write_text(config_content)
+
+    # Verify that loading the malformed configuration raises an error
+    with pytest.raises(ValueError):
+        Config.load_config(str(config_file))
