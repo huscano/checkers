@@ -160,25 +160,7 @@ def test_combine_options():
     assert type(game.Player1).__name__ == "AIPlayer" and game.Player1.color == "white"
     assert type(game.Player2).__name__ == "Player" and game.Player2.color == "black"
 
-def test_load_config():
-    filename = ".checkersrc"
-    
-    if not os.path.exists(filename):
-        pytest.skip("No .checkersrc file found in the current directory.")
-    
-    # Load the configuration from the local file
-    Config.load_config(filename)
 
-    # Validate expected values (according to the fike .checkersrc)
-    assert Config.size == 8
-    assert Config.blitz is False
-    assert Config.time == 30
-    assert Config.ai_color == None
-    assert Config.ai_mode == "minimax"
-    assert Config.ai_depth == 3
-    assert Config.ai_heuristic == "default"
-    assert Config.ai_time == 5
-    assert Config.ai_level == "medium"
 
 def test_load_config_and_create_game(tmp_path):
     config_file = tmp_path / ".checkersrc"
@@ -197,8 +179,19 @@ ai-level = medium"""
     # Load the configuration from the test file
     Config.load_config(str(config_file))
     
+        # Validate expected values (according to the fike .checkersrc)
+    assert Config.size == 10
+    assert Config.blitz is True
+    assert Config.time == 20
+    assert Config.ai_color == "A"
+    assert Config.ai_mode == "minimax"
+    assert Config.ai_depth == 3
+    assert Config.ai_heuristic == "default"
+    assert Config.ai_time == 5
+    assert Config.ai_level == "medium"
     # Create a game instance based on the loaded configuration
-    args = Namespace(size=Config.size, blitz=Config.blitz, time=Config.time,contest=Config.contest, ai=Config.ai_color, filename=None, verbose=False, debug=False)
+
+    args = Namespace(size=Config.size, blitz=Config.blitz, time=Config.time,contest=Config.contest, ai=Config.ai_color, filename=None, verbose=False, debug=False, gui=False)
     game = create_game(args)
     
     # Check if the game parameters match the configuration
