@@ -46,7 +46,6 @@ class GameConsole(Game):
                     self.Board.display_board()
                     print("Closing the game.")
                     exit()
-                self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
                 self.Board.display_board()
                 print(f"{cur_color_player} a joué : {xx} -> {yy}")
         elif command == "s":
