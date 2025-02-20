@@ -1,6 +1,8 @@
 from checkers.src.GameConsole import GameConsole
 from checkers.src.bitboard import Bitboard
 import pytest
+from unittest.mock import patch
+
 
 
 def test_process_command_quit():
@@ -56,3 +58,19 @@ def test_process_command_move():
 
     assert Bitboard.is_empty(Bitboard.merge_bitboards(console.Board.black_pawns, console.Board.black_queens), 61)
     assert not Bitboard.is_empty(Bitboard.merge_bitboards(console.Board.black_pawns, console.Board.black_queens), 50)
+
+
+@patch('builtins.input', side_effect=['test_save.txt', 'y'])
+def test_process_command_save_with_history(mock_input):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'save_game') as mock_save_game:
+        console.process_command("s")
+        mock_save_game.assert_called_once_with('test_save.txt', True)
+
+
+@patch('builtins.input', side_effect=['test_save.txt', 'n'])
+def test_process_command_save_without_history(mock_input):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'save_game') as mock_save_game:
+        console.process_command("s")
+        mock_save_game.assert_called_once_with('test_save.txt', False)
