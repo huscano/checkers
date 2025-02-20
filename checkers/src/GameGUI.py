@@ -14,6 +14,18 @@ class GameGUI(Gtk.Window, Game):
         css_provider.load_from_data(b"""
             .white-cell { background-color: #ececec; }
             .black-cell { background-color: #323232; }
+            .white-pawn {
+                background-color: #fdebd0;
+                border-radius: 50%;
+                margin: 10px;                
+            }
+                                    
+            .black-pawn {
+                background-color: #6e2c00;
+                border-radius: 50%;
+                margin: 10px;                
+            }          
+
         """)
 
         Gtk.StyleContext.add_provider_for_screen(
@@ -43,7 +55,7 @@ class GameGUI(Gtk.Window, Game):
         """
         Display the grid depending in the current game state
         """
-        cell_size = 60  # Taille d'une cellule
+        cell_size = 60 
 
         for row in range(self.Board.size):
             for col in range(self.Board.size):
@@ -57,3 +69,23 @@ class GameGUI(Gtk.Window, Game):
 
                 self.grid.attach(frame, col, row, 1, 1)
 
+        self.display_piece()
+
+    def display_piece(self):       
+        bitboard_white = format(self.Board.white_pawns, f'0{self.Board.size*self.Board.size}b') 
+        bitboard_black = format(self.Board.black_pawns, f'0{self.Board.size*self.Board.size}b') 
+        for index, i in enumerate(bitboard_white):
+            if i=='1':
+                row = index//self.Board.size
+                col = index%self.Board.size
+
+                child = self.grid.get_child_at(col, row)
+                child.get_style_context().add_class("white-pawn")
+
+        for index, i in enumerate(bitboard_black):
+            if i=='1':
+                row = index//self.Board.size
+                col = index%self.Board.size
+
+                child = self.grid.get_child_at(col, row)
+                child.get_style_context().add_class("black-pawn")
