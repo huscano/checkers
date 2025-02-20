@@ -20,6 +20,7 @@ def test_process_command_help(capfd):
     assert "q  - Quit the game" in out
     assert "h - Display this help message" in out
     assert "xx-xx - Play a move" in out
+    print("  s - Save the game") in out
 
 def test_process_command_unknown(capfd):
     console = GameConsole(10, False, None, False, "black")
