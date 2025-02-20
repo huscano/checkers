@@ -24,6 +24,7 @@ class GameConsole(Game):
         - q for quit the game
         - h for print the help
         - xx-yy two manoury number separate by '-' (Example '31-27')
+        - s for save the game
 
         :param command: string representing the action that the user want to perform
         :type command: str
