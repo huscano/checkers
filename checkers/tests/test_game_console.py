@@ -44,8 +44,8 @@ def test_is_manoury_format():
 def test_manoury_to_bit_position():
     game_console = GameConsole(10,False,None,False,"black")
 
-    assert game_console.manoury_to_bit_position(1) is not None
-    assert game_console.manoury_to_bit_position(50) is not None
+    assert game_console.manoury_to_bit_position(1) == 98
+    assert game_console.manoury_to_bit_position(50) == 1
     assert game_console.manoury_to_bit_position(0) is None
     assert game_console.manoury_to_bit_position(51) is None
 
