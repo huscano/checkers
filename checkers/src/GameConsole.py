@@ -1,5 +1,4 @@
 from .Game import Game
-from .Board import Board
 
 class GameConsole(Game):
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
@@ -7,7 +6,7 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
-        self.print_game_state()
+        #self.print_game_state()
         print("Current player: ", self.current_player.color)
         while True:
             #self.display_board()
@@ -57,6 +56,8 @@ class GameConsole(Game):
                 self.save_game(filename, True)
             else:
                 self.save_game(filename, False)
+        elif command == "history":
+            self.print_historical()
         else:
             print(f"Unknown command: {command}")
 
@@ -73,36 +74,6 @@ class GameConsole(Game):
         """
         import re
         return re.match(r'^\d{2}-\d{2}$', command) is not None
-
-    
-    def manoury_to_bit_position(self, manoury_number: int):
-        """
-        Converts a Manoury number (1 to (size*size)/2) to position in the bitboard (0 to size*size - 1).
-
-        :param manoury_number: number between 1 to (size*size)/2
-        :type manoury_number: int
-
-        :return: Corresponding position in the bitboard.
-        :rtype: int
-        """
-        if manoury_number < 1 or manoury_number > (self.Board.size*self.Board.size) / 2:
-            print("The Manoury number must be between 1 and", (self.Board.size*self.Board.size) // 2)
-            return
-        
-        # dynamic mapping calculation
-        manoury_to_bit = {}
-        current_manoury = 1
-        total_cells = self.Board.size * self.Board.size  # Total cells in bitboard
-        
-        for row in range(self.Board.size):  # Route of lines
-            for col in range(self.Board.size):  # Column traversal
-                bit_position = total_cells - 1 - (row * self.Board.size + col)  # Position in the bitboard
-                if (row + col) % 2 == 1:  # Black box only
-                    if current_manoury <= 50:
-                        manoury_to_bit[current_manoury] = bit_position
-                        current_manoury += 1
-
-        return manoury_to_bit[manoury_number]
 
 if __name__ == "__main__":
     GameConsole()

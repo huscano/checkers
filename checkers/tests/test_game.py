@@ -1,8 +1,6 @@
 from checkers.src.Game import Game, AIPlayer, Player
 
 import pytest
-import io
-import sys
 
 @pytest.fixture
 def game():

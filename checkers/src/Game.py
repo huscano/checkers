@@ -1,5 +1,4 @@
 import os
-import sys
 from .bitboard import Bitboard
 from .Board import Board
 from .Player import Player
@@ -67,25 +66,51 @@ class Game:
             "historical": []  
         }
 
-    def player_move(self, from_pos: int, to_pos: int ) -> bool:
+    def player_move(self, from_pos: int, to_pos: int) -> bool:
         """
-        The current player make a move from a position to another if it's a legal_move
-
+        The current player makes a move from a position to another if it's a legal move.
+        This method also records the move in the historical list, grouping two moves per turn.
+    
         :param from_pos: starting position of the move
         :type from_pos: int
         :param to_pos: target position of the move
         :type to_pos: int
-
+    
         :return: True if the move is legal, False otherwise
         :rtype: bool
         """           
         if not self.Board.is_valid_move(self.current_player.color, from_pos, to_pos):
             print("Move is illegal")
             return False
+        
+        # Convert positions to Manoury notation
+        manoury_from = self.bit_position_to_manoury(from_pos)
+        manoury_to = self.bit_position_to_manoury(to_pos)
+    
+        if manoury_from == -1 or manoury_to == -1:
+            print("Invalid move: Manoury conversion failed.")
+            return False
+    
+        # Format the move
+        move_record = f"{'W' if self.current_player.color == 'white' else 'B'} {manoury_from}-{manoury_to}"
+    
+        # Regroup moves into turns (two moves per entry in the history)
+        if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+            # New tour
+            tour_number = len(self.historical) + 1
+            self.historical.append(f"{tour_number}. {move_record}")
+        else:
+            # Ajouter le coup du joueur noir au même tour
+            self.historical[-1] += f" {move_record}"
+    
+        # Play the move
         self.Board.make_move(self.current_player.color, from_pos, to_pos)
+        self.print_historical()
+    
+        # Switch the player
         self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
         return True
-        
+
 
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
@@ -174,8 +199,6 @@ class Game:
         # Save the game
         File.write_save_file(filename, game_data)
 
-        
-
 
     def load_game(filename: str, game_class: type):
         """
@@ -213,4 +236,70 @@ class Game:
         # Load the current player
         game.current_player = game.Player1 if game_data["current_player"] == game.Player1.color else game.Player2
         return game
+    
+
+    def manoury_to_bit_position(self, manoury_number: int):
+        """
+        Converts a Manoury number (1 to (size*size)/2) to position in the bitboard (0 to size*size - 1).
+
+        :param manoury_number: number between 1 to (size*size)/2
+        :type manoury_number: int
+
+        :return: Corresponding position in the bitboard.
+        :rtype: int
+        """
+        if manoury_number < 1 or manoury_number > (self.Board.size*self.Board.size) / 2:
+            print("The Manoury number must be between 1 and", (self.Board.size*self.Board.size) // 2)
+            return
+        
+        # dynamic mapping calculation
+        manoury_to_bit = {}
+        current_manoury = 1
+        total_cells = self.Board.size * self.Board.size  # Total cells in bitboard
+        
+        for row in range(self.Board.size):  # Route of lines
+            for col in range(self.Board.size):  # Column traversal
+                bit_position = total_cells - 1 - (row * self.Board.size + col)  # Position in the bitboard
+                if (row + col) % 2 == 1:  # Black box only
+                    if current_manoury <= 50:
+                        manoury_to_bit[current_manoury] = bit_position
+                        current_manoury += 1
+
+        return manoury_to_bit[manoury_number]
+    
+    
+
+    def bit_position_to_manoury(self, bit_position: int) -> int:
+        """
+        Convert a bitboard position to a Manoury notation number.
+
+        :param bit_position: Position in the bitboard (0 to size*size - 1)
+        :type bit_position: int
+
+        :return: Corresponding Manoury number
+        :rtype: int
+        """
+        manoury_to_bit = {}
+        current_manoury = 1
+        total_cells = self.Board.size * self.Board.size
+
+        for row in range(self.Board.size):
+            for col in range(self.Board.size):
+                bit_pos = total_cells - 1 - (row * self.Board.size + col)
+                if (row + col) % 2 == 1:  # Only black squares
+                    if current_manoury <= (self.Board.size * self.Board.size) // 2:
+                        manoury_to_bit[bit_pos] = current_manoury
+                        current_manoury += 1
+
+        return manoury_to_bit.get(bit_position, -1)  # Return -1 if invalid position
+
+
+    def print_historical(self):
+        """
+        Print the game historical moves.
+        """
+        print("Game History:")
+        for move in self.historical:
+            print(move)
+
             
