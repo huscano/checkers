@@ -24,6 +24,29 @@ def test_game_gui_display_grid(game_gui):
     assert len(children) == 64  # 8x8 damier
 
     for widget in children:
-        assert isinstance(widget, Gtk.Overlay)  # Vérifie que c'est bien un Overlay
-        assert isinstance(widget.get_child(), Gtk.EventBox)  # Vérifie que l'Overlay contient un Frame
+        assert isinstance(widget, Gtk.Overlay)  
+        assert isinstance(widget.get_child(), Gtk.EventBox)  
 
+def test_make_draggable(game_gui):
+    """Test if make_draggable returns a valid EventBox"""
+    image = Gtk.Image()
+    draggable = game_gui.make_draggable(image)
+    
+    assert isinstance(draggable, Gtk.EventBox)
+    assert draggable.get_child() == image
+
+
+def test_drag_and_drop(game_gui):
+    """Test if the user can correctly move pieces"""
+    source_event_box = Gtk.EventBox()
+    game_gui.on_drag_begin(source_event_box, None)
+
+    assert game_gui.dragged_piece == source_event_box #Check if the draggable piece is saved
+
+    target_event_box = Gtk.EventBox()
+
+    game_gui.on_drop(target_event_box, None, 0, 0, 0)
+
+    assert game_gui.dragged_piece is None #Check if after the drop the draggable is set to None
+    assert target_event_box.get_children() #Check if the target position have received the image (have a child) 
+    assert target_event_box.get_child() == source_event_box # Check if the children is the source image
