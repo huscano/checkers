@@ -19,8 +19,10 @@ def test_game_gui_has_grid(game_gui):
     assert isinstance(game_gui.grid, Gtk.Grid)
 
 def test_game_gui_display_grid(game_gui):
-    """Test cases containing by the grid"""
+    """Test cases contained in the grid"""
     children = game_gui.grid.get_children()
     assert len(children) == 64  # 8x8 damier
+
     for widget in children:
-        assert isinstance(widget, Gtk.Frame)
+        assert isinstance(widget, Gtk.Overlay)  # Vérifie que c'est bien un Overlay
+        assert isinstance(widget.get_child(), Gtk.Frame)  # Vérifie que l'Overlay contient un Frame
