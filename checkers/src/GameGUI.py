@@ -68,32 +68,31 @@ class GameGUI(Gtk.Window, Game):
 
         self.display_piece()
 
+    def display_piece(self):  
+        """
+        Display pieces by reading bitboards, each pieces are symbolized using an image
+        """ 
+        bitboard_white_pawn = format(self.Board.white_pawns, f'0{self.Board.size*self.Board.size}b') 
+        bitboard_black_pawn = format(self.Board.black_pawns, f'0{self.Board.size*self.Board.size}b') 
+        bitboard_white_queen = format(self.Board.white_queens, f'0{self.Board.size*self.Board.size}b') 
+        bitboard_black_queen = format(self.Board.black_queens, f'0{self.Board.size*self.Board.size}b') 
 
+        for i in range(self.Board.size*self.Board.size):
+            row = i // self.Board.size
+            col = i % self.Board.size
+            child = self.grid.get_child_at(col, row)
+            
+            if bitboard_white_pawn[i] == '1':                         
+                child.add_overlay(Gtk.Image.new_from_file(self.white_pawn_img))
 
-    def display_piece(self):   
-
-        bitboard_white = format(self.Board.white_pawns, f'0{self.Board.size*self.Board.size}b') 
-        bitboard_black = format(self.Board.black_pawns, f'0{self.Board.size*self.Board.size}b') 
-
-        for index, i in enumerate(bitboard_white):
-            if i == '1':
-                row = index // self.Board.size
-                col = index % self.Board.size
-
-                image = Gtk.Image.new_from_file(self.white_pawn_img)
-                
-                child = self.grid.get_child_at(col, row)
-                child.add_overlay(image)
-
-        for index, i in enumerate(bitboard_black):
-            if i == '1':
-                row = index // self.Board.size
-                col = index % self.Board.size
-
-                image = Gtk.Image.new_from_file(self.black_pawn_img)
-                
-                child = self.grid.get_child_at(col, row)
-                child.add_overlay(image)
+            if bitboard_black_pawn[i] == '1':                         
+                child.add_overlay(Gtk.Image.new_from_file(self.black_pawn_img))
+            
+            if bitboard_white_queen[i] == '1':                         
+                child.add_overlay(Gtk.Image.new_from_file(self.white_queen_img))
+            
+            if bitboard_black_queen[i] == '1':                         
+                child.add_overlay(Gtk.Image.new_from_file(self.black_queen_img))
 
 
 
