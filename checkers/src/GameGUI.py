@@ -1,9 +1,10 @@
 from .Game import Game
 import gi
+import os
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gtk, Gdk
+from gi.repository import Gtk, Gdk, GdkPixbuf
 
 class GameGUI(Gtk.Window, Game):
     def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
@@ -14,19 +15,12 @@ class GameGUI(Gtk.Window, Game):
         css_provider.load_from_data(b"""
             .white-cell { background-color: #ececec; }
             .black-cell { background-color: #323232; }
-            .white-pawn {
-                background-color: #fdebd0;
-                border-radius: 50%;
-                margin: 10px;                
-            }
-                                    
-            .black-pawn {
-                background-color: #6e2c00;
-                border-radius: 50%;
-                margin: 10px;                
-            }          
-
         """)
+
+        self.white_pawn_img = os.path.join(os.path.dirname(__file__), "../assets/white_pawn.png")
+        self.black_pawn_img = os.path.join(os.path.dirname(__file__), "../assets/black_pawn.png")
+        self.white_queen_img = os.path.join(os.path.dirname(__file__), "../assets/white_queen.png")
+        self.black_queen_img = os.path.join(os.path.dirname(__file__), "../assets/black_queen.png")
 
         Gtk.StyleContext.add_provider_for_screen(
         Gdk.Screen.get_default(),
@@ -53,39 +47,54 @@ class GameGUI(Gtk.Window, Game):
 
     def display_grid(self):
         """
-        Display the grid depending in the current game state
+        Display the grid depending on the current game state
         """
-        cell_size = 60 
+        cell_size = 60
 
         for row in range(self.Board.size):
             for col in range(self.Board.size):
+
+                overlay = Gtk.Overlay()
                 frame = Gtk.Frame()
                 frame.set_size_request(cell_size, cell_size)
-                
+
                 if (row + col) % 2 == 0:
                     frame.get_style_context().add_class("white-cell")
                 else:
                     frame.get_style_context().add_class("black-cell")
 
-                self.grid.attach(frame, col, row, 1, 1)
+                overlay.add(frame)
+                self.grid.attach(overlay, col, row, 1, 1)  
 
         self.display_piece()
 
-    def display_piece(self):       
+
+
+    def display_piece(self):   
+
         bitboard_white = format(self.Board.white_pawns, f'0{self.Board.size*self.Board.size}b') 
         bitboard_black = format(self.Board.black_pawns, f'0{self.Board.size*self.Board.size}b') 
-        for index, i in enumerate(bitboard_white):
-            if i=='1':
-                row = index//self.Board.size
-                col = index%self.Board.size
 
+        for index, i in enumerate(bitboard_white):
+            if i == '1':
+                row = index // self.Board.size
+                col = index % self.Board.size
+
+                image = Gtk.Image.new_from_file(self.white_pawn_img)
+                
                 child = self.grid.get_child_at(col, row)
-                child.get_style_context().add_class("white-pawn")
+                child.add_overlay(image)
 
         for index, i in enumerate(bitboard_black):
-            if i=='1':
-                row = index//self.Board.size
-                col = index%self.Board.size
+            if i == '1':
+                row = index // self.Board.size
+                col = index % self.Board.size
 
+                image = Gtk.Image.new_from_file(self.black_pawn_img)
+                
                 child = self.grid.get_child_at(col, row)
-                child.get_style_context().add_class("black-pawn")
+                child.add_overlay(image)
+
+
+
+        
