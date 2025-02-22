@@ -36,6 +36,9 @@ class GameGUI(Gtk.Window, Game):
         self.display_grid()
 
         self.add(self.grid)
+        self.dragged_piece = None 
+
+
         self.show_all()
 
     def run(self):
@@ -55,15 +58,19 @@ class GameGUI(Gtk.Window, Game):
             for col in range(self.Board.size):
 
                 overlay = Gtk.Overlay()
-                frame = Gtk.Frame()
-                frame.set_size_request(cell_size, cell_size)
+
+                event_box = Gtk.EventBox() 
+                event_box.set_size_request(cell_size, cell_size)
 
                 if (row + col) % 2 == 0:
-                    frame.get_style_context().add_class("white-cell")
+                    event_box.get_style_context().add_class("white-cell")
                 else:
-                    frame.get_style_context().add_class("black-cell")
+                    event_box.get_style_context().add_class("black-cell")
+                      
+                event_box.drag_dest_set(Gtk.DestDefaults.ALL, [Gtk.TargetEntry.new("image/png", Gtk.TargetFlags.SAME_APP, 0)], Gdk.DragAction.MOVE)
+                event_box.connect("drag-drop", self.on_drop)                
+                overlay.add(event_box)
 
-                overlay.add(frame)
                 self.grid.attach(overlay, col, row, 1, 1)  
 
         self.display_piece()
@@ -82,17 +89,100 @@ class GameGUI(Gtk.Window, Game):
             col = i % self.Board.size
             child = self.grid.get_child_at(col, row)
             
-            if bitboard_white_pawn[i] == '1':                         
-                child.add_overlay(Gtk.Image.new_from_file(self.white_pawn_img))
+            if bitboard_white_pawn[i] == '1': 
+                image = Gtk.Image.new_from_file(self.white_pawn_img)  
+                child.add_overlay(self.make_draggable(image))
 
-            if bitboard_black_pawn[i] == '1':                         
-                child.add_overlay(Gtk.Image.new_from_file(self.black_pawn_img))
+            if bitboard_black_pawn[i] == '1':    
+                image = Gtk.Image.new_from_file(self.black_pawn_img)
+                child.add_overlay(self.make_draggable(image))
             
-            if bitboard_white_queen[i] == '1':                         
-                child.add_overlay(Gtk.Image.new_from_file(self.white_queen_img))
+            if bitboard_white_queen[i] == '1':       
+                image = Gtk.Image.new_from_file(self.white_queen_img)                   
+                child.add_overlay(self.make_draggable(image))
             
-            if bitboard_black_queen[i] == '1':                         
-                child.add_overlay(Gtk.Image.new_from_file(self.black_queen_img))
+            if bitboard_black_queen[i] == '1':
+                image = Gtk.Image.new_from_file(self.black_queen_img)                         
+                child.add_overlay(self.make_draggable(image))
+
+    def make_draggable(self, widget) -> Gtk.EventBox:
+        """
+        Wraps a given widget inside a draggable Gtk.EventBox.
+
+        :param widget: The widget to be made draggable
+        :type widget: Gtk.Widget
+
+        :return: A Gtk.EventBox containing the widget, now draggable.
+        :rtype: Gtk.EventBox
+        """
+        event_box = Gtk.EventBox()
+        event_box.add(widget)
+        event_box.drag_source_set(
+            Gdk.ModifierType.BUTTON1_MASK, 
+            [Gtk.TargetEntry.new("image/png", Gtk.TargetFlags.SAME_APP, 0)], 
+            Gdk.DragAction.MOVE
+        )
+        event_box.connect("drag-begin", self.on_drag_begin) 
+
+        return event_box
+
+
+
+    def on_drag_begin(self, widget, drag_context):
+        """
+        Method called when a drag operation starts.
+        
+        This method is triggered when the user begins dragging a draggable widget.
+        It stores a reference to the widget being dragged so it can be moved
+        to a new location upon drop.
+
+        :param widget: The widget being dragged. In this case, it is the EventBox 
+                    that contains the image of the piece being moved.
+        :type widget: Gtk.Widget
+
+        :param drag_context: The drag context that provides information about the drag operation. (mandatory parameter but not used in our case)
+        :type drag_context: Gdk.DragContext
+        """
+        self.dragged_piece = widget
+
+
+    def on_drop(self, widget, drag_context, x, y, time):   
+        """
+        Method called when a drag-and-drop operation completes successfully.
+
+        This method is triggered when a draggable widget is dropped onto a valid drop target.
+        It moves the dragged piece from its original position to the new position.
+
+        :param widget: The widget receiving the dropped piece. In this case, it is the target EventBox.
+        :type widget: Gtk.Widget
+
+        :param drag_context: The drag context that provides information about the drag operation. (mandatory parameter but not used in our case)
+        :type drag_context: Gdk.DragContext
+
+        :param x: The x-coordinate of the drop location relative to the widget. (mandatory parameter but not used in our case)
+        :type x: int
+
+        :param y: The y-coordinate of the drop location relative to the widget. (mandatory parameter but not used in our case)
+        :type y: int
+
+        :param time: The timestamp of the drop event. (mandatory parameter but not used in our case)
+        :type time: int
+        """          
+        if self.dragged_piece:
+            parent = self.dragged_piece.get_parent()
+            if parent:
+                parent.remove(self.dragged_piece)
+
+            widget.add(self.dragged_piece)
+            widget.show_all()
+
+            self.dragged_piece = None  
+
+             
+
+
+
+
 
 
 
