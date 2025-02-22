@@ -25,4 +25,5 @@ def test_game_gui_display_grid(game_gui):
 
     for widget in children:
         assert isinstance(widget, Gtk.Overlay)  # Vérifie que c'est bien un Overlay
-        assert isinstance(widget.get_child(), Gtk.Frame)  # Vérifie que l'Overlay contient un Frame
+        assert isinstance(widget.get_child(), Gtk.EventBox)  # Vérifie que l'Overlay contient un Frame
+
