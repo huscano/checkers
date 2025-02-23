@@ -41,16 +41,6 @@ def test_is_manoury_format():
     assert game_console.is_manoury_format("ab-cd") == False
     assert game_console.is_manoury_format("12_34") == False
 
-def test_manoury_to_bit_position():
-    game_console = GameConsole(10,False,None,False,"black")
-
-    assert game_console.manoury_to_bit_position(1) == 98
-    assert game_console.manoury_to_bit_position(50) == 1
-    assert game_console.manoury_to_bit_position(0) is None
-    assert game_console.manoury_to_bit_position(51) is None
-
-
-
 def test_process_command_move():
     console = GameConsole(10, False, None, False, "black")
     console.current_player = console.Player2

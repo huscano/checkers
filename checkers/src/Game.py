@@ -133,8 +133,6 @@ class Game:
         """
         
         # For testing purposes
-        print("Board :")
-        self.Board.display_board()
         print("Blitz mode :", self.blitz)
         print("Player 1 :")
         self.Player1.print_player_info()
@@ -143,6 +141,8 @@ class Game:
         print("Ai mode :", self.ai_mode)
         print("Verbose mode :", Config.verbose)
         print("Debug mode :", Config.debug)
+        print("\nBoard :")
+        self.Board.display_board()
         print("Current player :", self.current_player.color)
 
 

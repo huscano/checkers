@@ -210,6 +210,12 @@ def test_promote_pawn(board):
     assert (board.black_pawns & (1 << 56)) != 0  # The pawn shouldn't be removed
     assert (board.black_queens & (1 << 56)) == 0  # The queen shouldn't be added
 
-    
+def test_manoury_to_bit_position():
+    board = Board(size=10)
+
+    assert board.manoury_to_bit_position(1) == 98
+    assert board.manoury_to_bit_position(50) == 1
+    assert board.manoury_to_bit_position(0) is None
+    assert board.manoury_to_bit_position(51) is None
 
    
