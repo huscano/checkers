@@ -9,12 +9,13 @@ class GameConsole(Game):
     def run(self):
         self.print_game_state()
         while True:
-            #self.display_board()
-            # self.Board.all_valid_moves("white", self.manoury_to_bit_position(33))
-            # self.Board.all_valid_captures(self.current_player.color, self.Board.manoury_to_bit_position(33))
+            
+            print(f"\n🎯 {self.current_player.color.upper()}, c'est à vous de jouer !")
+            
+            # Afficher les coups et prises possibles
             self.Board.display_all_valid_moves(self.current_player.color)
-            # print(f"{self.Board.explore_capture_paths(self.current_player.color, self.Board.manoury_to_bit_position(33))}")
-            # self.Board.get_longest_capture_paths(self.current_player.color, self.Board.manoury_to_bit_position(33))
+            
+
             command = input("Enter your command: ")
             self.process_command(command)
 

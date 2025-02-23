@@ -67,25 +67,53 @@ class Game:
             "historical": []  
         }
 
-    def player_move(self, from_pos: int, to_pos: int ) -> bool:
+    def player_move(self, from_pos: int, to_pos: int) -> bool:
         """
-        The current player make a move from a position to another if it's a legal_move
+        Gère le mouvement du joueur, en prenant en compte les captures obligatoires et les mouvements valides.
 
-        :param from_pos: starting position of the move
-        :type from_pos: int
-        :param to_pos: target position of the move
-        :type to_pos: int
-
-        :return: True if the move is legal, False otherwise
-        :rtype: bool
+        :param from_pos: Position de départ du mouvement.
+        :param to_pos: Position d'arrivée du mouvement.
+        :return: True si le coup est joué, False sinon.
         """           
-        if not self.Board.is_valid_move(self.current_player.color, from_pos, to_pos):
-            print("Move is illegal")
+        player = self.current_player.color
+
+        # Vérifier si des captures sont disponibles
+        all_captures = self.Board.get_longest_capture_paths(player, from_pos)
+
+        if all_captures:
+            # Vérifier si le joueur a entré la dernière case d’un enchaînement
+            for path in all_captures:
+                if to_pos == self.Board.manoury_to_bit_position(int(path[-1])):  
+                    self.Board.execute_capture_sequence(player, from_pos, to_pos)
+                    self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                    return True
+
+            # Vérifier si le coup correspond à la première capture d’un des chemins possibles
+            for path in all_captures:
+                if to_pos == self.Board.manoury_to_bit_position(int(path[1])):  # Vérifie si c'est la première capture
+                    self.Board.execute_capture(player, from_pos, to_pos, silent=True)
+                    
+                    # Vérifier s'il reste des captures depuis cette nouvelle position
+                    next_captures = self.Board.get_longest_capture_paths(player, to_pos)
+                    if next_captures:
+                        print(f"Vous devez continuer votre capture. Possibilités : {next_captures}")
+                        return True  # Ne change pas de joueur, le joueur doit continuer à capturer
+                    
+                    # Si plus aucune capture n'est possible, changer de joueur
+                    self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                    return True
+
+            print("Erreur : Vous devez choisir une capture valide.")
             return False
-        self.Board.make_move(self.current_player.color, from_pos, to_pos)
-        self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
-        return True
-        
+
+        # Si aucune capture n'est possible, vérifier un mouvement normal
+        if self.Board.is_valid_move(player, from_pos, to_pos):
+            self.Board.make_move(player, from_pos, to_pos)
+            self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+            return True
+
+        print("Erreur : Mouvement invalide.")
+        return False        
 
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):

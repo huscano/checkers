@@ -543,6 +543,13 @@ class Board:
                     print(f"\nPièce en {self.bit_position_to_manoury(pos)} :")
                     if valid_captures != []:
                         print(f"  Captures possibles : {valid_captures}")
+
+                        print("\n🛑 Capture obligatoire !")
+                        print("💡 Vous avez deux choix :")
+                        print("   - 📍 Saisir la position d'**arrivée finale** d'une capture enchaînée.")
+                        print("   - 🔁 Saisir **chaque capture une par une** en commençant par la première.")
+                        print("⚠️ Attention : Si une capture supplémentaire est possible après la première, vous devez continuer.\n")
+
                         continue
                     else :
                         if valid_moves != []:
@@ -695,6 +702,29 @@ class Board:
         if not silent:
             print(f"Capture effectuée : {self.bit_position_to_manoury(from_pos)} -> {self.bit_position_to_manoury(to_pos)}, "
                 f"pièce capturée en {self.bit_position_to_manoury(middle_pos)}")
+            
+    def execute_capture_sequence(self, player: str, from_pos: int, to_pos: int):
+        """
+        Exécute toutes les captures d'un enchaînement lorsque le joueur entre uniquement la dernière case.
+
+        :param player: "white" ou "black"
+        :param from_pos: Position de départ de la pièce en bitboard.
+        :param to_pos: Position finale choisie par le joueur en bitboard.
+        """
+        # Récupérer tous les enchaînements de captures possibles
+        all_capture_paths = self.get_longest_capture_paths(player, from_pos)
+
+        # Vérifier si la destination correspond à la dernière case d'un chemin
+        for path in all_capture_paths:
+            if self.manoury_to_bit_position(int(path[-1])) == to_pos:
+                # Exécuter toutes les captures du chemin sélectionné
+                print(f"Exécution de la capture enchaînée : {path}")
+                for i in range(len(path) - 1):
+                    self.execute_capture(player, self.manoury_to_bit_position(int(path[i])),
+                                        self.manoury_to_bit_position(int(path[i + 1])), silent=True)
+                return  # Capture terminée
+
+        print("Erreur : La case choisie ne correspond pas à une capture valide.")
 
 
     def promote_pawn(self, player: str, pos: int):
