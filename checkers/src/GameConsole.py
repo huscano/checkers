@@ -10,8 +10,17 @@ class GameConsole(Game):
         self.print_game_state()
         while True:
             
-            print(f"\n🎯 {self.current_player.color.upper()}, c'est à vous de jouer !")
+            print(f"\n🎯 {self.current_player.color.upper()}, It's your turn to play")
             
+            is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
+
+            if is_capture != 0 :
+                print("\n🛑 Capture required !")
+                print("💡 You have two choices :")
+                print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-2")
+                print("   - 🔁 Enter each capture one by one starting with the first one. \n     ex : Piece in 27 : \n            Possible capture  : [27, 18, 9, 2] \n            first 27-18\n            then 18-09\n            ...\n            until the last one 09-02")
+                print("⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
+
             # Afficher les coups et prises possibles
             self.Board.display_all_valid_moves(self.current_player.color)
             
@@ -80,37 +89,7 @@ class GameConsole(Game):
         """
         import re
         return re.match(r'^\d{2}-\d{2}$', command) is not None
-
     
-    # def manoury_to_bit_position(self, manoury_number: int):
-    #     """
-    #     Converts a Manoury number (1 to (size*size)/2) to position in the bitboard (0 to size*size - 1).
-
-    #     :param manoury_number: number between 1 to (size*size)/2
-    #     :type manoury_number: int
-
-    #     :return: Corresponding position in the bitboard.
-    #     :rtype: int
-    #     """
-    #     if manoury_number < 1 or manoury_number > (self.Board.size*self.Board.size) / 2:
-    #         print("The Manoury number must be between 1 and", (self.Board.size*self.Board.size) // 2)
-    #         return
-        
-    #     # dynamic mapping calculation
-    #     manoury_to_bit = {}
-    #     current_manoury = 1
-    #     total_cells = self.Board.size * self.Board.size  # Total cells in bitboard
-        
-    #     for row in range(self.Board.size):  # Route of lines
-    #         for col in range(self.Board.size):  # Column traversal
-    #             bit_position = total_cells - 1 - (row * self.Board.size + col)  # Position in the bitboard
-    #             if (row + col) % 2 == 1:  # Black box only
-    #                 if current_manoury <= 50:
-    #                     manoury_to_bit[current_manoury] = bit_position
-    #                     current_manoury += 1
-
-    #     return manoury_to_bit[manoury_number]
-
 if __name__ == "__main__":
     GameConsole()
 

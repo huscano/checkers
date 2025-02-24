@@ -518,20 +518,23 @@ class Board:
         return valid_captures
     
 
-    def display_all_valid_moves(self, player: str):
+    def display_all_valid_moves(self, player: str, silent=False) -> int:
         """
         Affiche tous les coups possibles (déplacements et captures) pour un joueur donné.
         N'affiche que les pièces ayant au moins un mouvement possible.
 
         :param player: "white" ou "black"
         """
-        print(f"\n===== Coups possibles pour {player.upper()} =====")
+        if not silent :
+            print(f"\n===== Coups possibles pour {player.upper()} =====")
         
         # Récupérer les bitboards du joueur
         if player == "white":
             pieces = self.white_pawns | self.white_queens
         else:
             pieces = self.black_pawns | self.black_queens
+
+        capture_count = 0
 
         # Parcourir chaque case du plateau
         for pos in range(self.size * self.size):
@@ -540,21 +543,22 @@ class Board:
                 valid_captures = self.get_longest_capture_paths(player, pos, silent=True)
 
                 if valid_moves != [] or valid_captures != []:
-                    print(f"\nPièce en {self.bit_position_to_manoury(pos)} :")
                     if valid_captures != []:
-                        print(f"  Captures possibles : {valid_captures}")
+                        if not silent :
+                            print(f"\nPièce en {self.bit_position_to_manoury(pos)} :")
+                            print(f"  Captures possibles : {valid_captures}")
 
-                        print("\n🛑 Capture obligatoire !")
-                        print("💡 Vous avez deux choix :")
-                        print("   - 📍 Saisir la position d'**arrivée finale** d'une capture enchaînée.")
-                        print("   - 🔁 Saisir **chaque capture une par une** en commençant par la première.")
-                        print("⚠️ Attention : Si une capture supplémentaire est possible après la première, vous devez continuer.\n")
+                        capture_count += 1
 
                         continue
                     else :
-                        if valid_moves != []:
-                            print(f"  Déplacements possibles : {valid_moves}")
-        print("========================================\n")
+                        if capture_count == 0 and valid_moves != []:
+                            if not silent :
+                                print(f"\nPièce en {self.bit_position_to_manoury(pos)} :")
+                                print(f"  Déplacements possibles : {valid_moves}")
+        if not silent :
+            print("========================================\n")
+        return capture_count
 
     def explore_capture_paths(self, player: str, from_pos: int) -> dict:
         """
