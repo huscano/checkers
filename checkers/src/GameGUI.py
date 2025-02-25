@@ -11,6 +11,12 @@ class GameGUI(Gtk.Window, Game):
         Game.__init__(self, size, blitz_mode, timer, ai_mode, ai_color)
         Gtk.Window.__init__(self, title="Checkers Game")
 
+        self.move_data = {
+            "from_row": None,
+            "from_col": None
+        }
+
+
         css_provider = Gtk.CssProvider()
         css_provider.load_from_data(b"""
             .white-cell { background-color: #ececec; }
@@ -68,7 +74,9 @@ class GameGUI(Gtk.Window, Game):
                     event_box.get_style_context().add_class("black-cell")
                       
                 event_box.drag_dest_set(Gtk.DestDefaults.ALL, [Gtk.TargetEntry.new("image/png", Gtk.TargetFlags.SAME_APP, 0)], Gdk.DragAction.MOVE)
-                event_box.connect("drag-drop", self.on_drop)                
+                event_box.connect("drag-drop", self.on_drop)        
+                            
+
                 overlay.add(event_box)
 
                 self.grid.attach(overlay, col, row, 1, 1)  
@@ -122,10 +130,28 @@ class GameGUI(Gtk.Window, Game):
             [Gtk.TargetEntry.new("image/png", Gtk.TargetFlags.SAME_APP, 0)], 
             Gdk.DragAction.MOVE
         )
+
         event_box.connect("drag-begin", self.on_drag_begin) 
 
         return event_box
+    
+    def get_widget_position(self, widget):
+        """
+        Recherche la position (row, col) d'un widget dans la grille.
 
+        :param widget: Le widget dont on veut connaître la position.
+        :type widget: Gtk.Widget
+        :return: Un tuple (row, col) si trouvé, sinon None.
+        :rtype: tuple[int, int] | None
+        """
+        for row in range(self.Board.size):
+            for col in range(self.Board.size):
+
+                cell = self.grid.get_child_at(col, row)
+                for child in cell.get_children():  # Parcourir tous les widgets de l'overlay
+                    if isinstance(child, Gtk.EventBox) and child == widget:
+                        return row, col
+        return None
 
 
     def on_drag_begin(self, widget, drag_context):
@@ -145,6 +171,10 @@ class GameGUI(Gtk.Window, Game):
         """
         self.dragged_piece = widget
 
+        if self.move_data["from_row"] == None or self.move_data["from_col"] == None:
+            row, col = self.get_widget_position(widget)
+            self.move_data["from_row"] = row
+            self.move_data["from_col"] = col
 
     def on_drop(self, widget, drag_context, x, y, time):   
         """
@@ -170,20 +200,29 @@ class GameGUI(Gtk.Window, Game):
         """          
         if self.dragged_piece:
             parent = self.dragged_piece.get_parent()
+            new_row, new_col = self.get_widget_position(widget)
+
+            print("START ROW :", self.move_data["from_row"])
+            print("START COL :", self.move_data["from_col"])
+
+            print("END ROW :", new_row)            
+            print("END COL :", new_col)  
+
+            if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), self.grid_numerotation_to_bit(new_row, new_col)):
+                self.dragged_piece = None   
+                return
+
             if parent:
                 parent.remove(self.dragged_piece)
 
             widget.add(self.dragged_piece)
             widget.show_all()
 
-            self.dragged_piece = None  
+            self.dragged_piece = None   
 
-             
+            self.move_data["from_row"] = new_row
+            self.move_data["from_col"] = new_col
 
-
-
-
-
-
-
-        
+    def grid_numerotation_to_bit(self, row: int, col:int):
+        return (self.Board.size * self.Board.size -1) - ((row * self.Board.size) + col )
+    
