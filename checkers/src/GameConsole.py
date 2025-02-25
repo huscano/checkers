@@ -24,6 +24,8 @@ class GameConsole(Game):
         - h for print the help
         - xx-yy two manoury number separate by '-' (Example '31-27')
         - s for save the game
+        - history for print the historical
+        - sh for save the historical
 
         :param command: string representing the action that the user want to perform
         :type command: str
@@ -37,6 +39,8 @@ class GameConsole(Game):
             print("  h - Display this help message")
             print("  xx-xx - Play a move")
             print("  s - Save the game")
+            print("  history - Display the historical")
+            print("  sh - Save the historical")
         elif self.is_manoury_format(command):
             xx, yy = map(int, command.split('-'))
             cur_pos = self.manoury_to_bit_position(xx)
@@ -58,6 +62,9 @@ class GameConsole(Game):
                 self.save_game(filename, False)
         elif command == "history":
             self.print_historical()
+        elif command == "sh":
+            filename = input("Enter the name of the save file: ")
+            self.save_historical(filename)
         else:
             print(f"Unknown command: {command}")
 

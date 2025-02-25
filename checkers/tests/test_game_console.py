@@ -23,6 +23,8 @@ def test_process_command_help(capfd):
     assert "h - Display this help message" in out
     assert "xx-xx - Play a move" in out
     assert"  s - Save the game" in out
+    assert "history - Display the historical" in out
+    assert "sh - Save the historical" in out
 
 def test_process_command_unknown(capfd):
     console = GameConsole(10, False, None, False, "black")
@@ -31,7 +33,6 @@ def test_process_command_unknown(capfd):
     
     out, err = capfd.readouterr()
     assert "Unknown command: xyz" in out
-
 
 def test_is_manoury_format():
     game_console = GameConsole(8,False,None,False,"white")
@@ -48,8 +49,6 @@ def test_manoury_to_bit_position():
     assert game_console.manoury_to_bit_position(50) == 1
     assert game_console.manoury_to_bit_position(0) is None
     assert game_console.manoury_to_bit_position(51) is None
-
-
 
 def test_process_command_move():
     console = GameConsole(10, False, None, False, "black")

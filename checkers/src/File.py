@@ -5,6 +5,7 @@ from .AIPlayer import AIPlayer
 
 class File:
     HEADER = "# Save File"
+    HEADER_HISTORY = "# Save File History"
     BLITZ_MODE = "# Blitz mode"
     AI_MODE = "# AI mode"
     BOARD_START = "Board :"
@@ -16,6 +17,13 @@ class File:
     
     @staticmethod
     def write_save_file(filename: str, game_data: dict) -> None:
+        """Write the game data from a save file.
+
+        :param filename: filename to write the game data to
+        :type filename: str
+        :param game_data: game data to write to the file
+        :type game_data: dict
+        """        
         with open(filename, "w") as file:
             file.write(f"{File.HEADER}\n")
             file.write(f"{game_data['current_player']} # Current player\n")
@@ -146,4 +154,71 @@ class File:
         if any(any(cell not in File.VALID_BOARD_CHARS for cell in row.split(" ")) for row in board):
            print(f"Error: Invalid character in board at lines {board_start+1}-{board_end}.", file = sys.stderr)
            return False
+        return True
+    
+
+    @staticmethod
+    def write_save_history(filename: str, game_data: dict) -> None:
+        """Write the historical data from a save file.
+
+        :param filename: filename to write the historical data to
+        :type filename: str
+        :param game_data: game data to write to the file
+        :type game_data: dict
+        """        
+        with open(filename, "w") as file:
+            file.write(f"{File.HEADER_HISTORY}\n")
+
+            # Save historical
+            file.write("# Historical\n")
+            for move in game_data["historical"]:
+                file.write(move + "\n")
+
+            file.close()
+
+
+    def read_save_history(filename: str) -> list:
+        """
+        Read the historical data from a save file.
+
+        :param filename: the name of the file to read the historical data from
+        :type filename: str
+
+        :return: the historical data of the game read from the file
+        :rtype: list
+        """
+        historical = []
+        with open(filename, "r") as file:
+            # Get the lines of the file
+            lines = [line.strip() for line in file]
+        
+        if not File.valid_history_format(lines):
+            return None
+        
+        historical = lines[2:]
+        return historical
+    
+
+    def valid_history_format(lines: list[str]) -> bool:
+        """
+        Check if the historical file format is valid.
+
+        :param lines: the lines of the historical file
+        :type lines: list[str]
+
+        :return: True if the format is valid, False otherwise
+        :rtype: bool
+        """
+        if len(lines) < 3:
+            print("Error: File is too short.", file = sys.stderr)
+            return False
+        if lines[0] != File.HEADER_HISTORY:
+            print("Error: Save File must start with '# Save File History'.", file = sys.stderr)
+            return False
+        if lines[1] != "# Historical":
+            print("Error: Historical data must start with '# Historical'.", file = sys.stderr)
+            return False
+        if any(len(line.split(" ")) != 5 for line in lines[2:]):
+            print("Error: Invalid move format in historical data.", file = sys.stderr)
+            return False
         return True

@@ -302,4 +302,18 @@ class Game:
         for move in self.historical:
             print(move)
 
+    def save_historical(self, filename):
+        """
+        Save the game historical to a file.
+
+        :param filename: The name of the file to save the historical to.
+        :type filename: str
+        """
+        # Directory where the save files are stored
+        filename = "saves/" + filename + ".txt"
+        if not os.path.exists("saves"):
+            os.makedirs("saves")
+        
+        game_data = {"historical": self.historical }
+        File.write_save_history(filename, game_data)
             
