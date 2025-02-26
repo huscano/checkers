@@ -76,21 +76,21 @@ class GameConsole(Game):
             self.save_historical(filename)
 
         elif command == "undo":
-            print("Undoing the last move.")
             cur_color_player = self.current_player.color
             accepting_undo = input(f"Are you ok with {cur_color_player} to undo his move? (y/n): ")
             if accepting_undo == 'y':
                 if self.undo():
+                    print("Undoing the last move.")
                     self.Board.display_board()
             else:
                 print(f"Undo refused")
 
         elif command == "redo":
-            print("Redoing the last move.")
             cur_color_player = self.current_player.color
             accepting_redo = input(f"Are you ok with {cur_color_player} to redo his move? (y/n): ")
             if accepting_redo == 'y':
                 if self.redo():
+                    print("Redoing the last move.")
                     self.Board.display_board()
             else:
                 print(f"Redo refused")
