@@ -511,10 +511,8 @@ class Board:
         for pos in range(self.size * self.size):
             if not Bitboard.is_empty(pieces, pos):
                 valid_captures = self.get_longest_capture_paths(player, pos, silent=True)
-                print(f"pos = {pos}, max_captures = {max_captures}, capture_count = {capture_count}, valid_captures = {valid_captures}")
                 if len(valid_captures) > len(max_captures):
                     max_captures = valid_captures
-                print(f"max_cap = {max_captures}, len(valid_captures) {len(valid_captures)}, len(max_captures) = {len(max_captures)}")
                 if valid_captures and len(valid_captures) == len(max_captures):
                     if not silent:
                         print(f"\nPièce en {self.bit_position_to_manoury(pos)} :")
