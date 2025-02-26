@@ -66,6 +66,11 @@ class Game:
             "historical": []  
         }
 
+        #ISH
+        #Stack for undo and redo moves
+        self.undo_stack = []
+        self.redo_stack = []
+
     def player_move(self, from_pos: int, to_pos: int) -> bool:
         """
         The current player makes a move from a position to another if it's a legal move.
@@ -102,7 +107,12 @@ class Game:
         else:
             # Ajouter le coup du joueur noir au même tour
             self.historical[-1] += f" {move_record}"
-    
+
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+        self.redo_stack.clear()
+
+
         # Play the move
         self.Board.make_move(self.current_player.color, from_pos, to_pos)
         self.print_historical()
@@ -111,6 +121,49 @@ class Game:
         self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
         return True
 
+    def save_state(self):
+        return {
+            "current_player": self.current_player,
+            "Board": self.Board.copy(),
+            "historical": self.historical.copy(),
+            "Player1": self.Player1.copy(),
+            "Player2": self.Player2.copy(),
+            "game_state": self.game_state.copy()
+        }
+    
+    def restore_state(self, state):
+        self.current_player = state["current_player"]
+        self.Board = state["Board"]
+        self.historical = state["historical"]
+        self.Player1 = state["Player1"]
+        self.Player2 = state["Player2"]
+        self.game_state = state["game_state"]
+
+    def undo(self):
+        if not self.undo_stack:
+            print("No moves to undo")
+            return False
+
+        # Save the current state to the redo stack
+        self.redo_stack.append(self.save_state())
+
+        # Restore the previous state from the undo stack
+        previous_state = self.undo_stack.pop()
+        self.restore_state(previous_state)
+        return True
+    
+    def redo(self):
+        if not self.redo_stack:
+            print("No moves to redo")
+            return False
+
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+
+        # Restore the next state from the redo stack
+        next_state = self.redo_stack.pop()
+        self.restore_state(next_state)
+        return True
 
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
