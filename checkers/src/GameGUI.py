@@ -202,12 +202,6 @@ class GameGUI(Gtk.Window, Game):
             parent = self.dragged_piece.get_parent()
             new_row, new_col = self.get_widget_position(widget)
 
-            print("START ROW :", self.move_data["from_row"])
-            print("START COL :", self.move_data["from_col"])
-
-            print("END ROW :", new_row)            
-            print("END COL :", new_col)  
-
             if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), self.grid_numerotation_to_bit(new_row, new_col)):
                 self.dragged_piece = None   
                 return
