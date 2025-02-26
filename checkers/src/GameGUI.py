@@ -171,10 +171,10 @@ class GameGUI(Gtk.Window, Game):
         """
         self.dragged_piece = widget
 
-        if self.move_data["from_row"] == None or self.move_data["from_col"] == None:
-            row, col = self.get_widget_position(widget)
-            self.move_data["from_row"] = row
-            self.move_data["from_col"] = col
+     
+        row, col = self.get_widget_position(widget)
+        self.move_data["from_row"] = row
+        self.move_data["from_col"] = col
 
     def on_drop(self, widget, drag_context, x, y, time):   
         """
@@ -202,8 +202,13 @@ class GameGUI(Gtk.Window, Game):
             parent = self.dragged_piece.get_parent()
             new_row, new_col = self.get_widget_position(widget)
 
+            print("FROM ROW",  self.move_data["from_row"], "FROM COL",  self.move_data["from_col"])
+            print("NEW ROW",  new_row, "NEW COL",  new_col)
+
             if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), self.grid_numerotation_to_bit(new_row, new_col)):
                 self.dragged_piece = None   
+                self.move_data["from_row"] = None
+                self.move_data["from_col"] = None
                 return
 
             if parent:
@@ -213,9 +218,8 @@ class GameGUI(Gtk.Window, Game):
             widget.show_all()
 
             self.dragged_piece = None   
-
-            self.move_data["from_row"] = new_row
-            self.move_data["from_col"] = new_col
+            self.move_data["from_row"] = None
+            self.move_data["from_col"] = None
 
     def grid_numerotation_to_bit(self, row: int, col:int):
         return (self.Board.size * self.Board.size -1) - ((row * self.Board.size) + col )
