@@ -112,8 +112,7 @@ class Board:
 
         # Vérifier que to_pos est dans les limites
         if to_pos < 0 or to_pos >= self.size * self.size:
-            if not silent:
-                print("Error: The target position is out of bounds.")
+            print("Error: The target position is out of bounds.")
             return False
 
         # Vérifier que la position cible est vide
@@ -129,8 +128,7 @@ class Board:
         
         # Vérifier le déplacement en diagonale
         if col_diff != abs(row_diff):
-            if not silent:
-                print(f"Error: {'Queens' if is_queen else 'Pawns'} must move diagonally.")
+            print(f"Error: {'Queens' if is_queen else 'Pawns'} must move diagonally.")
             return False
 
         # Cas des pions
@@ -138,9 +136,7 @@ class Board:
             if abs(row_diff) == 1:
                 # Vérifier si le pion ne recule pas sauf en capture
                 if (player == "white" and row_diff < 0) or (player == "black" and row_diff > 0):
-                    if not silent:
-                        print(f"Error: A {player} pawn cannot move backward without capturing.")
-                    return False
+                    print(f"Error: A {player} pawn cannot move backward without capturing.")
                 return True
 
             if abs(row_diff) == 2:
