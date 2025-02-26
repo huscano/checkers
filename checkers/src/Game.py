@@ -78,39 +78,41 @@ class Game:
         player = self.current_player.color
 
         # Vérifier si des captures sont disponibles
-        all_captures = self.Board.get_longest_capture_paths(player, from_pos)
+        all_captures = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
+        longest_captures = self.Board.get_longest_capture_paths(player, from_pos)
 
-        if all_captures:
+        if all_captures != 0:
             # Vérifier si le joueur a entré la dernière case d’un enchaînement
-            for path in all_captures:
+            for path in longest_captures:
                 if to_pos == self.Board.manoury_to_bit_position(int(path[-1])):  
                     self.Board.execute_capture_sequence(player, from_pos, to_pos)
                     self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
                     return True
 
             # Vérifier si le coup correspond à la première capture d’un des chemins possibles
-            for path in all_captures:
+            for path in longest_captures:
                 if to_pos == self.Board.manoury_to_bit_position(int(path[1])):  # Vérifie si c'est la première capture
                     self.Board.execute_capture(player, from_pos, to_pos, silent=True)
                     
                     # Vérifier s'il reste des captures depuis cette nouvelle position
                     next_captures = self.Board.get_longest_capture_paths(player, to_pos)
                     if next_captures:
-                        print(f"Vous devez continuer votre capture. Possibilités : {next_captures}")
+                        print(f"\nVous devez continuer votre capture. Possibilités : {next_captures}")
                         return True  # Ne change pas de joueur, le joueur doit continuer à capturer
                     
                     # Si plus aucune capture n'est possible, changer de joueur
                     self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
                     return True
 
-            print("Erreur : Vous devez choisir une capture valide.")
+            print("\nErreur : Vous devez choisir une capture valide.")
             return False
-
-        # Si aucune capture n'est possible, vérifier un mouvement normal
-        if self.Board.is_valid_move(player, from_pos, to_pos):
-            self.Board.make_move(player, from_pos, to_pos)
-            self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
-            return True
+        else :
+            # Si aucune capture n'est possible, vérifier un mouvement normal
+            if self.Board.is_valid_move(player, from_pos, to_pos):
+                self.Board.make_move(player, from_pos, to_pos)
+                self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                return True
+            
 
         print("Erreur : Mouvement invalide.")
         return False        
@@ -171,7 +173,7 @@ class Game:
         print("Debug mode :", Config.debug)
         print("\nBoard :")
         self.Board.display_board()
-        print("Current player :", self.current_player.color)
+        # print("Current player :", self.current_player.color)
 
 
     def save_game(self, filename : str, save_historical : bool):

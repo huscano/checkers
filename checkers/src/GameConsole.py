@@ -7,9 +7,10 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
-        self.print_game_state()
+        # self.print_game_state()
+        self.Board.display_board()
         while True:
-            
+
             print(f"\n🎯 {self.current_player.color.upper()}, It's your turn to play")
             
             is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
@@ -17,11 +18,11 @@ class GameConsole(Game):
             if is_capture != 0 :
                 print("\n🛑 Capture required !")
                 print("💡 You have two choices :")
-                print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-2")
+                print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-02")
                 print("   - 🔁 Enter each capture one by one starting with the first one. \n     ex : Piece in 27 : \n            Possible capture  : [27, 18, 9, 2] \n            first 27-18\n            then 18-09\n            ...\n            until the last one 09-02")
-                print("⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
+                print("   ⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
 
-            # Afficher les coups et prises possibles
+            # # Afficher les coups et prises possibles
             self.Board.display_all_valid_moves(self.current_player.color)
             
 
@@ -63,9 +64,7 @@ class GameConsole(Game):
                     print("Closing the game.")
                     exit()
                 self.Board.display_board()
-                print(f"{cur_color_player} played : {xx} -> {yy}")
-            cur_color_player = self.current_player.color
-            print(f"it's {cur_color_player}'s turn to play")
+                print(f"\n{cur_color_player} played : {xx} -> {yy}")
         elif command == "s":
             filename = input("Enter the name of the save file: ")
             save_history = input("Do you want to save the history? (y/n): ")
