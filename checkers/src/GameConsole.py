@@ -6,10 +6,23 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
-        #self.print_game_state()
-        print("Current player: ", self.current_player.color)
+        self.Board.display_board()
         while True:
-            #self.display_board()
+
+            print(f"\n{self.current_player.color.upper()}, It's your turn to play")
+            
+            #is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
+
+            # if is_capture != 0 :
+            #     print("\n🛑 Capture required !")
+            #     print("💡 You have two choices :")
+            #     print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-02")
+            #     print("   - 🔁 Enter each capture one by one starting with the first one. \n     ex : Piece in 27 : \n            Possible capture  : [27, 18, 9, 2] \n            first 27-18\n            then 18-09\n            ...\n            until the last one 09-02")
+            #     print("   ⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
+
+            # # Afficher les coups et prises possibles
+            #self.Board.display_all_valid_moves(self.current_player.color)
+
             command = input("Enter your command: ")
             self.process_command(command)
 
@@ -49,16 +62,16 @@ class GameConsole(Game):
 
         elif self.is_manoury_format(command):
             xx, yy = map(int, command.split('-'))
-            cur_pos = self.manoury_to_bit_position(xx)
-            next_pos = self.manoury_to_bit_position(yy)
+            cur_pos = self.Board.manoury_to_bit_position(xx)
+            next_pos = self.Board.manoury_to_bit_position(yy)
+            cur_color_player = self.current_player.color
             if self.player_move(cur_pos, next_pos):
-                cur_color_player = self.current_player.color
                 if self.contest:
                     self.Board.display_board()
                     print("Closing the game.")
                     exit()
                 self.Board.display_board()
-                print(f"{cur_color_player} a joué : {xx} -> {yy}")
+                print(f"\n{cur_color_player} played : {xx} -> {yy}")
 
         elif command == "s":
             filename = input("Enter the name of the save file: ")

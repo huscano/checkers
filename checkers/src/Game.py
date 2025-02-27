@@ -65,8 +65,7 @@ class Game:
             "bitboard_black_queen": None,  
             "historical": []  
         }
-
-        #ISH
+    
         #Stack for undo and redo moves
         self.undo_stack = []
         self.redo_stack = []
@@ -83,14 +82,12 @@ class Game:
     
         :return: True if the move is legal, False otherwise
         :rtype: bool
-        """           
-        if not self.Board.is_valid_move(self.current_player.color, from_pos, to_pos):
-            print("Move is illegal")
-            return False
+        """         
+        player = self.current_player.color
         
-        # Convert positions to Manoury notation
-        manoury_from = self.bit_position_to_manoury(from_pos)
-        manoury_to = self.bit_position_to_manoury(to_pos)
+        # Convert positions to Manoury notation (for the history)
+        manoury_from = self.Board.bit_position_to_manoury(from_pos)
+        manoury_to = self.Board.bit_position_to_manoury(to_pos)
     
         if manoury_from == -1 or manoury_to == -1:
             print("Invalid move: Manoury conversion failed.")
@@ -108,63 +105,50 @@ class Game:
             # Ajouter le coup du joueur noir au même tour
             self.historical[-1] += f" {move_record}"
 
+        # Vérifier si des captures sont disponibles
+        all_captures = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
+        longest_captures = self.Board.get_longest_capture_paths(player, from_pos)
+
         # Save the current state to the undo stack
         self.undo_stack.append(self.save_state())
         self.redo_stack.clear()
 
-
         # Play the move
-        self.Board.make_move(self.current_player.color, from_pos, to_pos)
-        self.print_historical()
-    
-        # Switch the player
-        self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
-        return True
+        if all_captures != 0:
+            # Vérifier si le joueur a entré la dernière case d’un enchaînement
+            for path in longest_captures:
+                if to_pos == self.Board.manoury_to_bit_position(int(path[-1])):  
+                    self.Board.execute_capture_sequence(player, from_pos, to_pos)
+                    self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                    return True
 
-    def save_state(self):
-        return {
-            "current_player": self.current_player,
-            "Board": self.Board.copy(),
-            "historical": self.historical.copy(),
-            "Player1": self.Player1.copy(),
-            "Player2": self.Player2.copy(),
-            "game_state": self.game_state.copy()
-        }
-    
-    def restore_state(self, state):
-        self.current_player = state["current_player"]
-        self.Board = state["Board"]
-        self.historical = state["historical"]
-        self.Player1 = state["Player1"]
-        self.Player2 = state["Player2"]
-        self.game_state = state["game_state"]
+            # Vérifier si le coup correspond à la première capture d’un des chemins possibles
+            for path in longest_captures:
+                if to_pos == self.Board.manoury_to_bit_position(int(path[1])):  # Vérifie si c'est la première capture
+                    self.Board.execute_capture(player, from_pos, to_pos, silent=True)
+                    
+                    # Vérifier s'il reste des captures depuis cette nouvelle position
+                    next_captures = self.Board.get_longest_capture_paths(player, to_pos)
+                    if next_captures:
+                        print(f"\nVous devez continuer votre capture. Possibilités : {next_captures}")
+                        return True  # Ne change pas de joueur, le joueur doit continuer à capturer
+                    
+                    # Switch the player
+                    self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                    return True
 
-    def undo(self):
-        if not self.undo_stack:
-            print("No moves to undo")
+            print("\nErreur : Vous devez choisir une capture valide.")
             return False
+        else :
+            # Si aucune capture n'est possible, vérifier un mouvement normal
+            if self.Board.is_valid_move(player, from_pos, to_pos):
+                self.Board.make_move(player, from_pos, to_pos)
+                self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                return True
+            
 
-        # Save the current state to the redo stack
-        self.redo_stack.append(self.save_state())
-
-        # Restore the previous state from the undo stack
-        previous_state = self.undo_stack.pop()
-        self.restore_state(previous_state)
-        return True
-    
-    def redo(self):
-        if not self.redo_stack:
-            print("No moves to redo")
-            return False
-
-        # Save the current state to the undo stack
-        self.undo_stack.append(self.save_state())
-
-        # Restore the next state from the redo stack
-        next_state = self.redo_stack.pop()
-        self.restore_state(next_state)
-        return True
-
+        print("Erreur : Mouvement invalide.")
+        return False        
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
         """
@@ -211,8 +195,6 @@ class Game:
         """
         
         # For testing purposes
-        print("Board :")
-        self.Board.display_board()
         print("Blitz mode :", self.blitz)
         print("Player 1 :")
         self.Player1.print_player_info()
@@ -221,7 +203,9 @@ class Game:
         print("Ai mode :", self.ai_mode)
         print("Verbose mode :", Config.verbose)
         print("Debug mode :", Config.debug)
-        print("Current player :", self.current_player.color)
+        print("\nBoard :")
+        self.Board.display_board()
+        # print("Current player :", self.current_player.color)
 
 
     def save_game(self, filename : str, save_historical : bool):
@@ -289,63 +273,6 @@ class Game:
         # Load the current player
         game.current_player = game.Player1 if game_data["current_player"] == game.Player1.color else game.Player2
         return game
-    
-
-    def manoury_to_bit_position(self, manoury_number: int):
-        """
-        Converts a Manoury number (1 to (size*size)/2) to position in the bitboard (0 to size*size - 1).
-
-        :param manoury_number: number between 1 to (size*size)/2
-        :type manoury_number: int
-
-        :return: Corresponding position in the bitboard.
-        :rtype: int
-        """
-        if manoury_number < 1 or manoury_number > (self.Board.size*self.Board.size) / 2:
-            print("The Manoury number must be between 1 and", (self.Board.size*self.Board.size) // 2)
-            return
-        
-        # dynamic mapping calculation
-        manoury_to_bit = {}
-        current_manoury = 1
-        total_cells = self.Board.size * self.Board.size  # Total cells in bitboard
-        
-        for row in range(self.Board.size):  # Route of lines
-            for col in range(self.Board.size):  # Column traversal
-                bit_position = total_cells - 1 - (row * self.Board.size + col)  # Position in the bitboard
-                if (row + col) % 2 == 1:  # Black box only
-                    if current_manoury <= 50:
-                        manoury_to_bit[current_manoury] = bit_position
-                        current_manoury += 1
-
-        return manoury_to_bit[manoury_number]
-    
-    
-
-    def bit_position_to_manoury(self, bit_position: int) -> int:
-        """
-        Convert a bitboard position to a Manoury notation number.
-
-        :param bit_position: Position in the bitboard (0 to size*size - 1)
-        :type bit_position: int
-
-        :return: Corresponding Manoury number
-        :rtype: int
-        """
-        manoury_to_bit = {}
-        current_manoury = 1
-        total_cells = self.Board.size * self.Board.size
-
-        for row in range(self.Board.size):
-            for col in range(self.Board.size):
-                bit_pos = total_cells - 1 - (row * self.Board.size + col)
-                if (row + col) % 2 == 1:  # Only black squares
-                    if current_manoury <= (self.Board.size * self.Board.size) // 2:
-                        manoury_to_bit[bit_pos] = current_manoury
-                        current_manoury += 1
-
-        return manoury_to_bit.get(bit_position, -1)  # Return -1 if invalid position
-
 
     def print_historical(self):
         """
@@ -370,3 +297,46 @@ class Game:
         game_data = {"historical": self.historical }
         File.write_save_history(filename, game_data)
             
+    def save_state(self):
+        return {
+            "current_player": self.current_player,
+            "Board": self.Board.copy(),
+            "historical": self.historical.copy(),
+            "Player1": self.Player1.copy(),
+            "Player2": self.Player2.copy(),
+            "game_state": self.game_state.copy()
+        }
+    
+    def restore_state(self, state):
+        self.current_player = state["current_player"]
+        self.Board = state["Board"]
+        self.historical = state["historical"]
+        self.Player1 = state["Player1"]
+        self.Player2 = state["Player2"]
+        self.game_state = state["game_state"]
+
+    def undo(self):
+        if not self.undo_stack:
+            print("No moves to undo")
+            return False
+
+        # Save the current state to the redo stack
+        self.redo_stack.append(self.save_state())
+
+        # Restore the previous state from the undo stack
+        previous_state = self.undo_stack.pop()
+        self.restore_state(previous_state)
+        return True
+    
+    def redo(self):
+        if not self.redo_stack:
+            print("No moves to redo")
+            return False
+
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+
+        # Restore the next state from the redo stack
+        next_state = self.redo_stack.pop()
+        self.restore_state(next_state)
+        return True
