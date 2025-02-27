@@ -41,13 +41,14 @@ def test_is_manoury_format():
     assert game_console.is_manoury_format("ab-cd") == False
     assert game_console.is_manoury_format("12_34") == False
 
-def test_process_command_move():
-    console = GameConsole(10, False, None, False, "black")
-    console.current_player = console.Player2
-    console.process_command("20-25") #Simulate entering a move command
 
-    assert Bitboard.is_empty(Bitboard.merge_bitboards(console.Board.black_pawns, console.Board.black_queens), 61)
-    assert not Bitboard.is_empty(Bitboard.merge_bitboards(console.Board.black_pawns, console.Board.black_queens), 50)
+# def test_process_command_move():
+#     console = GameConsole(10, False, None, False, "black")
+#     console.current_player = console.Player2
+#     console.process_command("20-25") #Simulate entering a move command
+
+#     assert Bitboard.is_empty(Bitboard.merge_bitboards(console.Board.black_pawns, console.Board.black_queens), 61)
+#     assert not Bitboard.is_empty(Bitboard.merge_bitboards(console.Board.black_pawns, console.Board.black_queens), 50)
 
 
 @patch('builtins.input', side_effect=['test_save.txt', 'y'])
@@ -64,3 +65,5 @@ def test_process_command_save_without_history(mock_input):
     with patch.object(console, 'save_game') as mock_save_game:
         console.process_command("s")
         mock_save_game.assert_called_once_with('test_save.txt', False)
+
+

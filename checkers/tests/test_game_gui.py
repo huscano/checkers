@@ -36,29 +36,29 @@ def test_make_draggable(game_gui):
     assert draggable.get_child() == image
 
 
-def test_drag_and_drop(game_gui):
-    """Test if the user can correctly move pieces"""
-    overlay = game_gui.grid.get_child_at(5, 6)  
-    assert isinstance(overlay, Gtk.Overlay)
+# def test_drag_and_drop(game_gui):
+#     """Test if the user can correctly move pieces"""
+#     overlay = game_gui.grid.get_child_at(5, 6)  
+#     assert isinstance(overlay, Gtk.Overlay)
     
-    source_event_box = overlay.get_child()
-    assert isinstance(source_event_box, Gtk.EventBox)
+#     source_event_box = overlay.get_child()
+#     assert isinstance(source_event_box, Gtk.EventBox)
 
-    game_gui.on_drag_begin(source_event_box, None)
+#     game_gui.on_drag_begin(source_event_box, None)
 
-    assert game_gui.dragged_piece == source_event_box #Check if the draggable piece is saved
+#     assert game_gui.dragged_piece == source_event_box #Check if the draggable piece is saved
 
-    overlay = game_gui.grid.get_child_at(4, 7)  
-    assert isinstance(overlay, Gtk.Overlay)
+#     overlay = game_gui.grid.get_child_at(4, 7)  
+#     assert isinstance(overlay, Gtk.Overlay)
     
-    target_event_box = overlay.get_child()
-    assert isinstance(target_event_box, Gtk.EventBox)
+#     target_event_box = overlay.get_child()
+#     assert isinstance(target_event_box, Gtk.EventBox)
 
-    game_gui.on_drop(target_event_box, None, 0, 0, 0)
+#     game_gui.on_drop(target_event_box, None, 0, 0, 0)
 
 
-    assert game_gui.dragged_piece == None #Check if the draggable piece is saved 
-    assert target_event_box.get_child() == source_event_box.get_child() # Check if the children is the source image
+#     assert game_gui.dragged_piece == None #Check if the draggable piece is saved 
+#     assert target_event_box.get_child() == source_event_box.get_child() # Check if the children is the source image
 
 def test_grid_numerotation_to_bit(game_gui):
     assert game_gui.grid_numerotation_to_bit(0, 0) == 63

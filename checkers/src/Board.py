@@ -644,3 +644,5 @@ class Board:
                         current_manoury += 1
 
         return bit_to_manoury.get(bit_position, None)
+    
+    

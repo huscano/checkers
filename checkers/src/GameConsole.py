@@ -11,19 +11,19 @@ class GameConsole(Game):
         self.Board.display_board()
         while True:
 
-            print(f"\n🎯 {self.current_player.color.upper()}, It's your turn to play")
+            print(f"\n{self.current_player.color.upper()}, It's your turn to play")
             
-            is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
+            #is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
 
-            if is_capture != 0 :
-                print("\n🛑 Capture required !")
-                print("💡 You have two choices :")
-                print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-02")
-                print("   - 🔁 Enter each capture one by one starting with the first one. \n     ex : Piece in 27 : \n            Possible capture  : [27, 18, 9, 2] \n            first 27-18\n            then 18-09\n            ...\n            until the last one 09-02")
-                print("   ⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
+            # if is_capture != 0 :
+            #     print("\n🛑 Capture required !")
+            #     print("💡 You have two choices :")
+            #     print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-02")
+            #     print("   - 🔁 Enter each capture one by one starting with the first one. \n     ex : Piece in 27 : \n            Possible capture  : [27, 18, 9, 2] \n            first 27-18\n            then 18-09\n            ...\n            until the last one 09-02")
+            #     print("   ⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
 
             # # Afficher les coups et prises possibles
-            self.Board.display_all_valid_moves(self.current_player.color)
+            #self.Board.display_all_valid_moves(self.current_player.color)
             
 
             command = input("Enter your command: ")
