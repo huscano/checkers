@@ -1,5 +1,4 @@
 from .Game import Game
-from .Board import Board
 
 class GameConsole(Game):
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
@@ -7,24 +6,22 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
-        # self.print_game_state()
         self.Board.display_board()
         while True:
 
-            print(f"\n🎯 {self.current_player.color.upper()}, It's your turn to play")
+            print(f"\n{self.current_player.color.upper()}, It's your turn to play")
             
-            is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
+            #is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
 
-            if is_capture != 0 :
-                print("\n🛑 Capture required !")
-                print("💡 You have two choices :")
-                print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-02")
-                print("   - 🔁 Enter each capture one by one starting with the first one. \n     ex : Piece in 27 : \n            Possible capture  : [27, 18, 9, 2] \n            first 27-18\n            then 18-09\n            ...\n            until the last one 09-02")
-                print("   ⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
+            # if is_capture != 0 :
+            #     print("\n🛑 Capture required !")
+            #     print("💡 You have two choices :")
+            #     print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-02")
+            #     print("   - 🔁 Enter each capture one by one starting with the first one. \n     ex : Piece in 27 : \n            Possible capture  : [27, 18, 9, 2] \n            first 27-18\n            then 18-09\n            ...\n            until the last one 09-02")
+            #     print("   ⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
 
             # # Afficher les coups et prises possibles
-            self.Board.display_all_valid_moves(self.current_player.color)
-            
+            #self.Board.display_all_valid_moves(self.current_player.color)
 
             command = input("Enter your command: ")
             self.process_command(command)
@@ -40,6 +37,10 @@ class GameConsole(Game):
         - h for print the help
         - xx-yy two manoury number separate by '-' (Example '31-27')
         - s for save the game
+        - history for print the historical
+        - sh for save the historical
+        - undo for undo the last move
+        - redo for redo the last move
 
         :param command: string representing the action that the user want to perform
         :type command: str
@@ -47,12 +48,18 @@ class GameConsole(Game):
         if command == "q":
             print("Exiting the game.")
             exit()
+
         elif command == "h":
             print("Help:")
             print("  q  - Quit the game")
             print("  h - Display this help message")
             print("  xx-xx - Play a move")
             print("  s - Save the game")
+            print("  history - Display the historical")
+            print("  sh - Save the historical")
+            print("  undo - Undo the last move")
+            print("  redo - Redo the last move")
+
         elif self.is_manoury_format(command):
             xx, yy = map(int, command.split('-'))
             cur_pos = self.Board.manoury_to_bit_position(xx)
@@ -65,6 +72,7 @@ class GameConsole(Game):
                     exit()
                 self.Board.display_board()
                 print(f"\n{cur_color_player} played : {xx} -> {yy}")
+
         elif command == "s":
             filename = input("Enter the name of the save file: ")
             save_history = input("Do you want to save the history? (y/n): ")
@@ -72,6 +80,34 @@ class GameConsole(Game):
                 self.save_game(filename, True)
             else:
                 self.save_game(filename, False)
+
+        elif command == "history":
+            self.print_historical()
+
+        elif command == "sh":
+            filename = input("Enter the name of the save file: ")
+            self.save_historical(filename)
+
+        elif command == "undo":
+            cur_color_player = self.current_player.color
+            accepting_undo = input(f"Are you ok with {cur_color_player} to undo his move? (y/n): ")
+            if accepting_undo == 'y':
+                if self.undo():
+                    print("Undoing the last move.")
+                    self.Board.display_board()
+            else:
+                print(f"Undo refused")
+
+        elif command == "redo":
+            cur_color_player = self.current_player.color
+            accepting_redo = input(f"Are you ok with {cur_color_player} to redo his move? (y/n): ")
+            if accepting_redo == 'y':
+                if self.redo():
+                    print("Redoing the last move.")
+                    self.Board.display_board()
+            else:
+                print(f"Redo refused")
+
         else:
             print(f"Unknown command: {command}")
 
@@ -88,7 +124,7 @@ class GameConsole(Game):
         """
         import re
         return re.match(r'^\d{2}-\d{2}$', command) is not None
-    
+
 if __name__ == "__main__":
     GameConsole()
 

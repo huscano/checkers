@@ -21,3 +21,8 @@ class Player:
 
     def print_player_info(self):
         print(f"Player {self.color} with timer: {self.timer}")
+
+    def copy(self):
+        new_player = Player(self.color, self.timer)
+        # Copier les autres attributs de Player
+        return new_player

@@ -20,6 +20,20 @@ class Board:
         white_pawns = Bitboard.initialize_pawns(self.size, "white")
         black_pawns = Bitboard.initialize_pawns(self.size, "black")
         return white_pawns, black_pawns, white_queens, black_queens
+    
+    def copy(self):
+        """
+        Creates a copy of the current board.
+        
+        :return: A new instance of Board with the same attributes.
+        :rtype: Board
+        """
+        new_board = Board(self.size)
+        new_board.white_pawns = self.white_pawns
+        new_board.black_pawns = self.black_pawns
+        new_board.white_queens = self.white_queens
+        new_board.black_queens = self.black_queens
+        return new_board
 
     def bitboard_to_grid(self, bitboard: int, symbol: str) -> list:
         """
@@ -644,3 +658,5 @@ class Board:
                         current_manoury += 1
 
         return bit_to_manoury.get(bit_position, None)
+    
+    

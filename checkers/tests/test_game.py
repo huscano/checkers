@@ -1,8 +1,6 @@
 from checkers.src.Game import Game, AIPlayer, Player
 
 import pytest
-import io
-import sys
 
 @pytest.fixture
 def game():
@@ -69,3 +67,67 @@ def test_initialize_ai_player_any(game_ai_any):
 def test_print_game_state(game_blitz):
     game_blitz.print_game_state()
     assert True
+
+def test_save_state(game):
+    state = game.save_state()
+    assert state["current_player"] == game.current_player
+    assert state["Board"].size == game.Board.size
+    assert state["historical"] == game.historical
+    assert state["Player1"].color == game.Player1.color
+    assert state["Player2"].color == game.Player2.color
+    assert state["game_state"] == game.game_state
+
+def test_restore_state(game):
+    state = game.save_state()
+    game.current_player = game.Player2
+    game.restore_state(state)
+    assert game.current_player == state["current_player"]
+    assert game.Board.size == state["Board"].size
+    assert game.historical == state["historical"]
+    assert game.Player1.color == state["Player1"].color
+    assert game.Player2.color == state["Player2"].color
+    assert game.game_state == state["game_state"]
+
+def test_undo(game):
+    initial_state = game.save_state()
+    game.undo_stack.append(initial_state)
+    game.current_player = game.Player2
+    game.undo()
+    assert game.current_player == initial_state["current_player"]
+    assert game.Board.size == initial_state["Board"].size
+    assert game.historical == initial_state["historical"]
+    assert game.Player1.color == initial_state["Player1"].color
+    assert game.Player2.color == initial_state["Player2"].color
+    assert game.game_state == initial_state["game_state"]
+
+def test_redo(game):
+    initial_state = game.save_state()
+    game.undo_stack.append(initial_state)
+    game.current_player = game.Player2
+    game.undo()
+    game.redo_stack.append(game.save_state())
+    game.redo()
+    assert game.current_player == initial_state["current_player"]
+    assert game.Board.size == initial_state["Board"].size
+    assert game.historical == initial_state["historical"]
+    assert game.Player1.color == initial_state["Player1"].color
+    assert game.Player2.color == initial_state["Player2"].color
+    assert game.game_state == initial_state["game_state"]
+
+def test_redo_stack(game):
+    initial_state = game.save_state()
+    game.undo_stack.append(initial_state)
+    game.player_move(12, 16)
+    game.undo()
+    assert len(game.redo_stack) == 1
+    game.redo()
+    assert len(game.redo_stack) == 0
+
+def test_undo_stack(game):
+    initial_state = game.save_state()
+    game.undo_stack.append(initial_state)
+    assert len(game.undo_stack) == 1
+    game.player_move(12, 16)
+    assert len(game.undo_stack) == 2
+    game.undo()
+    assert len(game.undo_stack) == 1

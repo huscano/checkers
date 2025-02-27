@@ -1,5 +1,4 @@
 import os
-import sys
 from .bitboard import Bitboard
 from .Board import Board
 from .Player import Player
@@ -66,27 +65,60 @@ class Game:
             "bitboard_black_queen": None,  
             "historical": []  
         }
+    
+        #Stack for undo and redo moves
+        self.undo_stack = []
+        self.redo_stack = []
 
     def player_move(self, from_pos: int, to_pos: int) -> bool:
         """
-        Gère le mouvement du joueur, en prenant en compte les captures obligatoires et les mouvements valides.
-
-        :param from_pos: Position de départ du mouvement.
-        :param to_pos: Position d'arrivée du mouvement.
-        :return: True si le coup est joué, False sinon.
-        """           
+        The current player makes a move from a position to another if it's a legal move.
+        This method also records the move in the historical list, grouping two moves per turn.
+    
+        :param from_pos: starting position of the move
+        :type from_pos: int
+        :param to_pos: target position of the move
+        :type to_pos: int
+    
+        :return: True if the move is legal, False otherwise
+        :rtype: bool
+        """         
         player = self.current_player.color
+        
+        # Convert positions to Manoury notation (for the history)
+        manoury_from = self.Board.bit_position_to_manoury(from_pos)
+        manoury_to = self.Board.bit_position_to_manoury(to_pos)
+    
+        if manoury_from == -1 or manoury_to == -1:
+            print("Invalid move: Manoury conversion failed.")
+            return False
+    
+        # Format the move
+        move_record = f"{'W' if self.current_player.color == 'white' else 'B'} {manoury_from}-{manoury_to}"
 
         # Vérifier si des captures sont disponibles
         all_captures = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
         longest_captures = self.Board.get_longest_capture_paths(player, from_pos)
 
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+        self.redo_stack.clear()
+
+        # Play the move
         if all_captures != 0:
             # Vérifier si le joueur a entré la dernière case d’un enchaînement
             for path in longest_captures:
                 if to_pos == self.Board.manoury_to_bit_position(int(path[-1])):  
                     self.Board.execute_capture_sequence(player, from_pos, to_pos)
                     self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                    # Regroup moves into turns (two moves per entry in the history)
+                    if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+                        # New tour
+                        tour_number = len(self.historical) + 1
+                        self.historical.append(f"{tour_number}. {move_record}")
+                    else:
+                        # Ajouter le coup du joueur noir au même tour
+                        self.historical[-1] += f" {move_record}"
                     return True
 
             # Vérifier si le coup correspond à la première capture d’un des chemins possibles
@@ -100,8 +132,17 @@ class Game:
                         print(f"\nVous devez continuer votre capture. Possibilités : {next_captures}")
                         return True  # Ne change pas de joueur, le joueur doit continuer à capturer
                     
-                    # Si plus aucune capture n'est possible, changer de joueur
+                    # Switch the player
                     self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                    # Regroup moves into turns (two moves per entry in the history)
+                    if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+                        # New tour
+                        tour_number = len(self.historical) + 1
+                        self.historical.append(f"{tour_number}. {move_record}")
+                    else:
+                        # Ajouter le coup du joueur noir au même tour
+                        self.historical[-1] += f" {move_record}"
+                    
                     return True
 
             print("\nErreur : Vous devez choisir une capture valide.")
@@ -111,12 +152,19 @@ class Game:
             if self.Board.is_valid_move(player, from_pos, to_pos):
                 self.Board.make_move(player, from_pos, to_pos)
                 self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                # Regroup moves into turns (two moves per entry in the history)
+                if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+                    # New tour
+                    tour_number = len(self.historical) + 1
+                    self.historical.append(f"{tour_number}. {move_record}")
+                else:
+                    # Ajouter le coup du joueur noir au même tour
+                    self.historical[-1] += f" {move_record}"
                 return True
             
 
         print("Erreur : Mouvement invalide.")
         return False        
-
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
         """
@@ -204,8 +252,6 @@ class Game:
         # Save the game
         File.write_save_file(filename, game_data)
 
-        
-
 
     def load_game(filename: str, game_class: type):
         """
@@ -243,4 +289,70 @@ class Game:
         # Load the current player
         game.current_player = game.Player1 if game_data["current_player"] == game.Player1.color else game.Player2
         return game
+
+    def print_historical(self):
+        """
+        Print the game historical moves.
+        """
+        print("Game History:")
+        for move in self.historical:
+            print(move)
+
+    def save_historical(self, filename):
+        """
+        Save the game historical to a file.
+
+        :param filename: The name of the file to save the historical to.
+        :type filename: str
+        """
+        # Directory where the save files are stored
+        filename = "saves/" + filename + ".txt"
+        if not os.path.exists("saves"):
+            os.makedirs("saves")
+        
+        game_data = {"historical": self.historical }
+        File.write_save_history(filename, game_data)
             
+    def save_state(self):
+        return {
+            "current_player": self.current_player,
+            "Board": self.Board.copy(),
+            "historical": self.historical.copy(),
+            "Player1": self.Player1.copy(),
+            "Player2": self.Player2.copy(),
+            "game_state": self.game_state.copy()
+        }
+    
+    def restore_state(self, state):
+        self.current_player = state["current_player"]
+        self.Board = state["Board"]
+        self.historical = state["historical"]
+        self.Player1 = state["Player1"]
+        self.Player2 = state["Player2"]
+        self.game_state = state["game_state"]
+
+    def undo(self):
+        if not self.undo_stack:
+            print("No moves to undo")
+            return False
+
+        # Save the current state to the redo stack
+        self.redo_stack.append(self.save_state())
+
+        # Restore the previous state from the undo stack
+        previous_state = self.undo_stack.pop()
+        self.restore_state(previous_state)
+        return True
+    
+    def redo(self):
+        if not self.redo_stack:
+            print("No moves to redo")
+            return False
+
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+
+        # Restore the next state from the redo stack
+        next_state = self.redo_stack.pop()
+        self.restore_state(next_state)
+        return True
