@@ -64,3 +64,25 @@ def test_grid_numerotation_to_bit(game_gui):
     assert game_gui.grid_numerotation_to_bit(0, 0) == 63
     assert game_gui.grid_numerotation_to_bit(7, 7) == 0
     assert game_gui.grid_numerotation_to_bit(4, 0) == 31
+
+def test_refresh_display_simplified(game_gui):
+    """Test if refresh_display clean and display pieces"""
+    # Add piece
+    row, col = 3, 4
+    cell = game_gui.grid.get_child_at(col, row)
+    image = Gtk.Image()
+    draggable = game_gui.make_draggable(image)
+    cell.add_overlay(draggable)
+    
+    # Check if cell have 2 childs (base + piece)
+    assert len(cell.get_children()) > 1
+    
+    # Test refresh with mock
+    with patch.object(game_gui, 'display_piece') as mock_display:
+        game_gui.refresh_display()
+        
+        # Check if display is called
+        mock_display.assert_called_once()
+        
+        # Check piece supression
+        assert len(cell.get_children()) == 1

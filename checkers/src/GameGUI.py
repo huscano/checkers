@@ -1,3 +1,5 @@
+from typing import Optional, Tuple
+
 from .Game import Game
 import gi
 import os
@@ -97,6 +99,7 @@ class GameGUI(Gtk.Window, Game):
             col = i % self.Board.size
             child = self.grid.get_child_at(col, row)
             
+            
             if bitboard_white_pawn[i] == '1': 
                 image = Gtk.Image.new_from_file(self.white_pawn_img)  
                 child.add_overlay(self.make_draggable(image))
@@ -113,7 +116,7 @@ class GameGUI(Gtk.Window, Game):
                 image = Gtk.Image.new_from_file(self.black_queen_img)                         
                 child.add_overlay(self.make_draggable(image))
 
-    def make_draggable(self, widget) -> Gtk.EventBox:
+    def make_draggable(self, widget: Gtk.Widget) -> Gtk.EventBox:
         """
         Wraps a given widget inside a draggable Gtk.EventBox.
 
@@ -135,14 +138,14 @@ class GameGUI(Gtk.Window, Game):
 
         return event_box
     
-    def get_widget_position(self, widget):
+    def get_widget_position(self, widget: Gtk.Widget) -> Optional[Tuple[int, int]]:
         """
         Recherche la position (row, col) d'un widget dans la grille.
 
         :param widget: Le widget dont on veut connaître la position.
         :type widget: Gtk.Widget
         :return: Un tuple (row, col) si trouvé, sinon None.
-        :rtype: tuple[int, int] | None
+        :rtype: Tuple[int, int] | None
         """
         for row in range(self.Board.size):
             for col in range(self.Board.size):
@@ -154,7 +157,7 @@ class GameGUI(Gtk.Window, Game):
         return None
 
 
-    def on_drag_begin(self, widget, drag_context):
+    def on_drag_begin(self, widget: Gtk.Widget, drag_context: Gdk.DragContext):
         """
         Method called when a drag operation starts.
         
@@ -170,13 +173,12 @@ class GameGUI(Gtk.Window, Game):
         :type drag_context: Gdk.DragContext
         """
         self.dragged_piece = widget
+     
+        row, col = self.get_widget_position(widget)
+        self.move_data["from_row"] = row
+        self.move_data["from_col"] = col
 
-        if self.move_data["from_row"] == None or self.move_data["from_col"] == None:
-            row, col = self.get_widget_position(widget)
-            self.move_data["from_row"] = row
-            self.move_data["from_col"] = col
-
-    def on_drop(self, widget, drag_context, x, y, time):   
+    def on_drop(self, widget: Gtk.Widget, drag_context: Gdk.DragContext, x: int, y: int, time: int):   
         """
         Method called when a drag-and-drop operation completes successfully.
 
@@ -199,24 +201,48 @@ class GameGUI(Gtk.Window, Game):
         :type time: int
         """          
         if self.dragged_piece:
-            parent = self.dragged_piece.get_parent()
             new_row, new_col = self.get_widget_position(widget)
 
-            if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), self.grid_numerotation_to_bit(new_row, new_col)):
+            if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), 
+                                    self.grid_numerotation_to_bit(new_row, new_col)):
                 self.dragged_piece = None   
+                self.move_data["from_row"] = None
+                self.move_data["from_col"] = None
                 return
-
-            if parent:
-                parent.remove(self.dragged_piece)
-
-            widget.add(self.dragged_piece)
-            widget.show_all()
+            
+            self.refresh_display()            
 
             self.dragged_piece = None   
+            self.move_data["from_row"] = None
+            self.move_data["from_col"] = None
 
-            self.move_data["from_row"] = new_row
-            self.move_data["from_col"] = new_col
+    def refresh_display(self):
+        """
+        This function delete all piece on the board and called display_piece to display them again. 
+        Use to refresh the board depending on bitboard
+        """
+        for row in range(self.Board.size):
+            for col in range(self.Board.size):
+                cell = self.grid.get_child_at(col, row)
+                
+                children = cell.get_children()
+                for child in list(children)[1:]: #Start at 1 to save first event box
+                    cell.remove(child)
+        
+        self.display_piece()
+        self.show_all() 
+            
 
-    def grid_numerotation_to_bit(self, row: int, col:int):
+    def grid_numerotation_to_bit(self, row: int, col:int)->int:
+        """
+        Convert a given row and col in manoury notation
+
+        :param row: a row from the board
+        :type row: int
+
+        :param col: a col from the board
+        :type col: int
+
+        """
         return (self.Board.size * self.Board.size -1) - ((row * self.Board.size) + col )
     
