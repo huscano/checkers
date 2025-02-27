@@ -24,3 +24,14 @@ def test_start_timer(player):
     assert player.running == True
     assert player.timer_thread != None
     player.end_timer()
+
+def test_print_timer(player, capsys):
+    player.print_timer()
+    captured = capsys.readouterr()
+    assert f"Time remaining for {player.color}: 30 minutes 0 seconds" in captured.out
+
+def timer_to_0(player):
+    player.timer = 0
+    player.start_timer()
+    player.end_timer()
+    assert player.forfeit == True
