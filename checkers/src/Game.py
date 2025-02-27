@@ -95,15 +95,6 @@ class Game:
     
         # Format the move
         move_record = f"{'W' if self.current_player.color == 'white' else 'B'} {manoury_from}-{manoury_to}"
-    
-        # Regroup moves into turns (two moves per entry in the history)
-        if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
-            # New tour
-            tour_number = len(self.historical) + 1
-            self.historical.append(f"{tour_number}. {move_record}")
-        else:
-            # Ajouter le coup du joueur noir au même tour
-            self.historical[-1] += f" {move_record}"
 
         # Vérifier si des captures sont disponibles
         all_captures = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
@@ -120,6 +111,14 @@ class Game:
                 if to_pos == self.Board.manoury_to_bit_position(int(path[-1])):  
                     self.Board.execute_capture_sequence(player, from_pos, to_pos)
                     self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                    # Regroup moves into turns (two moves per entry in the history)
+                    if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+                        # New tour
+                        tour_number = len(self.historical) + 1
+                        self.historical.append(f"{tour_number}. {move_record}")
+                    else:
+                        # Ajouter le coup du joueur noir au même tour
+                        self.historical[-1] += f" {move_record}"
                     return True
 
             # Vérifier si le coup correspond à la première capture d’un des chemins possibles
@@ -135,6 +134,15 @@ class Game:
                     
                     # Switch the player
                     self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                    # Regroup moves into turns (two moves per entry in the history)
+                    if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+                        # New tour
+                        tour_number = len(self.historical) + 1
+                        self.historical.append(f"{tour_number}. {move_record}")
+                    else:
+                        # Ajouter le coup du joueur noir au même tour
+                        self.historical[-1] += f" {move_record}"
+                    
                     return True
 
             print("\nErreur : Vous devez choisir une capture valide.")
@@ -144,6 +152,14 @@ class Game:
             if self.Board.is_valid_move(player, from_pos, to_pos):
                 self.Board.make_move(player, from_pos, to_pos)
                 self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
+                # Regroup moves into turns (two moves per entry in the history)
+                if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+                    # New tour
+                    tour_number = len(self.historical) + 1
+                    self.historical.append(f"{tour_number}. {move_record}")
+                else:
+                    # Ajouter le coup du joueur noir au même tour
+                    self.historical[-1] += f" {move_record}"
                 return True
             
 
