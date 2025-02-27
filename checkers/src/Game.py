@@ -1,5 +1,4 @@
 import os
-import sys
 from .bitboard import Bitboard
 from .Board import Board
 from .Player import Player
@@ -71,7 +70,6 @@ class Game:
         self.undo_stack = []
         self.redo_stack = []
 
-
     def player_move(self, from_pos: int, to_pos: int) -> bool:
         """
         The current player makes a move from a position to another if it's a legal move.
@@ -84,10 +82,8 @@ class Game:
     
         :return: True if the move is legal, False otherwise
         :rtype: bool
-        """
-        
+        """         
         player = self.current_player.color
-        
         
         # Convert positions to Manoury notation (for the history)
         manoury_from = self.Board.bit_position_to_manoury(from_pos)
@@ -108,7 +104,6 @@ class Game:
         else:
             # Ajouter le coup du joueur noir au même tour
             self.historical[-1] += f" {move_record}"
-
 
         # Vérifier si des captures sont disponibles
         all_captures = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
@@ -154,7 +149,6 @@ class Game:
 
         print("Erreur : Mouvement invalide.")
         return False        
-
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
         """
@@ -242,8 +236,6 @@ class Game:
         # Save the game
         File.write_save_file(filename, game_data)
 
-        
-
 
     def load_game(filename: str, game_class: type):
         """
@@ -281,8 +273,30 @@ class Game:
         # Load the current player
         game.current_player = game.Player1 if game_data["current_player"] == game.Player1.color else game.Player2
         return game
-            
+
+    def print_historical(self):
+        """
+        Print the game historical moves.
+        """
+        print("Game History:")
+        for move in self.historical:
+            print(move)
+
+    def save_historical(self, filename):
+        """
+        Save the game historical to a file.
+
+        :param filename: The name of the file to save the historical to.
+        :type filename: str
+        """
+        # Directory where the save files are stored
+        filename = "saves/" + filename + ".txt"
+        if not os.path.exists("saves"):
+            os.makedirs("saves")
         
+        game_data = {"historical": self.historical }
+        File.write_save_history(filename, game_data)
+            
     def save_state(self):
         return {
             "current_player": self.current_player,
