@@ -9,7 +9,7 @@ class GameConsole(Game):
         self.Board.display_board()
         while True:
 
-            print(f"\n{self.current_player.color.upper()}, It's your turn to play")
+            print(f"\n{self.current_player.color.upper()}, It's your turn to play\n")
             
             #is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
 
