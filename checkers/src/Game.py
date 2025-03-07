@@ -332,6 +332,13 @@ class Game:
         return True
     
     def switch_player(self):
+        """
+        End the timer of the current player and switch to the other player and start his own timer.
+        """        
+        last_player = self.current_player
         self.current_player = self.Player1 if self.current_player == self.Player2 \
             else self.Player2
+        if self.blitz:
+            last_player.end_timer()
+            self.current_player.start_timer()
 

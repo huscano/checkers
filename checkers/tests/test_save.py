@@ -151,7 +151,7 @@ def test_load_invalid_file(capsys):
     assert game is None
     captured = capsys.readouterr()
     index = 3
-    assert f"Error: Timers must be integers at lines {index+1} and {index+2}." in captured.err
+    assert f"Error: Timers must be integers or float at lines {index+1} and {index+2}." in captured.err
 
     game = Game.load_game("tests/Tests_save/invalid_save/ai.txt", Game)
     assert game is None
