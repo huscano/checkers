@@ -127,7 +127,7 @@ def test_undo_stack(game):
     initial_state = game.save_state()
     game.undo_stack.append(initial_state)
     assert len(game.undo_stack) == 1
-    game.player_move(12, 16)
+    game.player_move(17, 24)
     assert len(game.undo_stack) == 2
     game.undo()
     assert len(game.undo_stack) == 1
