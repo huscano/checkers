@@ -1,3 +1,4 @@
+from abc import abstractmethod
 import os
 from .bitboard import Bitboard
 from .Board import Board
@@ -69,6 +70,7 @@ class Game:
         #Stack for undo and redo moves
         self.undo_stack = []
         self.redo_stack = []
+
 
     def player_move(self, from_pos: int, to_pos: int) -> bool:
         """
@@ -145,7 +147,7 @@ class Game:
                     
                     return True
 
-            print("\nErreur : Vous devez choisir une capture valide.")
+            self.handle_error("Error: Player " + player + " you must choose a valid capture.")
             return False
         else :
             # Si aucune capture n'est possible, vérifier un mouvement normal
@@ -163,7 +165,7 @@ class Game:
                 return True
             
 
-        print("Erreur : Mouvement invalide.")
+        self.handle_error("Error: Player " + player + " you cant move your piece to " + str(manoury_to) + " from " + str(manoury_from))
         return False        
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
@@ -290,14 +292,6 @@ class Game:
         game.current_player = game.Player1 if game_data["current_player"] == game.Player1.color else game.Player2
         return game
 
-    def print_historical(self):
-        """
-        Print the game historical moves.
-        """
-        print("Game History:")
-        for move in self.historical:
-            print(move)
-
     def save_historical(self, filename):
         """
         Save the game historical to a file.
@@ -356,3 +350,21 @@ class Game:
         next_state = self.redo_stack.pop()
         self.restore_state(next_state)
         return True
+        
+    @abstractmethod
+    def handle_error(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display errors
+        
+        :param message: The error message to display
+        :type message: str
+        """
+        pass
+
+    @abstractmethod
+    def handle_history(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display history
+        """
+        pass
+

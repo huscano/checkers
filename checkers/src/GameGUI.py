@@ -9,6 +9,7 @@ gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk, Gdk, GdkPixbuf
 
 class GameGUI(Gtk.Window, Game):
+    
     def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
         Game.__init__(self, size, blitz_mode, timer, ai_mode, ai_color)
         Gtk.Window.__init__(self, title="Checkers Game")
@@ -23,6 +24,10 @@ class GameGUI(Gtk.Window, Game):
         css_provider.load_from_data(b"""
             .white-cell { background-color: #ececec; }
             .black-cell { background-color: #323232; }
+                                    
+            button:hover {
+                background: shade(@theme_bg_color, 0.9);
+            }
         """)
 
         self.white_pawn_img = os.path.join(os.path.dirname(__file__), "../assets/white_pawn.png")
@@ -31,19 +36,52 @@ class GameGUI(Gtk.Window, Game):
         self.black_queen_img = os.path.join(os.path.dirname(__file__), "../assets/black_queen.png")
 
         Gtk.StyleContext.add_provider_for_screen(
-        Gdk.Screen.get_default(),
-        css_provider,
-        Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            Gdk.Screen.get_default(),
+            css_provider,
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
 
+        self.hbox = Gtk.Box(spacing=10)
+
+        self.vbox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
+        self.vbox.set_size_request(400, 100)
+
+        self.hbox1 = Gtk.Box(spacing=5)
+
+        self.undo_button = Gtk.Button(label="Undo")
+        self.undo_button.set_size_request(70, 70)
+        self.undo_button.connect("clicked", self.on_undo_clicked)
+
+        self.redo_button = Gtk.Button(label="Redo")
+        self.redo_button.set_size_request(70, 70)
+        self.redo_button.connect("clicked", self.on_redo_clicked)
+
+
+        self.hbox1.pack_start(self.undo_button, False, False, 0)
+        self.hbox1.pack_start(self.redo_button, False, False, 0)
 
         self.connect("destroy", Gtk.main_quit)
 
+        self.label_player_turn = Gtk.Label()
+        self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
+        self.label_player_turn.set_alignment(0.1, 0.1)
+
+        self.label_history = Gtk.Label()
+        self.label_history.set_markup(f'<b>Game History : </b> \n')
+        self.label_history.set_alignment(0.1, 0.1)
+
+        self.vbox.pack_start(self.label_player_turn, True, True, 0)
+        self.vbox.pack_start(self.label_history, True, True, 0)
+        self.vbox.pack_start(self.hbox1, False, False, 0)
+
         self.grid = Gtk.Grid() 
+
+        self.hbox.pack_start(self.grid, True, True, 0)
+        self.hbox.pack_start(self.vbox, True, True, 0)
 
         self.display_grid()
 
-        self.add(self.grid)
+        self.add(self.hbox)
         self.dragged_piece = None 
 
 
@@ -216,7 +254,7 @@ class GameGUI(Gtk.Window, Game):
             self.move_data["from_row"] = None
             self.move_data["from_col"] = None
 
-    def refresh_display(self):
+    def refresh_display(self):        
         """
         This function delete all piece on the board and called display_piece to display them again. 
         Use to refresh the board depending on bitboard
@@ -230,6 +268,8 @@ class GameGUI(Gtk.Window, Game):
                     cell.remove(child)
         
         self.display_piece()
+        self.handle_history()
+        self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
         self.show_all() 
             
 
@@ -246,3 +286,80 @@ class GameGUI(Gtk.Window, Game):
         """
         return (self.Board.size * self.Board.size -1) - ((row * self.Board.size) + col )
     
+    def handle_error(self, message: str):
+        """
+        Display an error message in the label_error
+        """
+        self.display_error_popup(message)
+
+    def display_error_popup(self, message: str):
+        """
+        Display a popup dialog with an error message
+        
+        :param message: The error message to display
+        :type message: str
+        """
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.ERROR,
+            buttons=Gtk.ButtonsType.OK,
+            text="Error"
+        )
+        dialog.format_secondary_markup(f'<span foreground="red"><b>❌ {message}</b></span>')
+
+        dialog.run()
+        dialog.destroy()
+        
+    def handle_history(self):
+        """
+        Display the game historical moves in the label_history
+        """
+        string_history = ""
+        for move in self.historical:
+            string_history += move + "\n"
+
+        self.label_history.set_markup(f'<b>Game History : </b> \n {string_history}')
+        self.label_history.show_all()
+    
+    def on_undo_clicked(self, widget: Gtk.Widget):
+        """
+        Handle the undo button click event
+        """
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.YES_NO,
+            text="Confirm Undo"
+        )
+        dialog.format_secondary_text("Are you sure you want to undo your last move?")
+        response = dialog.run()
+        dialog.destroy()
+
+        if response != Gtk.ResponseType.YES:
+            return
+        self.undo()
+        self.refresh_display()
+
+
+    def on_redo_clicked(self, widget: Gtk.Widget):
+        """
+        Handle the redo button click event
+        """
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.YES_NO,
+            text="Confirm Redo"
+        )
+        dialog.format_secondary_text("Are you sure you want to redo your last move?")
+        response = dialog.run()
+        dialog.destroy()
+
+        if response != Gtk.ResponseType.YES:
+            return
+        self.redo()
+        self.refresh_display()
+        
