@@ -1,4 +1,3 @@
-import test
 from checkers.src.Player import Player
 import pytest
 
