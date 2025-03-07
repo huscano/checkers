@@ -85,17 +85,14 @@ class Game:
         """         
         player = self.current_player.color
 
-        # Save the current state to the undo stack
-        self.undo_stack.append(self.save_state())
-        self.redo_stack.clear()
 
         # Play the move
         if self.Board.display_all_valid_moves(player, silent=True) != 0:
             # Check if the player has entered the last square of the sequence
             for path in self.Board.get_longest_capture_paths(player, from_pos):
                 if to_pos == self.Board.manoury_to_bit_position(int(path[-1])):  
-                    self.Board.execute_capture_sequence(player, from_pos, to_pos)
                     self.moves_into_turns(from_pos, to_pos)
+                    self.Board.execute_capture_sequence(player, from_pos, to_pos)
                     self.switch_player()
                 return True
 
@@ -104,8 +101,8 @@ class Game:
         else :
             # If no capture is possible, check for normal movement
             if self.Board.is_valid_move(player, from_pos, to_pos):
-                self.Board.make_move(player, from_pos, to_pos)
                 self.moves_into_turns(from_pos, to_pos)
+                self.Board.make_move(player, from_pos, to_pos)
                 self.switch_player()
                 return True
             
@@ -285,6 +282,10 @@ class Game:
         else:
             # Add the black player's move to the same turn
             self.historical[-1] += f" {move_record}"
+
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+        self.redo_stack.clear()
             
     def save_state(self):
         return {
