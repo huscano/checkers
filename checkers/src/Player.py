@@ -73,3 +73,8 @@ class Player:
         minutes = seconds // 60
         seconds = seconds % 60
         print(f"Time remaining for {self.color}: {int(minutes)} minutes {int(seconds)} seconds")
+
+    def copy(self):
+        new_player = Player(self.color, self.timer)
+        # Copier les autres attributs de Player
+        return new_player

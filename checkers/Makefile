@@ -1,5 +1,5 @@
 venv:
-	@ python venv.py
+	@ python install_venv.py
 
 install:
 	@ pip install -e ./
