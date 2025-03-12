@@ -5,17 +5,9 @@ pytest_test:
     - Podman
   before_script:
     - apt update
-    - apt install -y xvfb gobject-introspection libgirepository1.0-dev gir1.2-gtk-3.0 meson ninja-build 
-    # Configuration pour le bon chemin PKG_CONFIG_PATH
-    - export PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig"
-    - echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH"
-    # Vérification de la présence de girepository-2.0
-    - pkg-config --modversion girepository-2.0 || echo "girepository-2.0 NOT FOUND"
-    # Activation du fallback pour Meson
-    - export MESON_WRAP_MODE=forcefallback
+    - apt install -y xvfb gobject-introspection libgirepository1.0-dev gir1.2-gtk-3.0 meson ninja-build
     - pip install --upgrade pip
-    # Utilisation du fallback lors de l'installation de `checkers/`
-    - pip install --no-build-isolation --config-settings=--wrap-mode=forcefallback -e ./checkers/
+    - pip install -e ./checkers/
     - pip install black
   script:
     - Xvfb :99 &  # Démarre un serveur graphique virtuel
