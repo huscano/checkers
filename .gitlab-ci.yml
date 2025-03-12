@@ -5,12 +5,11 @@ pytest_test:
     - Podman
   before_script:
     - apt update
-    - apt install -y xvfb gobject-introspection libgirepository1.0-dev gir1.2-gtk-3.0 meson ninja-build pkg-config python3-gi
-    - apt install -y libglib2.0-dev libgirepository1.0-dev  # Ajout de paquets manquants
-    - export PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/share/pkgconfig
+    - apt install -y xvfb gobject-introspection libgirepository1.0-dev gir1.2-gtk-3.0 meson ninja-build nodejs npm
+    - npm install @girs/girepository-2.0  # Installation du package Node.js
     - pip install --upgrade pip
-    - pip install black
     - pip install -e ./checkers/
+    - pip install black
   script:
     - Xvfb :99 &  # Démarre un serveur graphique virtuel
     - export DISPLAY=:99  # Définit la variable d'affichage pour GTK
