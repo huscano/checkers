@@ -86,86 +86,29 @@ class Game:
         :rtype: bool
         """         
         player = self.current_player.color
-        
-        # Convert positions to Manoury notation (for the history)
-        manoury_from = self.Board.bit_position_to_manoury(from_pos)
-        manoury_to = self.Board.bit_position_to_manoury(to_pos)
-    
-        if manoury_from == -1 or manoury_to == -1:
-            print("Invalid move: Manoury conversion failed.")
-            return False
-    
-        # Format the move
-        move_record = f"{'W' if self.current_player.color == 'white' else 'B'} {manoury_from}-{manoury_to}"
 
-        # Vérifier si des captures sont disponibles
-        all_captures = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
-        longest_captures = self.Board.get_longest_capture_paths(player, from_pos)
-
-        # Save the current state to the undo stack
-        self.undo_stack.append(self.save_state())
-        self.redo_stack.clear()
 
         # Play the move
-        if all_captures != 0:
-            # Vérifier si le joueur a entré la dernière case d’un enchaînement
-            for path in longest_captures:
+        if self.Board.display_all_valid_moves(player, silent=True) != 0:
+            # Check if the player has entered the last square of the sequence
+            for path in self.Board.get_longest_capture_paths(player, from_pos):
                 if to_pos == self.Board.manoury_to_bit_position(int(path[-1])):  
+                    self.moves_into_turns(from_pos, to_pos)
                     self.Board.execute_capture_sequence(player, from_pos, to_pos)
-                    self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
-                    # Regroup moves into turns (two moves per entry in the history)
-                    if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
-                        # New tour
-                        tour_number = len(self.historical) + 1
-                        self.historical.append(f"{tour_number}. {move_record}")
-                    else:
-                        # Ajouter le coup du joueur noir au même tour
-                        self.historical[-1] += f" {move_record}"
-                    return True
-
-            # Vérifier si le coup correspond à la première capture d’un des chemins possibles
-            for path in longest_captures:
-                if to_pos == self.Board.manoury_to_bit_position(int(path[1])):  # Vérifie si c'est la première capture
-                    self.Board.execute_capture(player, from_pos, to_pos, silent=True)
-                    
-                    # Vérifier s'il reste des captures depuis cette nouvelle position
-                    next_captures = self.Board.get_longest_capture_paths(player, to_pos)
-                    if next_captures:
-                        print(f"\nVous devez continuer votre capture. Possibilités : {next_captures}")
-                        return True  # Ne change pas de joueur, le joueur doit continuer à capturer
-                    
-                    # Switch the player
-                    self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
-                    # Regroup moves into turns (two moves per entry in the history)
-                    if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
-                        # New tour
-                        tour_number = len(self.historical) + 1
-                        self.historical.append(f"{tour_number}. {move_record}")
-                    else:
-                        # Ajouter le coup du joueur noir au même tour
-                        self.historical[-1] += f" {move_record}"
-                    
-                    return True
-
+                    self.switch_player()
+                return True
             self.handle_error("Error: Player " + player + " you must choose a valid capture.")
             return False
         else :
-            # Si aucune capture n'est possible, vérifier un mouvement normal
+            # If no capture is possible, check for normal movement
             if self.Board.is_valid_move(player, from_pos, to_pos):
+                self.moves_into_turns(from_pos, to_pos)
                 self.Board.make_move(player, from_pos, to_pos)
-                self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
-                # Regroup moves into turns (two moves per entry in the history)
-                if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
-                    # New tour
-                    tour_number = len(self.historical) + 1
-                    self.historical.append(f"{tour_number}. {move_record}")
-                else:
-                    # Ajouter le coup du joueur noir au même tour
-                    self.historical[-1] += f" {move_record}"
+                self.switch_player()
                 return True
             
+        self.handle_error("Error: Player " + player + " you cant move your piece from " + str(self.Board.bit_position_to_manoury(from_pos))+ " to " + str(self.Board.bit_position_to_manoury(to_pos)))
 
-        self.handle_error("Error: Player " + player + " you cant move your piece to " + str(manoury_to) + " from " + str(manoury_from))
         return False        
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
@@ -306,6 +249,37 @@ class Game:
         
         game_data = {"historical": self.historical }
         File.write_save_history(filename, game_data)
+
+    def moves_into_turns(self, from_pos: int, to_pos: int):
+        """
+        Regroup moves into turns (two moves per entry in the history)
+
+        :param move_record: The formated move.
+        :type move_record: str
+        """
+
+        # Convert positions to Manoury notation (for the history)
+        manoury_from = self.Board.bit_position_to_manoury(from_pos)
+        manoury_to = self.Board.bit_position_to_manoury(to_pos)
+    
+        if manoury_from == -1 or manoury_to == -1:
+            print("Invalid move: Manoury conversion failed.")
+            return False
+    
+        # Format the move
+        move_record = f"{'W' if self.current_player.color == 'white' else 'B'} {manoury_from}-{manoury_to}"
+
+        if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+            # New tour
+            tour_number = len(self.historical) + 1
+            self.historical.append(f"{tour_number}. {move_record}")
+        else:
+            # Add the black player's move to the same turn
+            self.historical[-1] += f" {move_record}"
+
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+        self.redo_stack.clear()
             
     def save_state(self):
         return {
@@ -350,7 +324,7 @@ class Game:
         next_state = self.redo_stack.pop()
         self.restore_state(next_state)
         return True
-        
+  
     @abstractmethod
     def handle_error(self, message: str):
         """
@@ -368,3 +342,14 @@ class Game:
         """
         pass
 
+    
+    def switch_player(self):
+        """
+        End the timer of the current player and switch to the other player and start his own timer.
+        """        
+        last_player = self.current_player
+        self.current_player = self.Player1 if self.current_player == self.Player2 \
+            else self.Player2
+        if self.blitz:
+            last_player.end_timer()
+            self.current_player.start_timer()
