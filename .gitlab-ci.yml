@@ -7,13 +7,9 @@ pytest_test:
     - apt update
     - apt install -y xvfb gobject-introspection libgirepository1.0-dev gir1.2-gtk-3.0 meson ninja-build nodejs npm
     - npm install @girs/girepository-2.0  # Installation du package Node.js
-    - export PKG_CONFIG_PATH="/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig"
-    - echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH"
-    - pkg-config --modversion gobject-introspection-1.0 || echo "gobject-introspection-1.0 NOT FOUND"
-    - pkg-config --modversion girepository-2.0 || echo "girepository-2.0 NOT FOUND"
+    - export MESON_WRAP_MODE=forcefallback  # Active les fallback dependencies
     - pip install --upgrade pip
-    - pip install --no-cache-dir pygobject  # Essai sans Meson
-    - pip install --no-build-isolation --config-settings=--wrap-mode=forcefallback -e ./checkers/  # Activation du fallback dans Meson
+    - pip install --no-build-isolation --config-settings=--wrap-mode=forcefallback -e ./checkers/  # Utilise les fallback dependencies dans pip
     - pip install black
   script:
     - Xvfb :99 &  # Démarre un serveur graphique virtuel
