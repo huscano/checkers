@@ -4,20 +4,10 @@ pytest_test:
   tags:
     - Podman
   before_script:
-    - apt update && apt install -y \
-      xvfb \
-      gobject-introspection \
-      libgirepository1.0-dev \
-      gir1.2-gtk-3.0 \
-      meson \
-      ninja-build \
-      pkg-config \
-      python3-gi \
-      libglib2.0-dev \
-      libgirepository1.0-dev \
-      cmake  # Ajout de cmake
-    - export PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:/usr/lib/pkgconfig:/usr/share/pkgconfig
-    - export GI_TYPELIB_PATH=/usr/lib/x86_64-linux-gnu/girepository-1.0
+    - apt update
+    - apt install -y xvfb gobject-introspection libgirepository1.0-dev gir1.2-gtk-3.0 meson ninja-build pkg-config python3-gi
+    - apt install -y libglib2.0-dev libgirepository1.0-dev  # Ajout de paquets manquants
+    - export PKG_CONFIG_PATH=/usr/lib/pkgconfig:/usr/share/pkgconfig
     - pip install --upgrade pip
     - pip install black
     - pip install -e ./checkers/
