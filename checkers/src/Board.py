@@ -610,3 +610,160 @@ class Board:
                         current_manoury += 1
 
         return bit_to_manoury.get(bit_position, None)
+    
+    
+    def generate_directions(self, is_queen: bool, color:str, capture: bool) -> dict:
+        """
+        Generates the possible directions for a piece (pawn or queen) according to the color and the type of move.
+
+        :param is_queen: True if the piece is a queen, False if it is a pawn
+        :type is_queen: bool
+        :param color: "white" or "black"
+        :type color: str
+        :param capture: True if the move is a capture, False if it is a simple move
+        :type capture: bool
+        :return: Dictionary containing the possible directions for each diagonal
+        :rtype: dict[str, list[int]]
+        """
+        if is_queen or capture:
+            directions = {
+                "NE": self.size - 1,
+                "NW": self.size + 1,
+                "SE": -self.size - 1,
+                "SW": -self.size + 1
+            }
+        elif color == "white":
+            directions = {
+                "NE": self.size - 1,
+                "NW": self.size + 1
+            }
+        else:
+            directions = {
+                "SE": -self.size - 1,
+                "SW": -self.size + 1
+            }
+
+        if is_queen:
+            return {dir_name: [shift * i for i in range(1, self.size)] for dir_name, shift in directions.items()}
+        else:
+            return {dir_name: [shift] for dir_name, shift in directions.items()}
+        
+    def legal_moves(self, player: str) -> list:
+        """
+        Generates all legal moves for a player.
+
+        :param player: "white" ou "black"
+        :type player: str
+        :return: List of legal moves containing the starting and ending positions in Manoury notation
+        :rtype: list
+        """
+        if player == "white":
+            own_pawns = self.white_pawns
+            own_queens = self.white_queens
+            enemy_pieces = Bitboard.merge_bitboards(self.black_pawns, self.black_queens)
+        else:
+            own_pawns = self.black_pawns
+            own_queens = self.black_queens
+            enemy_pieces = Bitboard.merge_bitboards(self.white_pawns, self.white_queens)
+        all_pieces = Bitboard.merge_bitboards(Bitboard.merge_bitboards(self.white_pawns, self.black_pawns),
+                                            Bitboard.merge_bitboards(self.white_queens, self.black_queens))
+
+        # Search for capture sequences
+        capture_sequences = self.find_capture_sequences(player, False, own_pawns, own_queens, enemy_pieces, all_pieces) + self.find_capture_sequences(player, True, own_queens, own_pawns, enemy_pieces, all_pieces)
+        if capture_sequences:
+            return capture_sequences
+        
+        # If no capture is possible, search for simple moves
+        simple_moves = self.find_simple_moves(player, False, own_pawns, all_pieces) + self.find_simple_moves(player, True, own_queens, all_pieces)
+        if simple_moves:
+            return simple_moves
+        return []
+
+    def find_simple_moves(self, player: str, is_queen: bool, own_pieces,all_pieces) -> list:
+        """Find all possible simple moves for a player. (without capture)
+
+        :param player: "white" or "black"
+        :type player: str
+        :param is_queen: True if we want to find moves for a queen, False if we want to find moves for a pawn
+        :type is_queen: bool
+        :param own_pieces: Current player's pieces bitboard (pawns or queens)
+        :type own_pieces: int
+        :param all_pieces: Bitboard containing all pieces on the board
+        :type all_pieces: int
+        :return: List of legal moves containing the starting and ending positions in Manoury notation
+        :rtype: list
+        """        
+        legal_moves = []
+        directions = self.generate_directions(is_queen, player, False)
+        
+        empty_neighbors = Bitboard.empty_neighbors_in_each_direction(own_pieces, directions, self.size, all_pieces)
+        for direction, board in empty_neighbors.items():
+            if board == 0:
+                continue
+            to_pos = Bitboard.get_list_position(board, self.size)
+            for pos in to_pos:
+                if is_queen:
+                    index = 0
+                    while True: # Find the starting position of the queen
+                        from_pos = pos - directions[direction][index]
+                        if Bitboard.is_empty(own_pieces, from_pos):
+                            index += 1
+                            if index < len(directions[direction]):
+                                continue
+                        else:
+                            break
+                else: # Find the starting position of the pawn
+                    from_pos = pos - directions[direction][0]
+                legal_moves.append([self.bit_position_to_manoury(from_pos), self.bit_position_to_manoury(pos)])
+        return legal_moves
+
+    def find_capture_sequences(self, player: str, is_queen: bool, own_pieces, ally_pieces, enemy_pieces, all_pieces) -> list:
+        """
+        Search for all possible capture sequences for a player.
+
+        :param player: "white" or "black"
+        :type player: str
+        :param is_queen: True if the piece is a queen, False if it is a pawn
+        :type is_queen: bool
+        :param own_pieces: Current player's pieces bitboard (pawns or queens)
+        :type own_pieces: int
+        :param ally_pieces: The other player's pieces bitboard (pawns or queens)
+        :type ally_pieces: int
+        :param enemy_pieces: The opponent's pieces bitboard (pawns and queens)
+        :type enemy_pieces: int
+        :param all_pieces: Bitboard containing all pieces on the board
+        :type all_pieces: int
+        :return: List of capture sequences
+        :rtype: list
+        """
+        directions = self.generate_directions(is_queen, player, True)
+        if is_queen and own_pieces == 0:
+            return []
+        
+        capture_sequences = []
+        def explore_captures(current_pos, path, captured_positions):
+            """
+            Recursive function to explore all capture sequences.
+            """
+            enemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(1 << current_pos, directions, enemy_pieces, ally_pieces)
+            for direction, enemy_board in enemy_neighbors.items():
+                if enemy_board == 0:
+                    continue
+                enemy_positions = Bitboard.get_list_position(enemy_board, self.size)
+                for enemy_pos in enemy_positions:
+                    new_directions = { direction: directions[direction] }
+                    empty_neighbors = Bitboard.empty_neighbors_in_each_direction(1 << enemy_pos, new_directions, self.size, all_pieces)
+                    empty_pos = Bitboard.get_list_position(empty_neighbors[direction], self.size) 
+                    for to_pos in empty_pos:
+                        if 0 <= to_pos < self.size * self.size and Bitboard.is_empty(all_pieces, to_pos) and enemy_pos not in captured_positions:
+                            new_path = path + [self.bit_position_to_manoury(to_pos)]
+                            new_captured_positions = captured_positions | {enemy_pos}
+                            capture_sequences.append(new_path)
+                            explore_captures(to_pos, new_path, new_captured_positions)
+
+        initial_positions = Bitboard.get_list_position(own_pieces, self.size)
+        for pos in initial_positions:
+            explore_captures(pos, [self.bit_position_to_manoury(pos)], set())
+        max_length = max(len(seq) for seq in capture_sequences) if capture_sequences else 0
+        max_capture_sequences = [seq for seq in capture_sequences if len(seq) == max_length]
+        return max_capture_sequences

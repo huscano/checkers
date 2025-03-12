@@ -107,7 +107,10 @@ class GameConsole(Game):
                     self.Board.display_board()
             else:
                 print(f"Redo refused")
-
+        elif command == "legal":
+            print(self.current_player.color)
+            legal_moves = self.Board.legal_moves(self.current_player.color)
+            print(legal_moves)
         else:
             print(f"Unknown command: {command}")
 

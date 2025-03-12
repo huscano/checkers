@@ -80,11 +80,12 @@ def test_empty_position(white_pawns):
  assert Bitboard.empty_position(white_pawns, 8) == 0x55AA55AA55000000
 
 def test_empty_neighbors_in_each_direction(white_pawns):
+    
     directions = {
-        "NE": 8 - 1,  # 8 = size of the board
-        "NW": 8 + 1,
-        "SE": -8 - 1,
-        "SW": -8 + 1
+        "NE": [8 - 1],  # 8 = size of the board
+        "NW": [8 + 1],
+        "SE": [-8 - 1],
+        "SW": [-8 + 1]
     }
     black_pawns = Bitboard.initialize_pawns(8, "black")
     black_pawns = Bitboard.move_piece(black_pawns, 62, 26)
@@ -98,26 +99,26 @@ def test_ennemy_neighbors(white_pawns):
     black_pawns = Bitboard.initialize_pawns(8, "black")
     
     directions = {
-        "NE": 8 - 1,  # 8 = size of the board
-        "NW": 8 + 1,
-        "SE": -8 - 1,
-        "SW": -8 + 1
+        "NE": [8 - 1],  # 8 = size of the board
+        "NW": [8 + 1],
+        "SE": [-8 - 1],
+        "SW": [-8 + 1]
     }
     # No ennemy neighbors
-    ennemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(white_pawns, directions, black_pawns)
+    ennemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(white_pawns, directions, black_pawns, white_pawns)
     for direction, board in ennemy_neighbors.items():
         assert board == 0x0
 
     # Ennemy neighbors of white pawns
     black_pawns = Bitboard.move_piece(black_pawns, 62, 26)
-    ennemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(white_pawns, directions, black_pawns)
+    ennemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(white_pawns, directions, black_pawns, white_pawns)
     assert ennemy_neighbors["NE"] == 0x4000000
     assert ennemy_neighbors["NW"] == 0x4000000
     assert ennemy_neighbors["SE"] == 0x0
     assert ennemy_neighbors["SW"] == 0x0
 
     # Ennemy neighbors of black pawns
-    ennemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(black_pawns, directions, white_pawns)
+    ennemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(black_pawns, directions, white_pawns, black_pawns)
     assert ennemy_neighbors["NE"] == 0x0
     assert ennemy_neighbors["NW"] == 0x0
     assert ennemy_neighbors["SE"] == 0x20000
