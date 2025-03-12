@@ -258,6 +258,10 @@ class Game:
         :type move_record: str
         """
 
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+        self.redo_stack.clear()
+            
         # Convert positions to Manoury notation (for the history)
         manoury_from = self.Board.bit_position_to_manoury(from_pos)
         manoury_to = self.Board.bit_position_to_manoury(to_pos)
@@ -277,10 +281,7 @@ class Game:
             # Add the black player's move to the same turn
             self.historical[-1] += f" {move_record}"
 
-        # Save the current state to the undo stack
-        self.undo_stack.append(self.save_state())
-        self.redo_stack.clear()
-            
+        
     def save_state(self):
         return {
             "current_player": self.current_player,
