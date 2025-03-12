@@ -20,6 +20,7 @@ dependencies = [
   "sphinx_rtd_theme", # ReadTheDocs theme for Sphinx
   "pygobject", # PyGObject for GTK applications
   "pycairo", # Required dependency for PyGObject
+  "libgirepository1.0-dev", # GObject Introspection library
 ]
 
 [tool.pytest.ini_options]
