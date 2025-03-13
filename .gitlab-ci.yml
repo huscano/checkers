@@ -9,9 +9,10 @@ pytest_test:
     - pip install --upgrade pip
     - pip install -e ./checkers/
     - pip install black
+    - pip install PyGObject==3.44.2
   script:
-    - Xvfb :99 &  # Démarre un serveur graphique virtuel
-    - export DISPLAY=:99  # Définit la variable d'affichage pour GTK
+    - Xvfb :99 &  
+    - export DISPLAY=:99
     - black checkers/
     - cd checkers && pytest
   only:
