@@ -187,19 +187,24 @@ class Board:
         """
     
         if player == "white":
+            print("White player's turn")
             if not Bitboard.is_empty(self.white_pawns, from_pos):
                 self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
                 self.promote_pawn("white", to_pos)
+                print(f"White pawn at position {from_pos} moved to {to_pos}")
             else:
                 self.white_queens = Bitboard.move_piece(self.white_queens, from_pos, to_pos)
+                print(f"White queen at position {from_pos} moved to {to_pos}")
             self.black_pawns = Bitboard.remove_piece(self.black_pawns, capture_piece)
             self.black_queens = Bitboard.remove_piece(self.black_queens, capture_piece)
         else:
             if not Bitboard.is_empty(self.black_pawns, from_pos):
                 self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
                 self.promote_pawn("black", to_pos)
+                print(f"Black pawn at position {from_pos} moved to {to_pos}")
             else:
                 self.black_queens = Bitboard.move_piece(self.black_queens, from_pos, to_pos)
+                print(f"Black queen at position {from_pos} moved to {to_pos}")
             self.white_pawns = Bitboard.remove_piece(self.white_pawns, capture_piece)
             self.white_queens = Bitboard.remove_piece(self.white_queens, capture_piece)
 
@@ -357,7 +362,7 @@ class Board:
                             break
                 else: # Find the starting position of the pawn
                     from_pos = pos - directions[direction][0]
-                legal_moves.append([from_pos, pos], 0)
+                legal_moves.append(([from_pos, pos], [0]))
         return legal_moves
 
     def find_capture_sequences(self, player: str, is_queen: bool, own_pieces, ally_pieces, enemy_pieces, all_pieces) -> list:

@@ -89,12 +89,11 @@ class Game:
 
         legal_moves = self.Board.legal_moves(player)
         for move, captured_pieces in legal_moves:
-            if move[0] == from_pos and move[+1] == to_pos:
+            if move[0] == from_pos and move[-1] == to_pos:
                 self.moves_into_turns(move[0], move[-1])
                 for i in range(len(move) - 1):
-                    self.Board.make_move(self.current_player, move[i], move[i + 1], captured_pieces[i])
+                    self.Board.make_move(self.current_player.color, move[i], move[i + 1], captured_pieces[i])
                 self.switch_player()
-                end_time = time.time()
                 return True
         
         print("Invalid move, you can check the legal moves with the command 'legal'")
