@@ -94,7 +94,7 @@ class GameConsole(Game):
                 self.save_game(filename, False)
 
         elif command == "history":
-            self.print_historical()
+            self.handle_history()
 
         elif command == "sh":
             filename = input("Enter the name of the save file: ")
@@ -137,6 +137,21 @@ class GameConsole(Game):
         import re
         return re.match(r'^\d{2}-\d{2}$', command) is not None
 
-if __name__ == "__main__":
-    GameConsole()
+    def handle_error(self, message: str):
+        """
+        Implementation of error display for console
+        
+        :param message: The error message
+        :type message: str
+        """
+        print(f"\033[91m❌ Error: {message}\033[0m")
+
+    def handle_history(self):
+        """
+        Implementation of history display for console
+        """
+        print("Game History:")
+        for move in self.historical:
+            print(move)
+
 
