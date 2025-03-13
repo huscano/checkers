@@ -96,7 +96,7 @@ class Game:
                     self.moves_into_turns(from_pos, to_pos)
                     self.Board.execute_capture_sequence(player, from_pos, to_pos)
                     self.switch_player()
-                return True
+                    return True
             self.handle_error("Error: Player " + player + " you must choose a valid capture.")
             return False
         else :
