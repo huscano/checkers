@@ -18,8 +18,9 @@ dependencies = [
   "pytest-cov", # Code coverage plugin
   "sphinx", # Documentation generator
   "sphinx_rtd_theme", # ReadTheDocs theme for Sphinx
-  "pygobject", # PyGObject for GTK applications
   "pycairo", # Required dependency for PyGObject
+  "pygobject==3.44.2",
+
 ]
 
 [tool.pytest.ini_options]
