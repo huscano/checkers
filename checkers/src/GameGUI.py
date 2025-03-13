@@ -64,11 +64,16 @@ class GameGUI(Gtk.Window, Game):
 
         self.label_player_turn = Gtk.Label()
         self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
-        self.label_player_turn.set_alignment(0.1, 0.1)
+        self.label_player_turn.set_xalign(0.1)
+        self.label_player_turn.set_yalign(0.1)
+
+        
 
         self.label_history = Gtk.Label()
         self.label_history.set_markup(f'<b>Game History : </b> \n')
-        self.label_history.set_alignment(0.1, 0.1)
+        self.label_player_turn.set_xalign(0.1)
+        self.label_player_turn.set_yalign(0.1)
+
 
         self.vbox.pack_start(self.label_player_turn, True, True, 0)
         self.vbox.pack_start(self.label_history, True, True, 0)
