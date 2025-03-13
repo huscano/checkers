@@ -1,7 +1,7 @@
 # Save File
 white # Color of the current player
 Board : 
-_ x _ x _ x _ x _ x
+_ x _ x _ x _ _ _ x
 _ _ _ _ x _ x _ x _
 _ x _ _ _ _ _ x _ _
 x _ x _ X _ _ _ x _

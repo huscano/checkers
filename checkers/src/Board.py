@@ -153,6 +153,7 @@ class Board:
                 if (player == "white" and row_diff < 0) or (player == "black" and row_diff > 0):
                     if not silent:
                         print(f"Error: A {player} pawn cannot move backward without capturing.")
+                    return False
                 return True
 
             if abs(row_diff) == 2:
@@ -450,9 +451,10 @@ class Board:
                     self.execute_capture(player, self.manoury_to_bit_position(int(path[i])),
                                         self.manoury_to_bit_position(int(path[i + 1])))
                 print("\n")
-                return  # Capture completed
+                return True # Capture completed
 
         print("Error: The selected box does not correspond to a valid capture.")
+        return False
 
     def display_all_valid_moves(self, player: str, silent=False) -> int:
         """
