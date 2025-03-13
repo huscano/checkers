@@ -1,4 +1,6 @@
 import os
+import time
+from tracemalloc import start
 from .bitboard import Bitboard
 from .Board import Board
 from .Player import Player
@@ -74,40 +76,29 @@ class Game:
         """
         The current player makes a move from a position to another if it's a legal move.
         This method also records the move in the historical list, grouping two moves per turn.
-    
+
         :param from_pos: starting position of the move
         :type from_pos: int
         :param to_pos: target position of the move
         :type to_pos: int
-    
+
         :return: True if the move is legal, False otherwise
         :rtype: bool
         """         
         player = self.current_player.color
 
-
-        # Play the move
-        if self.Board.display_all_valid_moves(player, silent=True) != 0:
-            # Check if the player has entered the last square of the sequence
-            for path in self.Board.get_longest_capture_paths(player, from_pos):
-                if to_pos == self.Board.manoury_to_bit_position(int(path[-1])):  
-                    self.moves_into_turns(from_pos, to_pos)
-                    self.Board.execute_capture_sequence(player, from_pos, to_pos)
-                    self.switch_player()
-                return True
-
-            print(f"\nEnter the valid capture. Possibilities : {path[0], path[-1]}")
-            return False
-        else :
-            # If no capture is possible, check for normal movement
-            if self.Board.is_valid_move(player, from_pos, to_pos):
-                self.moves_into_turns(from_pos, to_pos)
-                self.Board.make_move(player, from_pos, to_pos)
+        legal_moves = self.Board.legal_moves(player)
+        for move, captured_pieces in legal_moves:
+            if move[0] == from_pos and move[+1] == to_pos:
+                self.moves_into_turns(move[0], move[-1])
+                for i in range(len(move) - 1):
+                    self.Board.make_move(self.current_player, move[i], move[i + 1], captured_pieces[i])
                 self.switch_player()
+                end_time = time.time()
                 return True
-            
-        print("Error : invalid move.")
-        return False        
+        
+        print("Invalid move, you can check the legal moves with the command 'legal'")
+        return False
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
         """
