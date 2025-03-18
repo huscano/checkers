@@ -328,3 +328,14 @@ class GameConsole(Game):
                 return True
             
         return False
+    
+    def no_more_time(self):
+        """
+        Check if the timer has ended
+
+        :return: True if the timer has ended, False otherwise
+        :rtype: bool
+        """
+        if self.blitz == True:
+            return self.current_player.timer == 0
+        return False
