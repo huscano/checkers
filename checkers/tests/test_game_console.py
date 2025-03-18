@@ -29,6 +29,7 @@ def test_process_command_help(capfd):
     assert "redo - Redo the last move" in out
     assert "resign - Resign the game" in out
     assert "restart - Restart the game" in out
+    assert "draw - Offer a draw" in out
 
 def test_process_command_unknown(capfd):
     console = GameConsole(10, False, None, False, "black")
@@ -143,3 +144,26 @@ def test_process_command_restart(mock_input, capfd):
     out, err = capfd.readouterr()
     assert "Player black loses by resignation, the game will restart" in out
     assert "--> Game restarted" in out
+
+@patch('builtins.input', side_effect=['y'])
+def test_process_command_draw_accept(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.current_player.color = "black"
+    
+    with pytest.raises(SystemExit): 
+        console.process_command("draw")
+    
+    out, err = capfd.readouterr()
+    assert "Player black offers a draw" in out
+    assert "Draw accepted, the game is going to end" in out
+
+@patch('builtins.input', side_effect=['n'])
+def test_process_command_draw_reject(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.current_player.color = "black"
+    
+    console.process_command("draw") 
+    
+    out, err = capfd.readouterr()
+    assert "Player black offers a draw" in out
+    assert "Draw refused" in out

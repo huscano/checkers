@@ -75,6 +75,7 @@ class GameConsole(Game):
             print("  redo - Redo the last move")
             print("  resign - Resign the game")
             print("  restart - Restart the game")
+            print("  draw - Offer a draw")
 
         elif self.is_manoury_format(command):
             xx, yy = map(int, command.split('-'))
@@ -113,7 +114,7 @@ class GameConsole(Game):
                     print("Undoing the last move.")
                     self.Board.display_board()
             else:
-                print(f"Undo refused")
+                print("Undo refused")
 
         elif command == "redo":
             cur_color_player = self.current_player.color
@@ -123,7 +124,7 @@ class GameConsole(Game):
                     print("Redoing the last move.")
                     self.Board.display_board()
             else:
-                print(f"Redo refused")
+                print("Redo refused")
 
         elif command == "resign":
             cur_color_player = self.current_player.color
@@ -136,6 +137,16 @@ class GameConsole(Game):
             print("--> Game restarted\n")
             self.Board.reset_board()
             self.Board.display_board()
+
+        elif command == "draw":
+            cur_color_player = self.current_player.color
+            print(f"\nPlayer {cur_color_player} offers a draw\n")
+            accepting_draw = input("Do you accept the draw? (y/n): ")
+            if accepting_draw == 'y':
+                print("Draw accepted, the game is going to end")
+                exit()
+            else:
+                print("Draw refused")
 
         else:
             print(f"Unknown command: {command}")
@@ -232,7 +243,7 @@ class GameConsole(Game):
         :return: True if the current player has no more moves possible, False otherwise
         :rtype: bool
         """
-        return self.Board.all_valid_moves(self.current_player.color) == []
+        return self.Board.display_all_valid_moves(self.current_player.color, silent=True) == 0
     
     def no_more_pieces(self):
         """
