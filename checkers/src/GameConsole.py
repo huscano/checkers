@@ -350,7 +350,7 @@ class GameConsole(Game):
             
         return False
     
-    ##ISH -> Marche pas
+    ##ISH -> Marche mais au tour suivant car checkendgame apres coup
     def no_more_time(self):
         """
         Check if the timer has ended
@@ -359,5 +359,5 @@ class GameConsole(Game):
         :rtype: bool
         """
         if self.blitz == True:
-            return self.current_player.timer == 0
+            return self.current_player.timer <= 0
         return False
