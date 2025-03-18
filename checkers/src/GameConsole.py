@@ -4,6 +4,7 @@ from .Config import Config
 class GameConsole(Game):
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
         super().__init__(size, blitz_mode, timer, ai_mode, ai_color)
+        self.count_insufficient_material_rule_1 = 0
 
 #loop UI
     def run(self):
@@ -190,12 +191,12 @@ class GameConsole(Game):
         """
         if self.no_more_moves():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Win because opponent has no more moves possible") 
+            print(f"\nPlayer {cur_color_player} Win because the opponent has no more moves possible") 
             return True        
         
         elif self.no_more_pieces():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Win because opponent has no more pieces") 
+            print(f"\nPlayer {cur_color_player} Win because the opponent has no more pieces") 
             return True
         
         elif self.threefold_repetition():
@@ -218,7 +219,7 @@ class GameConsole(Game):
         #ONLY BLITZ MODE
         elif self.no_more_time():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Loose because of the end of the timer\n")
+            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
             return True
         
         else:
@@ -244,3 +245,59 @@ class GameConsole(Game):
             return self.Board.black_pawns == 0 and self.Board.black_queens == 0
         elif self.current_player.color == "black":
             return self.Board.white_pawns == 0 and self.Board.white_queens == 0
+        
+    ### TO DO ###
+    def threefold_repetition(self):
+        """
+        Check if the same position has been repeated 3 times
+
+        :return: True if the same position has been repeated 3 times, False otherwise
+        :rtype: bool
+        """
+        return False
+    
+    ### TO DO ###
+    def twenty_five_move_rule(self):
+        """
+        Check if there has been 25 moves without capture or pawn movement
+
+        :return: True if there has been 25 moves without capture or pawn movement, False otherwise
+        :rtype: bool
+        """
+        return False
+        
+    def insufficient_material_rule_1(self):
+        """
+        Check if there are 3 pieces (with at least one queen) against 1 queen,
+        and both players have played 16 more moves.
+
+        :return: True if the condition is met, False otherwise
+        :rtype: bool
+        """
+        if self.current_player.color == "white":
+            if (
+                (self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 3) or 
+                (self.Board.bit_count(self.Board.black_pawns) == 1 and self.Board.bit_count(self.Board.black_queens) == 2) or 
+                (self.Board.bit_count(self.Board.black_pawns) == 2 and self.Board.bit_count(self.Board.black_queens) == 1)
+                ) and (
+                self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 1
+                ):
+                
+                self.count_insufficient_material_rule_1 += 1
+                if self.count_insufficient_material_rule_1 >= 16:
+                    return True
+            
+        elif self.current_player.color == "black":
+            if (
+                (self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 3) or 
+                (self.Board.bit_count(self.Board.white_pawns) == 1 and self.Board.bit_count(self.Board.white_queens) == 2) or 
+                (self.Board.bit_count(self.Board.white_pawns) == 2 and self.Board.bit_count(self.Board.white_queens) == 1)
+                ) and (
+                self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 1
+                ):
+                
+                self.count_insufficient_material_rule_1 += 1
+                if self.count_insufficient_material_rule_1 >= 16:
+                    return True
+            
+        return False
