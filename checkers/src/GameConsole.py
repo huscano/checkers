@@ -70,6 +70,8 @@ class GameConsole(Game):
             print("  sh - Save the historical")
             print("  undo - Undo the last move")
             print("  redo - Redo the last move")
+            print("  resign - Resign the game")
+            print("  restart - Restart the game")
 
         elif self.is_manoury_format(command):
             xx, yy = map(int, command.split('-'))
@@ -120,6 +122,18 @@ class GameConsole(Game):
             else:
                 print(f"Redo refused")
 
+        elif command == "resign":
+            cur_color_player = self.current_player.color
+            print(f"\nPlayer {cur_color_player} loses by resignation, the game is going to end\n")
+            exit()
+
+        elif command == "restart":
+            cur_color_player = self.current_player.color
+            print(f"\nPlayer {cur_color_player} loses by resignation, the game will restart\n")
+            print("--> Game restarted\n")
+            self.Board.reset_board()
+            self.Board.display_board()
+
         else:
             print(f"Unknown command: {command}")
 
@@ -153,5 +167,3 @@ class GameConsole(Game):
         print("Game History:")
         for move in self.historical:
             print(move)
-
-

@@ -612,3 +612,9 @@ class Board:
                         current_manoury += 1
 
         return bit_to_manoury.get(bit_position, None)
+    
+    def reset_board(self):
+        """
+        Resets the board to its initial state.
+        """
+        self.white_pawns, self.black_pawns, self.white_queens, self.black_queens = self.initialize_board()

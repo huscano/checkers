@@ -27,6 +27,8 @@ def test_process_command_help(capfd):
     assert "sh - Save the historical" in out
     assert "undo - Undo the last move" in out
     assert "redo - Redo the last move" in out
+    assert "resign - Resign the game" in out
+    assert "restart - Restart the game" in out
 
 def test_process_command_unknown(capfd):
     console = GameConsole(10, False, None, False, "black")
@@ -119,3 +121,25 @@ def test_process_command_redo_reject(mock_input):
         console.process_command("redo")
         mock_redo.assert_not_called()
         assert mock_input.call_count == 1
+
+@patch('builtins.input', side_effect=[])
+def test_process_command_resign(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.current_player.color = "black"
+    with pytest.raises(SystemExit): 
+        console.process_command("resign")
+    out, err = capfd.readouterr()
+    assert "Player black loses by resignation, the game is going to end" in out
+
+@patch('builtins.input', side_effect=[])
+def test_process_command_restart(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.current_player.color = "black"
+    with patch.object(console.Board, 'reset_board') as mock_reset_board, \
+         patch.object(console.Board, 'display_board') as mock_display_board:
+        console.process_command("restart")
+        mock_reset_board.assert_called_once()
+        mock_display_board.assert_called_once()
+    out, err = capfd.readouterr()
+    assert "Player black loses by resignation, the game will restart" in out
+    assert "--> Game restarted" in out
