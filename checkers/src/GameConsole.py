@@ -223,3 +223,24 @@ class GameConsole(Game):
         
         else:
             return False
+        
+    def no_more_moves(self):
+        """
+        Check if the current player has no more moves possible
+
+        :return: True if the current player has no more moves possible, False otherwise
+        :rtype: bool
+        """
+        return self.Board.all_valid_moves(self.current_player.color) == []
+    
+    def no_more_pieces(self):
+        """
+        Check if the opponent has no more pieces
+
+        :return: True if the opponent has no more pieces, False otherwise
+        :rtype: bool
+        """
+        if self.current_player.color == "white":
+            return self.Board.black_pawns == 0 and self.Board.black_queens == 0
+        elif self.current_player.color == "black":
+            return self.Board.white_pawns == 0 and self.Board.white_queens == 0
