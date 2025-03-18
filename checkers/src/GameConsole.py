@@ -301,3 +301,30 @@ class GameConsole(Game):
                     return True
             
         return False
+    
+    def insufficient_material_rule_2(self):
+        """
+        Check if there are 2 queens against 1 queen, or 1 queen against 1 queen
+
+        :return: True if the condition is met, False otherwise
+        :rtype: bool
+        """
+        if self.current_player.color == "white":
+            if (
+                (self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 2) or 
+                (self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 1)
+                ) and (
+                self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 1
+                ):
+                return True
+            
+        elif self.current_player.color == "black":
+            if (
+                (self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 2) or 
+                (self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 1)
+                ) and (
+                self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 1
+                ):
+                return True
+            
+        return False
