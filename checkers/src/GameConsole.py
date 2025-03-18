@@ -34,6 +34,8 @@ class GameConsole(Game):
 
             command = input("Enter your command: ")
             self.process_command(command)
+            if self.check_end_game():
+                break
 
 #interaction user
     def process_command(self, command):
@@ -137,7 +139,6 @@ class GameConsole(Game):
         else:
             print(f"Unknown command: {command}")
 
-    #check si la commande est un coup a jouer
     def is_manoury_format(self, command):
         """
         Use in process_command() function to know if the user input is a move that he want to perform
@@ -167,3 +168,58 @@ class GameConsole(Game):
         print("Game History:")
         for move in self.historical:
             print(move)
+
+
+### --> END GAME RULES <-- ###
+#Fin gain/perte si :
+#   - abandon -> resign/restart dans process_command
+#   - peut plus bouger -> no_more_moves
+#   - plus de pion -> no_more_pieces
+#   - Plus de temps si blitz mode -> no_more_time
+#Fin egal si :
+#   - 3 fois la meme position -> threefold_repetition
+#   - 25 coup sans prise/déplacement pion -> twenty_five_move_rule
+#   - 3 pièce(dont au moins une dame) contre 1 dame -> insufficient_material_rule_1
+#   - 2 dame contre 1 ou 1 dame contre 1 -> insufficient_material_rule_2
+    def check_end_game(self):
+        """"
+        Check if the game is finished and display the result
+
+        :return: True if the game is finished, False otherwise
+        :rtype: bool
+        """
+        if self.no_more_moves():
+            cur_color_player = self.current_player.color
+            print(f"\nPlayer {cur_color_player} Win because opponent has no more moves possible") 
+            return True        
+        
+        elif self.no_more_pieces():
+            cur_color_player = self.current_player.color
+            print(f"\nPlayer {cur_color_player} Win because opponent has no more pieces") 
+            return True
+        
+        elif self.threefold_repetition():
+            cur_color_player = self.current_player.color
+            print(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
+            return True
+        
+        elif self.twenty_five_move_rule():
+            print(f"\nDraw by fifty-move rule\n")
+            return True
+        
+        elif self.insufficient_material_rule_1():
+            print(f"\nDraw by insufficient material first rule\n")
+            return True
+        
+        elif self.insufficient_material_rule_2():
+            print(f"\nDraw by insufficient material second rule\n")
+            return True
+        
+        #ONLY BLITZ MODE
+        elif self.no_more_time():
+            cur_color_player = self.current_player.color
+            print(f"\nPlayer {cur_color_player} Loose because of the end of the timer\n")
+            return True
+        
+        else:
+            return False
