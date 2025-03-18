@@ -36,7 +36,9 @@ class GameConsole(Game):
             command = input("Enter your command: ")
             self.process_command(command)
             if self.check_end_game():
-                break
+                print("\nGame is Over\n")
+                ##ISH
+                exit() # -> PK ca exit pas
 
 #interaction user
     def process_command(self, command):
@@ -236,6 +238,7 @@ class GameConsole(Game):
         else:
             return False
         
+    ##ISH -> display_all_valid_moves ??
     def no_more_moves(self):
         """
         Check if the current player has no more moves possible
@@ -243,8 +246,13 @@ class GameConsole(Game):
         :return: True if the current player has no more moves possible, False otherwise
         :rtype: bool
         """
-        return self.Board.display_all_valid_moves(self.current_player.color, silent=True) == 0
-    
+        #if self.current_player.color == "white":
+        #    return self.Board.display_all_valid_moves(self.Player2, silent=True) == 0
+        #elif self.current_player.color == "black":
+        #    return self.Board.display_all_valid_moves(self.Player1, silent=True) == 0
+        return False
+        
+    ##ISH -> A test
     def no_more_pieces(self):
         """
         Check if the opponent has no more pieces
@@ -257,7 +265,7 @@ class GameConsole(Game):
         elif self.current_player.color == "black":
             return self.Board.white_pawns == 0 and self.Board.white_queens == 0
         
-    ### TO DO ###
+    ##ISH -> A faire
     def threefold_repetition(self):
         """
         Check if the same position has been repeated 3 times
@@ -267,7 +275,7 @@ class GameConsole(Game):
         """
         return False
     
-    ### TO DO ###
+    ##ISH -> A faire
     def twenty_five_move_rule(self):
         """
         Check if there has been 25 moves without capture or pawn movement
@@ -276,7 +284,8 @@ class GameConsole(Game):
         :rtype: bool
         """
         return False
-        
+    
+    ##ISH -> A test
     def insufficient_material_rule_1(self):
         """
         Check if there are 3 pieces (with at least one queen) against 1 queen,
@@ -313,6 +322,7 @@ class GameConsole(Game):
             
         return False
     
+    ##ISH -> A test
     def insufficient_material_rule_2(self):
         """
         Check if there are 2 queens against 1 queen, or 1 queen against 1 queen
@@ -340,6 +350,7 @@ class GameConsole(Game):
             
         return False
     
+    ##ISH -> Marche pas
     def no_more_time(self):
         """
         Check if the timer has ended
