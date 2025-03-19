@@ -206,12 +206,12 @@ class GameConsole(Game):
         """    
         if self.no_more_pieces():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Loose because he has no more pieces") 
+            print(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n") 
             return True
     
         elif self.no_more_moves():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Win because the opponent has no more moves possible") 
+            print(f"\nPlayer {cur_color_player} Win because the opponent has no more moves possible\n") 
             return True        
         
         elif self.threefold_repetition():
