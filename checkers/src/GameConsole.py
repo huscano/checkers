@@ -275,15 +275,27 @@ class GameConsole(Game):
         elif self.current_player.color == "black":
             return self.Board.black_pawns == 0 and self.Board.black_queens == 0
         
-    ##ISH -> A faire
     def threefold_repetition(self):
         """
-        Check if the same position has been repeated 3 times
+        Check if the same position has been repeated 3 times.
 
-        :return: True if the same position has been repeated 3 times, False otherwise
+        :return: True if the same position has been repeated 3 times, False otherwise.
         :rtype: bool
         """
-        return False
+        current_state = (
+            self.Board.white_pawns,
+            self.Board.white_queens,
+            self.Board.black_pawns,
+            self.Board.black_queens
+        )
+
+        #creer liste board_states si inexistante
+        if not hasattr(self, "board_states"):
+            self.board_states = []  
+
+        self.board_states.append(current_state)
+        count = self.board_states.count(current_state)
+        return count >= 3
     
     ##ISH -> A faire
     def twenty_five_move_rule(self):
