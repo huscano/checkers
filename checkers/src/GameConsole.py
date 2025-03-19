@@ -36,10 +36,6 @@ class GameConsole(Game):
 
             command = input("Enter your command: ")
             self.process_command(command)
-            if self.check_end_game():
-                print("Game is Over\n")
-                ##ISH
-                exit() # -> PK ca exit pas
 
 #interaction user
     def process_command(self, command):
@@ -94,6 +90,12 @@ class GameConsole(Game):
                 self.Board.display_board()
                 if self.blitz:
                     self.current_player.print_timer()
+                if self.check_end_game():
+                    print("Game is Over\n")
+                    if self.blitz:
+                        self.current_player.end_timer()
+                    ##ISH
+                    exit() # -> PK ca exit pas
                     
         elif command == "s":
             filename = input("Enter the name of the save file: ")
@@ -297,14 +299,42 @@ class GameConsole(Game):
         count = self.board_states.count(current_state)
         return count >= 3
     
-    ##ISH -> A faire
     def twenty_five_move_rule(self):
         """
-        Check if there has been 25 moves without capture or pawn movement
+        Check if there has been 25 moves without capture or pawn movement.
 
-        :return: True if there has been 25 moves without capture or pawn movement, False otherwise
+        :return: True if there has been 25 moves without capture or pawn movement, False otherwise.
         :rtype: bool
         """
+        current_state = (
+            self.Board.white_pawns,
+            self.Board.black_pawns,
+            self.Board.white_queens,
+            self.Board.black_queens
+        )
+
+        #creer liste boamove_history si inexistante
+        if not hasattr(self, "move_history"):
+            self.move_history = []  
+
+        self.move_history.append(current_state)
+
+        if len(self.move_history) > 5:
+            self.move_history.pop(0)
+
+        if len(self.move_history) == 5:
+            for i in range(1, len(self.move_history)):
+
+                if (self.move_history[i][0] != self.move_history[i - 1][0] or 
+                    self.move_history[i][1] != self.move_history[i - 1][1]):  
+                    return False  
+
+                #if (self.move_history[i][0] | self.move_history[i][2] != self.move_history[i - 1][0] | self.move_history[i - 1][2] or  
+                #    self.move_history[i][1] | self.move_history[i][3] != self.move_history[i - 1][1] | self.move_history[i - 1][3]):  
+                #    return False  
+
+            return True
+
         return False
     
     def insufficient_material_rule_1(self):
