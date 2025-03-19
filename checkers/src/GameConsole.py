@@ -264,7 +264,6 @@ class GameConsole(Game):
 
         return valid_moves == []
 
-
     def no_more_pieces(self):
         """
         Check if the opponent has no more pieces
@@ -319,19 +318,24 @@ class GameConsole(Game):
 
         self.move_history.append(current_state)
 
-        if len(self.move_history) > 5:
+        if len(self.move_history) > 26:
             self.move_history.pop(0)
 
-        if len(self.move_history) == 5:
+        if len(self.move_history) == 26:
             for i in range(1, len(self.move_history)):
 
-                if (self.move_history[i][0] != self.move_history[i - 1][0] or 
-                    self.move_history[i][1] != self.move_history[i - 1][1]):  
-                    return False  
-
-                #if (self.move_history[i][0] | self.move_history[i][2] != self.move_history[i - 1][0] | self.move_history[i - 1][2] or  
-                #    self.move_history[i][1] | self.move_history[i][3] != self.move_history[i - 1][1] | self.move_history[i - 1][3]):  
-                #    return False  
+                if (
+                    #verif pions bougent pas
+                    (self.move_history[i][0] != self.move_history[i - 1][0] or 
+                     self.move_history[i][1] != self.move_history[i - 1][1]
+                     )and(
+                    #verif pas de capture
+                     self.Board.bit_count(self.move_history[i][0]) != self.Board.bit_count(self.move_history[i - 1][0]) or
+                     self.Board.bit_count(self.move_history[i][1]) != self.Board.bit_count(self.move_history[i - 1][1]) or
+                     self.Board.bit_count(self.move_history[i][2]) != self.Board.bit_count(self.move_history[i - 1][2]) or
+                     self.Board.bit_count(self.move_history[i][3]) != self.Board.bit_count(self.move_history[i - 1][3]))
+                ):
+                    return False
 
             return True
 
