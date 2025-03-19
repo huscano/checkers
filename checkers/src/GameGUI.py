@@ -26,6 +26,7 @@ class GameGUI(Gtk.Window, Game):
         css_provider.load_from_data(b"""
             .white-cell { background-color: #ececec; }
             .black-cell { background-color: #323232; }
+            .selected-cell { background-color: #FFD700; }
                                     
             button:hover {
                 background: shade(@theme_bg_color, 0.9);
@@ -185,21 +186,20 @@ class GameGUI(Gtk.Window, Game):
         :param event: The event that occurred
         :type event: Gdk.EventButton
         """
-
         #First click
         if self.current_piece is None:
             self.current_piece = widget
+            self.current_piece.get_style_context().add_class("selected-cell")
             row, col = self.get_widget_position(widget)
-            print("FIRST CLICK row : ", row, "col : ", col)
             self.move_data["from_row"] = row
             self.move_data["from_col"] = col
 
         #Second click
         else:
             new_row, new_col = self.get_widget_position(widget)
-            print("SECOND CLICK row : ", new_row, "col : ", new_col)
             if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), 
                                     self.grid_numerotation_to_bit(new_row, new_col)):
+                self.current_piece.get_style_context().remove_class("selected-cell")
                 self.current_piece = None   
                 self.move_data["from_row"] = None
                 self.move_data["from_col"] = None
@@ -207,6 +207,7 @@ class GameGUI(Gtk.Window, Game):
             
             self.refresh_display()            
 
+            self.current_piece.get_style_context().remove_class("selected-cell")
             self.current_piece = None   
             self.move_data["from_row"] = None
             self.move_data["from_col"] = None          
