@@ -37,7 +37,7 @@ class GameConsole(Game):
             command = input("Enter your command: ")
             self.process_command(command)
             if self.check_end_game():
-                print("\nGame is Over\n")
+                print("Game is Over\n")
                 ##ISH
                 exit() # -> PK ca exit pas
 
