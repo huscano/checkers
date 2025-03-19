@@ -85,7 +85,7 @@ class GameConsole(Game):
             cur_pos = self.Board.manoury_to_bit_position(xx)
             next_pos = self.Board.manoury_to_bit_position(yy)
             cur_color_player = self.current_player.color
-            print(f"Player {cur_color_player} is playing {cur_pos} -> {next_pos}")
+            print(f"Player {cur_color_player} is playing {xx} -> {yy}")
             if self.player_move(cur_pos, next_pos):
                 if self.contest:
                     self.Board.display_board()
@@ -232,8 +232,13 @@ class GameConsole(Game):
             return True
         
         #ONLY BLITZ MODE
-        elif self.no_more_time():
-            cur_color_player = self.current_player.color
+        elif self.no_more_time() == 1:
+            cur_color_player = self.Player1.color
+            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
+            return True
+        
+        elif self.no_more_time() == 2:
+            cur_color_player = self.Player2.color
             print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
             return True
         
@@ -366,5 +371,8 @@ class GameConsole(Game):
         :rtype: bool
         """
         if self.blitz == True:
-            return self.current_player.timer <= 0
-        return False
+            if self.Player1.timer <= 0:
+                return 1
+            elif self.Player2.timer <= 0:
+                return 2
+        return 0
