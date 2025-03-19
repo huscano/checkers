@@ -304,7 +304,7 @@ class Board:
 
         :param player: "white" ou "black"
         :type player: str
-        :return: List of legal moves containing the starting and ending positions in Manoury notation
+        :return: List of tuples (legal move, captured pieces (0 if no capture))
         :rtype: list
         """
         if player == "white":
@@ -327,7 +327,7 @@ class Board:
         simple_moves = self.find_simple_moves(player, False, own_pawns, all_pieces) + self.find_simple_moves(player, True, own_queens, all_pieces)
         return simple_moves if simple_moves else []
 
-    def find_simple_moves(self, player: str, is_queen: bool, own_pieces,all_pieces) -> list:
+    def find_simple_moves(self, player: str, is_queen: bool, own_pieces, all_pieces) -> list:
         """Find all possible simple moves for a player. (without capture)
 
         :param player: "white" or "black"
@@ -338,7 +338,7 @@ class Board:
         :type own_pieces: int
         :param all_pieces: Bitboard containing all pieces on the board
         :type all_pieces: int
-        :return: List of legal moves containing the starting and ending positions in Manoury notation
+        :return: List of legal moves containing the starting and ending positions
         :rtype: list
         """        
         legal_moves = []
@@ -351,18 +351,17 @@ class Board:
             to_pos = Bitboard.get_list_position(board, self.size)
             for pos in to_pos:
                 if is_queen:
-                    index = 0
-                    while True: # Find the starting position of the queen
-                        from_pos = pos - directions[direction][index]
-                        if Bitboard.is_empty(own_pieces, from_pos):
-                            index += 1
-                            if index < len(directions[direction]):
-                                continue
-                        else:
-                            break
+                    from_pos = pos
+                    while True:
+                        from_pos -= directions[direction][0]
+                        if Bitboard.is_empty(own_pieces, from_pos) and Bitboard.is_empty(all_pieces, from_pos):
+                            continue
+                        if not Bitboard.is_empty(own_pieces, from_pos):
+                            legal_moves.append(([from_pos, pos], [0]))
+                        break
                 else: # Find the starting position of the pawn
                     from_pos = pos - directions[direction][0]
-                legal_moves.append(([from_pos, pos], [0]))
+                    legal_moves.append(([from_pos, pos], [0]))
         return legal_moves
 
     def find_capture_sequences(self, player: str, is_queen: bool, own_pieces, ally_pieces, enemy_pieces, all_pieces) -> list:
@@ -401,8 +400,17 @@ class Board:
                 enemy_positions = Bitboard.get_list_position(enemy_board, self.size)
                 for enemy_pos in enemy_positions:
                     new_directions = {direction: directions[direction]}
-                    if not Bitboard.is_empty(all_pieces, enemy_pos + directions[direction][0]):
+                    if not Bitboard.is_empty(all_pieces, enemy_pos + directions[direction][0]): # verify there's no piece behind the enemy
                         break
+                    free_path = True 
+                    copy_enemy_pos = enemy_pos
+                    while copy_enemy_pos - directions[direction][0]!= current_pos:  # verify there's no other piece between the enemy and the current piece
+                        if not Bitboard.is_empty(all_pieces, copy_enemy_pos - directions[direction][0]):
+                            free_path = False
+                            break
+                        copy_enemy_pos -= directions[direction][0]
+                    if not free_path:
+                        continue
                     empty_neighbors = Bitboard.empty_neighbors_in_each_direction(1 << enemy_pos, new_directions, self.size, all_pieces)
                     empty_pos = Bitboard.get_list_position(empty_neighbors[direction], self.size) 
                     for to_pos in empty_pos:
