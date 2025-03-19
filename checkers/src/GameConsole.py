@@ -245,7 +245,6 @@ class GameConsole(Game):
         else:
             return False
         
-    ##ISH -> display_all_valid_moves ??
     def no_more_moves(self):
         """
         Check if the current player has no more moves possible
@@ -264,7 +263,6 @@ class GameConsole(Game):
         return valid_moves == []
 
 
-    ##ISH -> A test
     def no_more_pieces(self):
         """
         Check if the opponent has no more pieces
@@ -297,7 +295,6 @@ class GameConsole(Game):
         """
         return False
     
-    ##ISH -> A test
     def insufficient_material_rule_1(self):
         """
         Check if there are 3 pieces (with at least one queen) against 1 queen,
@@ -334,7 +331,6 @@ class GameConsole(Game):
             
         return False
     
-    ##ISH -> A test
     def insufficient_material_rule_2(self):
         """
         Check if there are 2 queens against 1 queen, or 1 queen against 1 queen
@@ -362,7 +358,6 @@ class GameConsole(Game):
             
         return False
     
-    ##ISH -> Marche mais au tour suivant car checkendgame apres coup
     def no_more_time(self):
         """
         Check if the timer has ended
