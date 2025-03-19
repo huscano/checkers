@@ -213,7 +213,7 @@ class GameConsole(Game):
     
         elif self.no_more_moves():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Win because the opponent has no more moves possible\n") 
+            print(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n") 
             return True        
         
         elif self.threefold_repetition():
