@@ -1,5 +1,6 @@
 from .Game import Game
 from .Config import Config
+from .bitboard import Bitboard
 
 class GameConsole(Game):
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
@@ -202,16 +203,16 @@ class GameConsole(Game):
 
         :return: True if the game is finished, False otherwise
         :rtype: bool
-        """
-        if self.no_more_moves():
+        """    
+        if self.no_more_pieces():
+            cur_color_player = self.current_player.color
+            print(f"\nPlayer {cur_color_player} Loose because he has no more pieces") 
+            return True
+    
+        elif self.no_more_moves():
             cur_color_player = self.current_player.color
             print(f"\nPlayer {cur_color_player} Win because the opponent has no more moves possible") 
             return True        
-        
-        elif self.no_more_pieces():
-            cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Win because the opponent has no more pieces") 
-            return True
         
         elif self.threefold_repetition():
             cur_color_player = self.current_player.color
@@ -247,12 +248,17 @@ class GameConsole(Game):
         :return: True if the current player has no more moves possible, False otherwise
         :rtype: bool
         """
-        #if self.current_player.color == "white":
-        #    return self.Board.display_all_valid_moves(self.Player2, silent=True) == 0
-        #elif self.current_player.color == "black":
-        #    return self.Board.display_all_valid_moves(self.Player1, silent=True) == 0
-        return False
-        
+        valid_moves = []
+
+        pieces = self.Board.white_pawns | self.Board.white_queens if self.current_player.color == "white" else self.Board.black_pawns | self.Board.black_queens
+
+        for pos in range(self.Board.size * self.Board.size):
+            if not Bitboard.is_empty(pieces, pos):
+                valid_moves += self.Board.all_valid_moves(self.current_player.color, pos)  
+
+        return valid_moves == []
+
+
     ##ISH -> A test
     def no_more_pieces(self):
         """
@@ -262,9 +268,9 @@ class GameConsole(Game):
         :rtype: bool
         """
         if self.current_player.color == "white":
-            return self.Board.black_pawns == 0 and self.Board.black_queens == 0
-        elif self.current_player.color == "black":
             return self.Board.white_pawns == 0 and self.Board.white_queens == 0
+        elif self.current_player.color == "black":
+            return self.Board.black_pawns == 0 and self.Board.black_queens == 0
         
     ##ISH -> A faire
     def threefold_repetition(self):
