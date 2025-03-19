@@ -1,6 +1,7 @@
 from typing import Optional, Tuple
 
 from .Game import Game
+from .Board import Board
 import gi
 import os
 
@@ -27,6 +28,7 @@ class GameGUI(Gtk.Window, Game):
             .white-cell { background-color: #ececec; }
             .black-cell { background-color: #323232; }
             .selected-cell { background-color: #FFD700; }
+            .move-option { background-color: #006400; }
                                     
             button:hover {
                 background: shade(@theme_bg_color, 0.9);
@@ -189,8 +191,8 @@ class GameGUI(Gtk.Window, Game):
         #First click
         if self.current_piece is None:
             self.current_piece = widget
-            self.current_piece.get_style_context().add_class("selected-cell")
             row, col = self.get_widget_position(widget)
+            self.highlight_cell(row, col)
             self.move_data["from_row"] = row
             self.move_data["from_col"] = col
 
@@ -206,8 +208,6 @@ class GameGUI(Gtk.Window, Game):
                 return
             
             self.refresh_display()            
-
-            self.current_piece.get_style_context().remove_class("selected-cell")
             self.current_piece = None   
             self.move_data["from_row"] = None
             self.move_data["from_col"] = None          
@@ -223,14 +223,49 @@ class GameGUI(Gtk.Window, Game):
                 
                 children = cell.get_children()
                 for child in children:
-                    if isinstance(child, Gtk.Image):  # Ne supprimer que les images
+                    if isinstance(child, Gtk.Image): 
                         cell.remove(child)
         
         self.display_piece()
+        self.remove_highlight()
         self.handle_history()
         self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
         self.show_all() 
             
+    def highlight_cell(self, row: int, col: int):
+        """
+        Highlight a cell
+        """
+        self.current_piece.get_style_context().add_class("selected-cell")        
+
+        capture_moves = self.Board.get_longest_capture_paths(self.current_player.color, self.grid_numerotation_to_bit(row, col))
+        moves = self.Board.all_valid_moves(self.current_player.color, self.grid_numerotation_to_bit(row, col))
+
+        if capture_moves:
+            display_moves = [path[-1] for path in capture_moves]
+        else:
+            display_moves = moves 
+        
+        for move in display_moves:
+            if isinstance(move, tuple):
+                move = move[1] 
+
+            to_pos = self.Board.manoury_to_bit_position(int(move))
+            to_row, to_col = self.bit_to_grid_numerotation(to_pos)
+
+            cell = self.grid.get_child_at(to_col, to_row)
+            cell.get_style_context().add_class("move-option")
+
+    def remove_highlight(self): 
+        """
+        Remove the highlight from all cells
+        """
+        for row in range(self.Board.size):
+            for col in range(self.Board.size):
+                cell = self.grid.get_child_at(col, row)
+                if cell:
+                    cell.get_style_context().remove_class("move-option")
+                    cell.get_style_context().remove_class("selected-cell")
 
     def grid_numerotation_to_bit(self, row: int, col:int)->int:
         """
@@ -245,11 +280,20 @@ class GameGUI(Gtk.Window, Game):
         """
         return (self.Board.size * self.Board.size -1) - ((row * self.Board.size) + col )
     
+    def bit_to_grid_numerotation(self, bit: int)->Tuple[int, int]:
+        """
+        Convert a given bit in manoury notation
+        """
+        row = (self.Board.size * self.Board.size - 1 - bit) // self.Board.size
+        col = (self.Board.size * self.Board.size - 1 - bit) % self.Board.size
+        return row, col
+    
     def handle_error(self, message: str):
         """
         Display an error message in the label_error
         """
         self.display_error_popup(message)
+        self.refresh_display()
 
     def display_error_popup(self, message: str):
         """
