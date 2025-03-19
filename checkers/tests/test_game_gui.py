@@ -25,8 +25,13 @@ def test_game_gui_display_grid(game_gui):
     assert len(children) == 64  # 8x8 damier
 
     for widget in children:
-        assert isinstance(widget, Gtk.Overlay)  
-        assert isinstance(widget.get_child(), Gtk.EventBox)
+        assert isinstance(widget, Gtk.EventBox)   
+
+def test_refresh_display(game_gui):
+    """Test que refresh_display met bien à jour le plateau"""
+    with patch.object(game_gui, "display_piece") as mock_display_piece:
+        game_gui.refresh_display()
+        mock_display_piece.assert_called_once()
 
 def test_button_clicks(game_gui):
     """Test button click handlers"""
@@ -40,49 +45,22 @@ def test_button_clicks(game_gui):
         game_gui.on_redo_clicked(None)
         mock_redo.assert_called_once()
 
-def test_make_draggable(game_gui):
-    """Test if make_draggable returns a valid EventBox"""
-    image = Gtk.Image()
-    draggable = game_gui.make_draggable(image)
-    
-    assert isinstance(draggable, Gtk.EventBox)
-    assert draggable.get_child() == image
+def test_on_cell_clicked(game_gui):
+    """Test la logique de sélection et de mouvement des pièces"""
+    first_cell = game_gui.grid.get_child_at(5, 6)  # Choisir une cellule au hasard
+    second_cell = game_gui.grid.get_child_at(4, 7)  # Une autre cellule
 
-def test_drag_and_drop(game_gui):    
-    """Test if the user can correctly move pieces and error handling"""
-    # Test valid move
-    overlay = game_gui.grid.get_child_at(6, 5)  
-    assert isinstance(overlay, Gtk.Overlay)
-    
-    source_event_box = overlay.get_child()
-    assert isinstance(source_event_box, Gtk.EventBox)
+    with patch.object(game_gui, "player_move", return_value=True) as mock_player_move, \
+         patch.object(game_gui, "refresh_display") as mock_refresh_display:
 
-    game_gui.on_drag_begin(source_event_box, None)
-    assert game_gui.dragged_piece == source_event_box
+        game_gui.on_cell_clicked(first_cell, None)  # Premier clic
+        assert game_gui.current_piece == first_cell
 
-    overlay = game_gui.grid.get_child_at(7, 4)  
-    assert isinstance(overlay, Gtk.Overlay)
-    
-    target_event_box = overlay.get_child()
-    assert isinstance(target_event_box, Gtk.EventBox)
+        game_gui.on_cell_clicked(second_cell, None)  # Deuxième clic
+        mock_player_move.assert_called_once()
+        mock_refresh_display.assert_called_once()
+        assert game_gui.current_piece is None  # Réinitialisation après le déplacement
 
-    game_gui.on_drop(target_event_box, None, 0, 0, 0)
-    assert game_gui.dragged_piece is None
-    
-    # Test invalid move
-    with patch.object(game_gui, 'display_error_popup') as mock_error:
-        overlay = game_gui.grid.get_child_at(0, 0)  # White cell, no piece
-        source_event_box = overlay.get_child()
-        
-        game_gui.on_drag_begin(source_event_box, None)
-        assert game_gui.dragged_piece == source_event_box
-
-        overlay = game_gui.grid.get_child_at(1, 1)  # Invalid destination
-        target_event_box = overlay.get_child()
-        
-        game_gui.on_drop(target_event_box, None, 0, 0, 0)
-        mock_error.assert_called_once()
-        assert game_gui.dragged_piece is None
 
 
 def test_grid_numerotation_to_bit(game_gui):
