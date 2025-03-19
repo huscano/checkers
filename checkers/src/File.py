@@ -88,8 +88,9 @@ class File:
         while lines[index] != File.BOARD_START:
             if lines[index] == File.BLITZ_MODE:
                 game_data["Blitz_mode"] = True
-                game_data["Player1"] = int(lines[index + 1].split(" ")[0])
-                game_data["Player2"] = int(lines[index + 2].split(" ")[0])
+                game_data["Player1"] = float(lines[index + 1].split(" ")[0])
+                game_data["Player2"] = float(lines[index + 2].split(" ")[0])
+                
                 index += 3
             elif lines[index] == File.AI_MODE:
                 game_data["AI_mode"] = True
@@ -124,9 +125,9 @@ class File:
         while lines[index] != File.BOARD_START:
             if lines[index] == File.BLITZ_MODE:
                 try:
-                    timer1, timer2 = int(lines[index + 1].split(" ")[0]), int(lines[index + 2].split(" ")[0])
+                    timer1, timer2 = float(lines[index + 1].split(" ")[0]), float(lines[index + 2].split(" ")[0])
                 except ValueError:
-                    print(f"Error: Timers must be integers at lines {index+2} and {index+3}.", file = sys.stderr)
+                    print(f"Error: Timers must be integers or float at lines {index+2} and {index+3}.", file = sys.stderr)
                     return False
                 if timer1 <= 0 or timer2 <= 0:
                     print(f"Error: Timers must be greater than 0 at lines {index+2} and {index+3,}.", file = sys.stderr)

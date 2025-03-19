@@ -1,6 +1,5 @@
+from abc import abstractmethod
 import os
-import time
-from tracemalloc import start
 from .bitboard import Bitboard
 from .Board import Board
 from .Player import Player
@@ -72,6 +71,7 @@ class Game:
         self.undo_stack = []
         self.redo_stack = []
 
+
     def player_move(self, from_pos: int, to_pos: int) -> bool:
         """
         The current player makes a move from a position to another if it's a legal move.
@@ -95,8 +95,8 @@ class Game:
                     self.Board.make_move(self.current_player.color, move[i], move[i + 1], captured_pieces[i])
                 self.switch_player()
                 return True
-        
-        print("Invalid move, you can check the legal moves with the command 'legal'")
+
+        self.handle_error("Invalid move, you can check the legal moves with the command 'legal'")
         return False
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
@@ -223,14 +223,6 @@ class Game:
         game.current_player = game.Player1 if game_data["current_player"] == game.Player1.color else game.Player2
         return game
 
-    def print_historical(self):
-        """
-        Print the game historical moves.
-        """
-        print("Game History:")
-        for move in self.historical:
-            print(move)
-
     def save_historical(self, filename):
         """
         Save the game historical to a file.
@@ -254,6 +246,10 @@ class Game:
         :type move_record: str
         """
 
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+        self.redo_stack.clear()
+            
         # Convert positions to Manoury notation (for the history)
         manoury_from = self.Board.bit_position_to_manoury(from_pos)
         manoury_to = self.Board.bit_position_to_manoury(to_pos)
@@ -273,10 +269,7 @@ class Game:
             # Add the black player's move to the same turn
             self.historical[-1] += f" {move_record}"
 
-        # Save the current state to the undo stack
-        self.undo_stack.append(self.save_state())
-        self.redo_stack.clear()
-            
+        
     def save_state(self):
         return {
             "current_player": self.current_player,
@@ -320,8 +313,32 @@ class Game:
         next_state = self.redo_stack.pop()
         self.restore_state(next_state)
         return True
+  
+    @abstractmethod
+    def handle_error(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display errors
+        
+        :param message: The error message to display
+        :type message: str
+        """
+        pass
+
+    @abstractmethod
+    def handle_history(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display history
+        """
+        pass
+
     
     def switch_player(self):
+        """
+        End the timer of the current player and switch to the other player and start his own timer.
+        """        
+        last_player = self.current_player
         self.current_player = self.Player1 if self.current_player == self.Player2 \
             else self.Player2
-
+        if self.blitz:
+            last_player.end_timer()
+            self.current_player.start_timer()

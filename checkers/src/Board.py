@@ -97,51 +97,6 @@ class Board:
             print(f"{number} " + " ".join(row))  # Display with row numbers
         print()
 
-    def display_all_valid_moves(self, player: str, silent=False) -> int:
-        """
-        Shows all possible moves (moves and captures) for a given player.
-        Shows only pieces with at least one possible move.
-
-        :param player: "white" or "black"
-        :param silent: If True, does not display the moves but just returns the number of possible captures.
-        :return: Number of possible captures.
-        """
-        if not silent:
-            print(f"\n===== Possible moves for {player.upper()} =====")
-
-        # Collect player's bitboards
-        pieces = self.white_pawns | self.white_queens if player == "white" else self.black_pawns | self.black_queens
-
-        capture_count = 0
-        max_captures = []
-
-        # First loop: Detect if there are any captures and display only those
-        for pos in range(self.size * self.size):
-            if not Bitboard.is_empty(pieces, pos):
-                valid_captures = self.get_longest_capture_paths(player, pos, silent=True)
-                if len(valid_captures) > len(max_captures):
-                    max_captures = valid_captures
-                if valid_captures and len(valid_captures) == len(max_captures):
-                    if not silent:
-                        print(f"\nPiece in {self.bit_position_to_manoury(pos)} :")
-                        print(f"  Possible captures : {valid_captures}")
-                    capture_count += 1
-                    continue
-
-        # Second loop: Display of available moves
-        for pos in range(self.size * self.size):
-            if not Bitboard.is_empty(pieces, pos):
-                valid_moves = self.all_valid_moves(player, pos)                
-
-                if not (len(max_captures) > 0) and valid_moves:
-                    if not silent:
-                        print(f"\nPiece in {self.bit_position_to_manoury(pos)} :")
-                        print(f"  Possible moves : {valid_moves}")
-
-        if not silent:
-            print("========================================\n")
-        return capture_count
-
     def promote_pawn(self, player: str, pos: int, silent=False):
         """
         Promotes a pawn to a queen if it reaches the last row.
@@ -191,20 +146,16 @@ class Board:
             if not Bitboard.is_empty(self.white_pawns, from_pos):
                 self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
                 self.promote_pawn("white", to_pos)
-                print(f"White pawn at position {from_pos} moved to {to_pos}")
             else:
                 self.white_queens = Bitboard.move_piece(self.white_queens, from_pos, to_pos)
-                print(f"White queen at position {from_pos} moved to {to_pos}")
             self.black_pawns = Bitboard.remove_piece(self.black_pawns, capture_piece)
             self.black_queens = Bitboard.remove_piece(self.black_queens, capture_piece)
         else:
             if not Bitboard.is_empty(self.black_pawns, from_pos):
                 self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
                 self.promote_pawn("black", to_pos)
-                print(f"Black pawn at position {from_pos} moved to {to_pos}")
             else:
                 self.black_queens = Bitboard.move_piece(self.black_queens, from_pos, to_pos)
-                print(f"Black queen at position {from_pos} moved to {to_pos}")
             self.white_pawns = Bitboard.remove_piece(self.white_pawns, capture_piece)
             self.white_queens = Bitboard.remove_piece(self.white_queens, capture_piece)
 
@@ -416,12 +367,12 @@ class Board:
                     for to_pos in empty_pos:
                         if 0 <= to_pos < self.size * self.size and Bitboard.is_empty(all_pieces, to_pos) and enemy_pos not in captured_positions:
                             new_path = path + [to_pos]
-                            new_captured_positions = captured_positions | {enemy_pos}
-                            capture_sequences.append((new_path, list(new_captured_positions)))
+                            new_captured_positions = captured_positions + [enemy_pos]
+                            capture_sequences.append((new_path, new_captured_positions))
                             explore_captures(to_pos, new_path, new_captured_positions, pieces)
         initial_positions = Bitboard.get_list_position(own_pieces, self.size)
         for pos in initial_positions:
-            explore_captures(pos, [pos], set(), own_pieces)
+            explore_captures(pos, [pos], [], own_pieces)
         max_length = max(len(seq[0]) for seq in capture_sequences) if capture_sequences else 0
         max_capture_sequences = [seq for seq in capture_sequences if len(seq[0]) == max_length]
         return max_capture_sequences

@@ -1,4 +1,5 @@
 from .Game import Game
+from .Config import Config
 
 class GameConsole(Game):
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
@@ -6,7 +7,15 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
-        self.Board.display_board()
+        if Config.debug:
+            print("Debug : Print game state")
+            print()
+            self.print_game_state()
+        else:
+            self.Board.display_board()
+        if self.blitz:
+            self.current_player.start_timer()
+
         while True:
 
             print(f"\n{self.current_player.color.upper()}, It's your turn to play\n")
@@ -46,6 +55,8 @@ class GameConsole(Game):
         :type command: str
         """        
         if command == "q":
+            if self.blitz:
+                self.current_player.end_timer()
             print("Exiting the game.")
             exit()
 
@@ -65,14 +76,15 @@ class GameConsole(Game):
             cur_pos = self.Board.manoury_to_bit_position(xx)
             next_pos = self.Board.manoury_to_bit_position(yy)
             cur_color_player = self.current_player.color
+            print(f"Player {cur_color_player} is playing {cur_pos} -> {next_pos}")
             if self.player_move(cur_pos, next_pos):
                 if self.contest:
                     self.Board.display_board()
                     print("Closing the game.")
                     exit()
                 self.Board.display_board()
-                print(f"\n{cur_color_player} played : {xx} -> {yy}")
-
+                if self.blitz:
+                    self.current_player.print_timer()
         elif command == "s":
             filename = input("Enter the name of the save file: ")
             save_history = input("Do you want to save the history? (y/n): ")
@@ -82,7 +94,7 @@ class GameConsole(Game):
                 self.save_game(filename, False)
 
         elif command == "history":
-            self.print_historical()
+            self.handle_history()
 
         elif command == "sh":
             filename = input("Enter the name of the save file: ")
@@ -107,9 +119,16 @@ class GameConsole(Game):
                     self.Board.display_board()
             else:
                 print(f"Redo refused")
-        elif command == "legal":
-            print(self.current_player.color)
+        if command == "legal_moves":
             legal_moves = self.Board.legal_moves(self.current_player.color)
+            manoury_legal_moves = []
+            for move, _ in legal_moves:
+                moves = []
+                for m in move:
+                    moves.append(self.Board.bit_position_to_manoury(m))
+                manoury_legal_moves.append(moves)
+            print("Legal moves:")
+            print(manoury_legal_moves)
             print(legal_moves)
         else:
             print(f"Unknown command: {command}")
@@ -128,6 +147,19 @@ class GameConsole(Game):
         import re
         return re.match(r'^\d{2}-\d{2}$', command) is not None
 
-if __name__ == "__main__":
-    GameConsole()
+    def handle_error(self, message: str):
+        """
+        Implementation of error display for console
+        
+        :param message: The error message
+        :type message: str
+        """
+        print(f"\033[91m❌ Error: {message}\033[0m")
 
+    def handle_history(self):
+        """
+        Implementation of history display for console
+        """
+        print("Game History:")
+        for move in self.historical:
+            print(move)
