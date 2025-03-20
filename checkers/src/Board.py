@@ -171,6 +171,8 @@ class Board:
                 self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
             else:
                 self.black_queens = Bitboard.move_piece(self.black_queens, from_pos, to_pos)
+            self.white_pawns = Bitboard.remove_piece(self.white_pawns, capture_piece)
+            self.white_queens = Bitboard.remove_piece(self.white_queens, capture_piece)
             
 
     def manoury_to_bit_position(self, manoury_number: int):
@@ -367,6 +369,8 @@ class Board:
                 enemy_positions = Bitboard.get_list_position(enemy_board, self.size)
                 for enemy_pos in enemy_positions:
                     new_directions = {direction: directions[direction]}
+                    if  enemy_pos + directions[direction][0] < 0:
+                        continue
                     if not Bitboard.is_empty(new_all_pieces, enemy_pos + directions[direction][0]): # verify there's no piece behind the enemy
                         break
                     free_path = True 

@@ -274,8 +274,6 @@ class Game:
             "current_player": self.current_player,
             "Board": self.Board.copy(),
             "historical": self.historical.copy(),
-            "Player1": self.Player1.copy(),
-            "Player2": self.Player2.copy(),
             "game_state": self.game_state.copy()
         }
     
@@ -283,8 +281,6 @@ class Game:
         self.current_player = state["current_player"]
         self.Board = state["Board"]
         self.historical = state["historical"]
-        self.Player1 = state["Player1"]
-        self.Player2 = state["Player2"]
         self.game_state = state["game_state"]
 
     def undo(self):
