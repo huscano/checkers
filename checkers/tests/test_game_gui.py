@@ -51,15 +51,26 @@ def test_on_cell_clicked(game_gui):
     second_cell = game_gui.grid.get_child_at(4, 7)  # Une autre cellule
 
     with patch.object(game_gui, "player_move", return_value=True) as mock_player_move, \
-         patch.object(game_gui, "refresh_display") as mock_refresh_display:
+         patch.object(game_gui, "refresh_display") as mock_refresh_display, \
+         patch.object(game_gui, "clear_data") as mock_clear_data:
 
         game_gui.on_cell_clicked(first_cell, None)  # Premier clic
         assert game_gui.current_piece == first_cell
+        assert game_gui.move_data["from_row"] == 6
+        assert game_gui.move_data["from_col"] == 5
 
         game_gui.on_cell_clicked(second_cell, None)  # Deuxième clic
-        mock_player_move.assert_called_once()
+        mock_player_move.assert_called_once_with(
+            game_gui.grid_numerotation_to_bit(6, 5),
+            game_gui.grid_numerotation_to_bit(7, 4)
+        )
         mock_refresh_display.assert_called_once()
-        assert game_gui.current_piece is None  # Réinitialisation après le déplacement
+        mock_clear_data.assert_called_once()
+        assert game_gui.current_piece is None  # Vérifier que la sélection est réinitialisée
+
+
+
+
 
 def test_grid_numerotation_to_bit(game_gui):
     assert game_gui.grid_numerotation_to_bit(0, 0) == 63
