@@ -359,8 +359,9 @@ class GameConsole(Game):
                 ):
                 
                 self.count_insufficient_material_rule_1 += 1
-                if self.count_insufficient_material_rule_1 >= 16:
-                    return True
+
+            if self.count_insufficient_material_rule_1 >= 16:
+                return True
             
         elif self.current_player.color == "black":
             if (
@@ -372,8 +373,9 @@ class GameConsole(Game):
                 ):
                 
                 self.count_insufficient_material_rule_1 += 1
-                if self.count_insufficient_material_rule_1 >= 16:
-                    return True
+                
+            if self.count_insufficient_material_rule_1 >= 16:
+                return True
             
         return False
     

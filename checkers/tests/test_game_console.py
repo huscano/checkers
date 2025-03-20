@@ -260,13 +260,14 @@ def test_twenty_five_move_rule():
     assert result is True  
 
 def test_insufficient_material_rule_1():
-    console = GameConsole(10, False, None, False, "black")
-    console.Board.black_pawns = 1
-    console.Board.black_queens = 2
-    console.Board.white_pawns = 0
+    console = GameConsole(10, False, None, False, "white")
+    console.Board.black_pawns = 0
+    console.Board.black_queens = 1
+    console.Board.white_pawns = 2
     console.Board.white_queens = 1
-    console.count_insufficient_material_rule_1 = 14
-    assert console.insufficient_material_rule_1() is False
+    console.count_insufficient_material_rule_1 = 16
+    console.insufficient_material_rule_1()
+    assert console.insufficient_material_rule_1() is True  
 
 def test_insufficient_material_rule_2():
     console = GameConsole(10, False, None, False, "black")
