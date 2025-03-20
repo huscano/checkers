@@ -61,9 +61,22 @@ def test_on_cell_clicked(game_gui):
         mock_refresh_display.assert_called_once()
         assert game_gui.current_piece is None  # Réinitialisation après le déplacement
 
-
-
 def test_grid_numerotation_to_bit(game_gui):
     assert game_gui.grid_numerotation_to_bit(0, 0) == 63
     assert game_gui.grid_numerotation_to_bit(7, 7) == 0
     assert game_gui.grid_numerotation_to_bit(4, 0) == 31
+
+def test_bit_to_grid_numerotation(game_gui):
+    assert game_gui.bit_to_grid_numerotation(63) == (0, 0)
+    assert game_gui.bit_to_grid_numerotation(0) == (7, 7)
+    assert game_gui.bit_to_grid_numerotation(31) == (4, 0)
+
+def test_handle_history(game_gui):
+    """Test if game history is updated correctly"""
+    game_gui.historical = ["Move 1", "Move 2"]
+    game_gui.handle_history()
+    assert "Move 1" in game_gui.label_history.get_text()
+    assert "Move 2" in game_gui.label_history.get_text()
+
+
+
