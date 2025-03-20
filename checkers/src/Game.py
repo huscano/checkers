@@ -91,8 +91,7 @@ class Game:
         for move, captured_pieces in legal_moves:
             if move[0] == from_pos and move[-1] == to_pos:
                 self.moves_into_turns(move[0], move[-1])
-                for i in range(len(move) - 1):
-                    self.Board.make_move(self.current_player.color, move[i], move[i + 1], captured_pieces[i])
+                self.Board.multiple_move(player, move, captured_pieces)
                 self.switch_player()
                 return True
 

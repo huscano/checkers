@@ -127,6 +127,23 @@ class Board:
         
         return False
 
+
+    def multiple_move(self, player:str, moves: list, capture: list):
+        """
+        Makes a sequence of moves for a player.
+
+        :param player: The player (J1 or J2) which make the move
+        :type player: str
+
+        :param moves: List of tuples containing the starting and ending positions of each move
+        :type moves: list
+        """
+        for i in range(len(moves) - 1):
+                self.make_move(player, moves[i], moves[i+1], capture[i])
+        self.promote_pawn(player, moves[-1])
+
+        
+
     def make_move(self, player: str, from_pos: int, to_pos: int, capture_piece: int):
         """
         Moves a piece from one position to another if the move is legal.
@@ -145,7 +162,6 @@ class Board:
             print("White player's turn")
             if not Bitboard.is_empty(self.white_pawns, from_pos):
                 self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
-                self.promote_pawn("white", to_pos)
             else:
                 self.white_queens = Bitboard.move_piece(self.white_queens, from_pos, to_pos)
             self.black_pawns = Bitboard.remove_piece(self.black_pawns, capture_piece)
@@ -153,11 +169,9 @@ class Board:
         else:
             if not Bitboard.is_empty(self.black_pawns, from_pos):
                 self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
-                self.promote_pawn("black", to_pos)
             else:
                 self.black_queens = Bitboard.move_piece(self.black_queens, from_pos, to_pos)
-            self.white_pawns = Bitboard.remove_piece(self.white_pawns, capture_piece)
-            self.white_queens = Bitboard.remove_piece(self.white_queens, capture_piece)
+            
 
     def manoury_to_bit_position(self, manoury_number: int):
         """
@@ -344,14 +358,16 @@ class Board:
             """
             Recursive function to explore all capture sequences.
             """
-            enemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(1 << current_pos, directions, enemy_pieces, ally_pieces)
+            new_ally_pieces = Bitboard.remove_piece(ally_pieces, path[0])
+            new_all_pieces = Bitboard.remove_piece(all_pieces, path[0])
+            enemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(1 << current_pos, directions, enemy_pieces, new_ally_pieces)
             for direction, enemy_board in enemy_neighbors.items():
                 if enemy_board == 0:
                     continue
                 enemy_positions = Bitboard.get_list_position(enemy_board, self.size)
                 for enemy_pos in enemy_positions:
                     new_directions = {direction: directions[direction]}
-                    if not Bitboard.is_empty(all_pieces, enemy_pos + directions[direction][0]): # verify there's no piece behind the enemy
+                    if not Bitboard.is_empty(new_all_pieces, enemy_pos + directions[direction][0]): # verify there's no piece behind the enemy
                         break
                     free_path = True 
                     copy_enemy_pos = enemy_pos
@@ -362,10 +378,10 @@ class Board:
                         copy_enemy_pos -= directions[direction][0]
                     if not free_path:
                         continue
-                    empty_neighbors = Bitboard.empty_neighbors_in_each_direction(1 << enemy_pos, new_directions, self.size, all_pieces)
-                    empty_pos = Bitboard.get_list_position(empty_neighbors[direction], self.size) 
+                    empty_neighbors = Bitboard.empty_neighbors_in_each_direction(1 << enemy_pos, new_directions, self.size, new_all_pieces)
+                    empty_pos = Bitboard.get_list_position(empty_neighbors[direction], self.size)
                     for to_pos in empty_pos:
-                        if 0 <= to_pos < self.size * self.size and Bitboard.is_empty(all_pieces, to_pos) and enemy_pos not in captured_positions:
+                        if 0 <= to_pos < self.size * self.size and Bitboard.is_empty(new_all_pieces, to_pos) and enemy_pos not in captured_positions:
                             new_path = path + [to_pos]
                             new_captured_positions = captured_positions + [enemy_pos]
                             capture_sequences.append((new_path, new_captured_positions))
