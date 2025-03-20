@@ -27,6 +27,9 @@ def test_process_command_help(capfd):
     assert "sh - Save the historical" in out
     assert "undo - Undo the last move" in out
     assert "redo - Redo the last move" in out
+    assert "resign - Resign the game" in out
+    assert "restart - Restart the game" in out
+    assert "draw - Offer a draw" in out
 
 def test_process_command_unknown(capfd):
     console = GameConsole(10, False, None, False, "black")
@@ -119,3 +122,168 @@ def test_process_command_redo_reject(mock_input):
         console.process_command("redo")
         mock_redo.assert_not_called()
         assert mock_input.call_count == 1
+
+@patch('builtins.input', side_effect=[])
+def test_process_command_resign(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.current_player.color = "black"
+    with pytest.raises(SystemExit): 
+        console.process_command("resign")
+    out, err = capfd.readouterr()
+    assert "Player black loses by resignation, the game is going to end" in out
+
+@patch('builtins.input', side_effect=[])
+def test_process_command_restart(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.current_player.color = "black"
+    with patch.object(console.Board, 'reset_board') as mock_reset_board, \
+         patch.object(console.Board, 'display_board') as mock_display_board:
+        console.process_command("restart")
+        mock_reset_board.assert_called_once()
+        mock_display_board.assert_called_once()
+    out, err = capfd.readouterr()
+    assert "Player black loses by resignation, the game will restart" in out
+    assert "--> Game restarted" in out
+
+@patch('builtins.input', side_effect=['y'])
+def test_process_command_draw_accept(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.current_player.color = "black"
+    
+    with pytest.raises(SystemExit): 
+        console.process_command("draw")
+    
+    out, err = capfd.readouterr()
+    assert "Player black offers a draw" in out
+    assert "Draw accepted, the game is going to end" in out
+
+@patch('builtins.input', side_effect=['n'])
+def test_process_command_draw_reject(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.current_player.color = "black"
+    
+    console.process_command("draw") 
+    
+    out, err = capfd.readouterr()
+    assert "Player black offers a draw" in out
+    assert "Draw refused" in out
+
+def test_check_end_game_no_more_pieces(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'no_more_pieces', return_value=True):
+        assert console.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player white Loose because he has no more pieces" in out
+
+def test_check_end_game_no_more_moves(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'no_more_moves', return_value=True):
+        assert console.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player white Loose because he has no more moves possible" in out
+
+def test_check_end_game_threefold_repetition(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'threefold_repetition', return_value=True):
+        assert console.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player white Loose by threefold repetition rule" in out
+
+def test_check_end_game_twenty_five_move_rule(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'twenty_five_move_rule', return_value=True):
+        assert console.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Draw by fifty-move rule" in out
+
+def test_check_end_game_insufficient_material_rule_1(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'insufficient_material_rule_1', return_value=True):
+        assert console.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Draw by insufficient material first rule" in out
+
+def test_check_end_game_insufficient_material_rule_2(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'insufficient_material_rule_2', return_value=True):
+        assert console.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Draw by insufficient material second rule" in out
+
+def test_check_end_game_no_more_time_player1(capfd):
+    console = GameConsole(10, True, None, False, "black")
+    with patch.object(console, 'no_more_time', return_value=1):
+        assert console.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player white Loose because the timer ended" in out
+
+def test_check_end_game_no_more_time_player2(capfd):
+    console = GameConsole(10, True, None, False, "black")
+    with patch.object(console, 'no_more_time', return_value=2):
+        assert console.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player black Loose because the timer ended" in out
+
+def test_no_more_moves():
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console.Board, 'all_valid_moves', return_value=[]):
+        assert console.no_more_moves() is True
+
+def test_no_more_pieces():
+    console = GameConsole(10, False, None, False, "white")
+    console.Board.white_pawns = 0
+    console.Board.white_queens = 0
+    assert console.no_more_pieces() is True
+
+def test_threefold_repetition():
+    console = GameConsole(10, False, None, False, "black")
+    state = (0b0010, 0b0100, 0b1000, 0b0001) 
+    console.Board.white_pawns = state[0]
+    console.Board.white_queens = state[1]
+    console.Board.black_pawns = state[2]
+    console.Board.black_queens = state[3]
+    console.threefold_repetition()  
+    console.threefold_repetition()  
+    result = console.threefold_repetition() 
+    assert result is True  
+
+def test_twenty_five_move_rule():
+    console = GameConsole(10, False, None, False, "black")
+    state = (0b0010, 0b0100, 0b1000, 0b0001)  
+    for _ in range(26):  
+        console.Board.white_pawns = state[0]
+        console.Board.white_queens = state[1]
+        console.Board.black_pawns = state[2]
+        console.Board.black_queens = state[3]
+        console.twenty_five_move_rule()
+    result = console.twenty_five_move_rule()
+    assert result is True  
+
+def test_insufficient_material_rule_1():
+    console = GameConsole(10, False, None, False, "black")
+    console.Board.black_pawns = 1
+    console.Board.black_queens = 2
+    console.Board.white_pawns = 0
+    console.Board.white_queens = 1
+    console.count_insufficient_material_rule_1 = 14
+    assert console.insufficient_material_rule_1() is False
+
+def test_insufficient_material_rule_2():
+    console = GameConsole(10, False, None, False, "black")
+    console.Board.black_pawns = 0
+    console.Board.black_queens = 2
+    console.Board.white_pawns = 0
+    console.Board.white_queens = 1
+    assert console.insufficient_material_rule_2() is True
+
+def test_no_more_time_player1():
+    console = GameConsole(10, True, None, False, "black")
+    console.Player1.timer = 0
+    console.Player2.timer = 10
+    assert console.no_more_time() == 1
+
+def test_no_more_time_player2():
+    console = GameConsole(10, True, None, False, "black")
+    console.Player1.timer = 10
+    console.Player2.timer = 0
+    assert console.no_more_time() == 2
