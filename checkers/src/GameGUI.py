@@ -76,8 +76,8 @@ class GameGUI(Gtk.Window, Game):
 
         self.label_history = Gtk.Label()
         self.label_history.set_markup(f'<b>Game History : </b> \n')
-        self.label_player_turn.set_xalign(0.1)
-        self.label_player_turn.set_yalign(0.1)
+        self.label_history.set_xalign(0.1)
+        self.label_history.set_yalign(0.1)
 
 
         self.vbox.pack_start(self.label_player_turn, True, True, 0)
@@ -242,9 +242,10 @@ class GameGUI(Gtk.Window, Game):
         moves = self.Board.all_valid_moves(self.current_player.color, self.grid_numerotation_to_bit(row, col))
 
         if capture_moves:
-            display_moves = [path[-1] for path in capture_moves]
+            #display_moves = [path[-1] for path in capture_moves]
+            display_moves = [pos for path in capture_moves for pos in path[1:]]
         else:
-            display_moves = moves 
+            display_moves = moves
         
         for move in display_moves:
             if isinstance(move, tuple):
