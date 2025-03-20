@@ -1,12 +1,15 @@
 from typing import Optional, Tuple
 
 from .Game import Game
+from .Board import Board
 import gi
 import os
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk, Gdk, GdkPixbuf
+
+
 
 class GameGUI(Gtk.Window, Game):
     
@@ -24,6 +27,8 @@ class GameGUI(Gtk.Window, Game):
         css_provider.load_from_data(b"""
             .white-cell { background-color: #ececec; }
             .black-cell { background-color: #323232; }
+            .selected-cell { background-color: #FFD700; }
+            .move-option { background-color: #006400; }
                                     
             button:hover {
                 background: shade(@theme_bg_color, 0.9);
@@ -71,8 +76,8 @@ class GameGUI(Gtk.Window, Game):
 
         self.label_history = Gtk.Label()
         self.label_history.set_markup(f'<b>Game History : </b> \n')
-        self.label_player_turn.set_xalign(0.1)
-        self.label_player_turn.set_yalign(0.1)
+        self.label_history.set_xalign(0.1)
+        self.label_history.set_yalign(0.1)
 
 
         self.vbox.pack_start(self.label_player_turn, True, True, 0)
@@ -87,7 +92,7 @@ class GameGUI(Gtk.Window, Game):
         self.display_grid()
 
         self.add(self.hbox)
-        self.dragged_piece = None 
+        self.current_piece = None 
 
 
         self.show_all()
@@ -108,8 +113,6 @@ class GameGUI(Gtk.Window, Game):
         for row in range(self.Board.size):
             for col in range(self.Board.size):
 
-                overlay = Gtk.Overlay()
-
                 event_box = Gtk.EventBox() 
                 event_box.set_size_request(cell_size, cell_size)
 
@@ -118,13 +121,10 @@ class GameGUI(Gtk.Window, Game):
                 else:
                     event_box.get_style_context().add_class("black-cell")
                       
-                event_box.drag_dest_set(Gtk.DestDefaults.ALL, [Gtk.TargetEntry.new("image/png", Gtk.TargetFlags.SAME_APP, 0)], Gdk.DragAction.MOVE)
-                event_box.connect("drag-drop", self.on_drop)        
-                            
+                event_box.add_events(Gdk.EventMask.BUTTON_RELEASE_MASK)
+                event_box.connect("button-release-event", self.on_cell_clicked)                            
 
-                overlay.add(event_box)
-
-                self.grid.attach(overlay, col, row, 1, 1)  
+                self.grid.attach(event_box, col, row, 1, 1)  
 
         self.display_piece()
 
@@ -145,41 +145,20 @@ class GameGUI(Gtk.Window, Game):
             
             if bitboard_white_pawn[i] == '1': 
                 image = Gtk.Image.new_from_file(self.white_pawn_img)  
-                child.add_overlay(self.make_draggable(image))
+                child.add(image)
 
             if bitboard_black_pawn[i] == '1':    
                 image = Gtk.Image.new_from_file(self.black_pawn_img)
-                child.add_overlay(self.make_draggable(image))
+                child.add(image)
             
             if bitboard_white_queen[i] == '1':       
                 image = Gtk.Image.new_from_file(self.white_queen_img)                   
-                child.add_overlay(self.make_draggable(image))
+                child.add(image)
             
             if bitboard_black_queen[i] == '1':
                 image = Gtk.Image.new_from_file(self.black_queen_img)                         
-                child.add_overlay(self.make_draggable(image))
-
-    def make_draggable(self, widget: Gtk.Widget) -> Gtk.EventBox:
-        """
-        Wraps a given widget inside a draggable Gtk.EventBox.
-
-        :param widget: The widget to be made draggable
-        :type widget: Gtk.Widget
-
-        :return: A Gtk.EventBox containing the widget, now draggable.
-        :rtype: Gtk.EventBox
-        """
-        event_box = Gtk.EventBox()
-        event_box.add(widget)
-        event_box.drag_source_set(
-            Gdk.ModifierType.BUTTON1_MASK, 
-            [Gtk.TargetEntry.new("image/png", Gtk.TargetFlags.SAME_APP, 0)], 
-            Gdk.DragAction.MOVE
-        )
-
-        event_box.connect("drag-begin", self.on_drag_begin) 
-
-        return event_box
+                child.add(image)
+    
     
     def get_widget_position(self, widget: Gtk.Widget) -> Optional[Tuple[int, int]]:
         """
@@ -194,70 +173,52 @@ class GameGUI(Gtk.Window, Game):
             for col in range(self.Board.size):
 
                 cell = self.grid.get_child_at(col, row)
-                for child in cell.get_children():  # Parcourir tous les widgets de l'overlay
-                    if isinstance(child, Gtk.EventBox) and child == widget:
-                        return row, col
+                if cell == widget:
+                    return row, col
+
         return None
 
-
-    def on_drag_begin(self, widget: Gtk.Widget, drag_context: Gdk.DragContext):
+    def on_cell_clicked(self, widget: Gtk.Widget, event: Gdk.EventButton):
         """
-        Method called when a drag operation starts.
-        
-        This method is triggered when the user begins dragging a draggable widget.
-        It stores a reference to the widget being dragged so it can be moved
-        to a new location upon drop.
+        Handle the click event on a cell
 
-        :param widget: The widget being dragged. In this case, it is the EventBox 
-                    that contains the image of the piece being moved.
+        :param widget: The widget that was clicked
         :type widget: Gtk.Widget
 
-        :param drag_context: The drag context that provides information about the drag operation. (mandatory parameter but not used in our case)
-        :type drag_context: Gdk.DragContext
+        :param event: The event that occurred
+        :type event: Gdk.EventButton
         """
-        self.dragged_piece = widget
-     
-        row, col = self.get_widget_position(widget)
-        self.move_data["from_row"] = row
-        self.move_data["from_col"] = col
+        #First click
+        if self.current_piece is None:
+            self.current_piece = widget
+            row, col = self.get_widget_position(widget)
+            if not self.does_belong_to_current_player(row, col):
+                self.clear_data()
+                return
 
-    def on_drop(self, widget: Gtk.Widget, drag_context: Gdk.DragContext, x: int, y: int, time: int):   
-        """
-        Method called when a drag-and-drop operation completes successfully.
+            self.highlight_cell(row, col)
+            self.move_data["from_row"] = row
+            self.move_data["from_col"] = col
 
-        This method is triggered when a draggable widget is dropped onto a valid drop target.
-        It moves the dragged piece from its original position to the new position.
-
-        :param widget: The widget receiving the dropped piece. In this case, it is the target EventBox.
-        :type widget: Gtk.Widget
-
-        :param drag_context: The drag context that provides information about the drag operation. (mandatory parameter but not used in our case)
-        :type drag_context: Gdk.DragContext
-
-        :param x: The x-coordinate of the drop location relative to the widget. (mandatory parameter but not used in our case)
-        :type x: int
-
-        :param y: The y-coordinate of the drop location relative to the widget. (mandatory parameter but not used in our case)
-        :type y: int
-
-        :param time: The timestamp of the drop event. (mandatory parameter but not used in our case)
-        :type time: int
-        """          
-        if self.dragged_piece:
+        #Second click
+        else:
             new_row, new_col = self.get_widget_position(widget)
-
             if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), 
                                     self.grid_numerotation_to_bit(new_row, new_col)):
-                self.dragged_piece = None   
-                self.move_data["from_row"] = None
-                self.move_data["from_col"] = None
+                self.current_piece.get_style_context().remove_class("selected-cell")
+                self.clear_data()
                 return
             
             self.refresh_display()            
+            self.clear_data()
 
-            self.dragged_piece = None   
-            self.move_data["from_row"] = None
-            self.move_data["from_col"] = None
+    def clear_data(self):
+        """
+        Clear the data of the current piece, put current_piece to None and move_data to None
+        """
+        self.current_piece = None
+        self.move_data["from_row"] = None
+        self.move_data["from_col"] = None
 
     def refresh_display(self):        
         """
@@ -269,14 +230,71 @@ class GameGUI(Gtk.Window, Game):
                 cell = self.grid.get_child_at(col, row)
                 
                 children = cell.get_children()
-                for child in list(children)[1:]: #Start at 1 to save first event box
-                    cell.remove(child)
+                for child in children:
+                    if isinstance(child, Gtk.Image): 
+                        cell.remove(child)
         
         self.display_piece()
+        self.remove_highlight()
         self.handle_history()
         self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
         self.show_all() 
             
+    def highlight_cell(self, row: int, col: int):
+        """
+        Highlight a cell
+        """
+        self.current_piece.get_style_context().add_class("selected-cell")        
+
+        capture_moves = self.Board.get_longest_capture_paths(self.current_player.color, self.grid_numerotation_to_bit(row, col))
+        moves = self.Board.all_valid_moves(self.current_player.color, self.grid_numerotation_to_bit(row, col))
+
+        if capture_moves:
+            #display_moves = [path[-1] for path in capture_moves]
+            display_moves = [pos for path in capture_moves for pos in path[1:]]
+        else:
+            display_moves = moves
+        
+        for move in display_moves:
+            if isinstance(move, tuple):
+                move = move[1] 
+
+            to_pos = self.Board.manoury_to_bit_position(int(move))
+            to_row, to_col = self.bit_to_grid_numerotation(to_pos)
+
+            cell = self.grid.get_child_at(to_col, to_row)
+            cell.get_style_context().add_class("move-option")
+
+    def remove_highlight(self): 
+        """
+        Remove the highlight from all cells
+        """
+        for row in range(self.Board.size):
+            for col in range(self.Board.size):
+                cell = self.grid.get_child_at(col, row)
+                if cell:
+                    cell.get_style_context().remove_class("move-option")
+                    cell.get_style_context().remove_class("selected-cell")
+
+    def does_belong_to_current_player(self, row: int, col: int) -> bool:
+        """
+        Check if the case 'bit_position' is occupied by the current player.
+        :param row: The row of the case to check
+        :type row: int
+
+        :param col: The col of the case to check
+        :type col: int
+
+        :return: True if the case is occupied by the current player, False otherwise
+        :rtype: bool
+        """
+        bit_position = self.grid_numerotation_to_bit(row, col)
+        if self.current_player.color == "white":
+            ally = self.Board.white_pawns | self.Board.white_queens
+        else:
+            ally = self.Board.black_pawns | self.Board.black_queens
+        return ((ally & (1 << bit_position)) != 0)
+
 
     def grid_numerotation_to_bit(self, row: int, col:int)->int:
         """
@@ -291,11 +309,27 @@ class GameGUI(Gtk.Window, Game):
         """
         return (self.Board.size * self.Board.size -1) - ((row * self.Board.size) + col )
     
+    def bit_to_grid_numerotation(self, bit: int)->Tuple[int, int]:
+        """
+        Convert a given bit in manoury notation
+        :param bit: a bit from the board
+        :type bit: int
+
+        :return: a tuple (row, col)
+        :rtype: Tuple[int, int]
+        """
+        row = (self.Board.size * self.Board.size - 1 - bit) // self.Board.size
+        col = (self.Board.size * self.Board.size - 1 - bit) % self.Board.size
+        return row, col
+    
     def handle_error(self, message: str):
         """
         Display an error message in the label_error
+        :param message: The error message to display
+        :type message: str
         """
         self.display_error_popup(message)
+        self.refresh_display()
 
     def display_error_popup(self, message: str):
         """
