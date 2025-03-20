@@ -201,8 +201,16 @@ class GameGUI(Gtk.Window, Game):
             self.move_data["from_col"] = col
 
         #Second click
-        else:
+        else:            
             new_row, new_col = self.get_widget_position(widget)
+            if self.does_belong_to_current_player(new_row, new_col):
+                self.refresh_display()
+                self.current_piece = widget
+                self.highlight_cell(new_row, new_col)
+                self.move_data["from_row"] = new_row
+                self.move_data["from_col"] = new_col
+                return
+
             if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), 
                                     self.grid_numerotation_to_bit(new_row, new_col)):
                 self.current_piece.get_style_context().remove_class("selected-cell")
@@ -250,7 +258,6 @@ class GameGUI(Gtk.Window, Game):
         moves = self.Board.all_valid_moves(self.current_player.color, self.grid_numerotation_to_bit(row, col))
 
         if capture_moves:
-            #display_moves = [path[-1] for path in capture_moves]
             display_moves = [pos for path in capture_moves for pos in path[1:]]
         else:
             display_moves = moves
