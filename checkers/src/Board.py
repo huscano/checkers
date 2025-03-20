@@ -376,35 +376,39 @@ class Board:
 
         return longest_paths
 
-    def execute_capture(self, player: str, from_pos: int, to_pos: int, silent=False):
+    def execute_capture(self, player: str, from_pos: int, to_pos: int, silent=False, final_capture=True):
         """
         Performs a capture and removes the captured opponent's piece.
-
-        :param player: "white" or "black"
-        :param from_pos: Initial position of the part.
-        :param to_pos: Target position after capture.
-        :param silent: If True, do not display any message.
+        If 'final_capture' is True, then promotion is checked at the end.
+        Otherwise, the pawn is not promoted mid-sequence.
         """
         row_from, col_from = divmod(from_pos, self.size)
         row_to, col_to = divmod(to_pos, self.size)
 
-        if abs(row_to - row_from) == 2:  # Capture a pawn (only one intermediate square)
+        # 1) Calcul de la pièce capturée
+        if abs(row_to - row_from) == 2:
+            # Capture courte (pion)
             middle_row = (row_from + row_to) // 2
             middle_col = (col_from + col_to) // 2
             middle_pos = middle_row * self.size + middle_col
-        else:  # Capturing a Queen (Searching for the Intermediate Piece)
+        else:
+            # Capture longue (dame)
             step_row = 1 if row_to > row_from else -1
             step_col = 1 if col_to > col_from else -1
             current_row, current_col = row_from + step_row, col_from + step_col
 
             while current_row != row_to and current_col != col_to:
                 middle_pos = current_row * self.size + current_col
-                if not Bitboard.is_empty(self.black_pawns | self.black_queens | self.white_pawns | self.white_queens, middle_pos):
+                # On s’arrête à la première pièce rencontrée
+                if not Bitboard.is_empty(
+                    self.black_pawns | self.black_queens | self.white_pawns | self.white_queens, 
+                    middle_pos
+                ):
                     break
                 current_row += step_row
                 current_col += step_col
 
-        # remove captured piece
+        # 2) On enlève la pièce adverse
         if player == "white":
             self.black_pawns = Bitboard.remove_piece(self.black_pawns, middle_pos)
             self.black_queens = Bitboard.remove_piece(self.black_queens, middle_pos)
@@ -412,46 +416,61 @@ class Board:
             self.white_pawns = Bitboard.remove_piece(self.white_pawns, middle_pos)
             self.white_queens = Bitboard.remove_piece(self.white_queens, middle_pos)
 
-        # Move the capturing piece
+        # 3) On déplace la pièce qui capture
         if player == "white":
             if not Bitboard.is_empty(self.white_pawns, from_pos):
                 self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
-                self.promote_pawn("white", to_pos, silent)
+                # Promotion UNIQUEMENT si c'est la dernière prise de la rafle
+                if final_capture:
+                    self.promote_pawn("white", to_pos, silent)
             else:
                 self.white_queens = Bitboard.move_piece(self.white_queens, from_pos, to_pos)
-        else:
+
+        else:  # player == "black"
             if not Bitboard.is_empty(self.black_pawns, from_pos):
                 self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
-                self.promote_pawn("black", to_pos, silent)
+                if final_capture:
+                    self.promote_pawn("black", to_pos, silent)
             else:
                 self.black_queens = Bitboard.move_piece(self.black_queens, from_pos, to_pos)
 
-        # Display only if silent=False
         if not silent:
-            print(f"Capture taken : {self.bit_position_to_manoury(from_pos)} -> {self.bit_position_to_manoury(to_pos)}, "
-                f"captured piece in {self.bit_position_to_manoury(middle_pos)}")
+            print(
+                f"Capture taken : {self.bit_position_to_manoury(from_pos)} -> "
+                f"{self.bit_position_to_manoury(to_pos)}, captured piece in "
+                f"{self.bit_position_to_manoury(middle_pos)}"
+            )
             
     def execute_capture_sequence(self, player: str, from_pos: int, to_pos: int):
         """
         Performs all captures in a chain when the player enters only the last square.
-
-        :param player: "white" or "black"
-        :param from_pos: Starting position of the bitboard piece.
-        :param to_pos: Final position chosen by the player in bitboard.
+        We only promote at the end of the entire sequence if on the last row.
         """
-        # Collect all possible capture chains
+        # Récupère toutes les séquences de captures possibles
         all_capture_paths = self.get_longest_capture_paths(player, from_pos, silent=True)
 
-        # Check if the destination matches the last box of a path
+        # On vérifie si la destination to_pos correspond bien à la fin d’une séquence
         for path in all_capture_paths:
             if self.manoury_to_bit_position(int(path[-1])) == to_pos:
-                # Run all captures of the selected path
                 print(f"\nPerforming Chained Capture : {path}\n")
+
+                # On exécute chaque saut dans la séquence
                 for i in range(len(path) - 1):
-                    self.execute_capture(player, self.manoury_to_bit_position(int(path[i])),
-                                        self.manoury_to_bit_position(int(path[i + 1])))
+                    start_pos = self.manoury_to_bit_position(int(path[i]))
+                    end_pos   = self.manoury_to_bit_position(int(path[i + 1]))
+
+                    # Savoir si c’est le dernier saut de la séquence
+                    is_last_jump = (i == len(path) - 2)
+
+                    self.execute_capture(
+                        player, 
+                        start_pos, 
+                        end_pos, 
+                        silent=True, 
+                        final_capture=is_last_jump
+                    )
                 print("\n")
-                return True # Capture completed
+                return True
 
         print("Error: The selected box does not correspond to a valid capture.")
         return False
