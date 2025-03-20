@@ -192,6 +192,10 @@ class GameGUI(Gtk.Window, Game):
         if self.current_piece is None:
             self.current_piece = widget
             row, col = self.get_widget_position(widget)
+            if not self.does_belong_to_current_player(row, col):
+                self.clear_data()
+                return
+
             self.highlight_cell(row, col)
             self.move_data["from_row"] = row
             self.move_data["from_col"] = col
@@ -202,15 +206,19 @@ class GameGUI(Gtk.Window, Game):
             if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), 
                                     self.grid_numerotation_to_bit(new_row, new_col)):
                 self.current_piece.get_style_context().remove_class("selected-cell")
-                self.current_piece = None   
-                self.move_data["from_row"] = None
-                self.move_data["from_col"] = None
+                self.clear_data()
                 return
             
             self.refresh_display()            
-            self.current_piece = None   
-            self.move_data["from_row"] = None
-            self.move_data["from_col"] = None          
+            self.clear_data()
+
+    def clear_data(self):
+        """
+        Clear the data of the current piece, put current_piece to None and move_data to None
+        """
+        self.current_piece = None
+        self.move_data["from_row"] = None
+        self.move_data["from_col"] = None
 
     def refresh_display(self):        
         """
@@ -268,6 +276,26 @@ class GameGUI(Gtk.Window, Game):
                     cell.get_style_context().remove_class("move-option")
                     cell.get_style_context().remove_class("selected-cell")
 
+    def does_belong_to_current_player(self, row: int, col: int) -> bool:
+        """
+        Check if the case 'bit_position' is occupied by the current player.
+        :param row: The row of the case to check
+        :type row: int
+
+        :param col: The col of the case to check
+        :type col: int
+
+        :return: True if the case is occupied by the current player, False otherwise
+        :rtype: bool
+        """
+        bit_position = self.grid_numerotation_to_bit(row, col)
+        if self.current_player.color == "white":
+            ally = self.Board.white_pawns | self.Board.white_queens
+        else:
+            ally = self.Board.black_pawns | self.Board.black_queens
+        return ((ally & (1 << bit_position)) != 0)
+
+
     def grid_numerotation_to_bit(self, row: int, col:int)->int:
         """
         Convert a given row and col in manoury notation
@@ -284,6 +312,11 @@ class GameGUI(Gtk.Window, Game):
     def bit_to_grid_numerotation(self, bit: int)->Tuple[int, int]:
         """
         Convert a given bit in manoury notation
+        :param bit: a bit from the board
+        :type bit: int
+
+        :return: a tuple (row, col)
+        :rtype: Tuple[int, int]
         """
         row = (self.Board.size * self.Board.size - 1 - bit) // self.Board.size
         col = (self.Board.size * self.Board.size - 1 - bit) % self.Board.size
@@ -292,6 +325,8 @@ class GameGUI(Gtk.Window, Game):
     def handle_error(self, message: str):
         """
         Display an error message in the label_error
+        :param message: The error message to display
+        :type message: str
         """
         self.display_error_popup(message)
         self.refresh_display()
