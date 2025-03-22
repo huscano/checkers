@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from checkers.src.Game import Game, AIPlayer, Player
 
 import pytest
@@ -131,3 +132,124 @@ def test_undo_stack(game):
     assert len(game.undo_stack) == 2
     game.undo()
     assert len(game.undo_stack) == 1
+
+def test_check_end_game_no_more_pieces(capfd):
+    game = Game(10, False, None, False, "black")
+    with patch.object(game, 'no_more_pieces', return_value=True):
+        assert game.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player white Loose because he has no more pieces" in out
+
+def test_check_end_game_no_more_moves(capfd):
+    game = Game(10, False, None, False, "black")
+    with patch.object(game, 'no_more_moves', return_value=True):
+        assert game.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player white Loose because he has no more moves possible" in out
+
+def test_check_end_game_threefold_repetition(capfd):
+    game = Game(10, False, None, False, "black")
+    with patch.object(game, 'threefold_repetition', return_value=True):
+        assert game.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player white Loose by threefold repetition rule" in out
+
+def test_check_end_game_twenty_five_move_rule(capfd):
+    game = Game(10, False, None, False, "black")
+    with patch.object(game, 'twenty_five_move_rule', return_value=True):
+        assert game.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Draw by fifty-move rule" in out
+
+def test_check_end_game_insufficient_material_rule_1(capfd):
+    game = Game(10, False, None, False, "black")
+    with patch.object(game, 'insufficient_material_rule_1', return_value=True):
+        assert game.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Draw by insufficient material first rule" in out
+
+def test_check_end_game_insufficient_material_rule_2(capfd):
+    game = Game(10, False, None, False, "black")
+    with patch.object(game, 'insufficient_material_rule_2', return_value=True):
+        assert game.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Draw by insufficient material second rule" in out
+
+def test_check_end_game_no_more_time_player1(capfd):
+    game = Game(10, True, None, False, "black")
+    with patch.object(game, 'no_more_time', return_value=1):
+        assert game.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player white Loose because the timer ended" in out
+
+def test_check_end_game_no_more_time_player2(capfd):
+    game = Game(10, True, None, False, "black")
+    with patch.object(game, 'no_more_time', return_value=2):
+        assert game.check_end_game() is True
+        out, err = capfd.readouterr()
+        assert "Player black Loose because the timer ended" in out
+
+def test_no_more_moves():
+    game = Game(10, False, None, False, "black")
+    with patch.object(game.Board, 'all_valid_moves', return_value=[]):
+        assert game.no_more_moves() is True
+
+def test_no_more_pieces():
+    game = Game(10, False, None, False, "white")
+    game.Board.white_pawns = 0
+    game.Board.white_queens = 0
+    assert game.no_more_pieces() is True
+
+def test_threefold_repetition():
+    game = Game(10, False, None, False, "black")
+    state = (0b0010, 0b0100, 0b1000, 0b0001) 
+    game.Board.white_pawns = state[0]
+    game.Board.white_queens = state[1]
+    game.Board.black_pawns = state[2]
+    game.Board.black_queens = state[3]
+    game.threefold_repetition()  
+    game.threefold_repetition()  
+    result = game.threefold_repetition() 
+    assert result is True  
+
+def test_twenty_five_move_rule():
+    game = Game(10, False, None, False, "black")
+    state = (0b0010, 0b0100, 0b1000, 0b0001)  
+    for _ in range(26):  
+        game.Board.white_pawns = state[0]
+        game.Board.white_queens = state[1]
+        game.Board.black_pawns = state[2]
+        game.Board.black_queens = state[3]
+        game.twenty_five_move_rule()
+    result = game.twenty_five_move_rule()
+    assert result is True  
+
+def test_insufficient_material_rule_1():
+    game = Game(10, False, None, False, "white")
+    game.Board.black_pawns = 0
+    game.Board.black_queens = 1
+    game.Board.white_pawns = 2
+    game.Board.white_queens = 1
+    game.count_insufficient_material_rule_1 = 16
+    game.insufficient_material_rule_1()
+    assert game.insufficient_material_rule_1() is True  
+
+def test_insufficient_material_rule_2():
+    game = Game(10, False, None, False, "black")
+    game.Board.black_pawns = 0
+    game.Board.black_queens = 2
+    game.Board.white_pawns = 0
+    game.Board.white_queens = 1
+    assert game.insufficient_material_rule_2() is True
+
+def test_no_more_time_player1():
+    game = Game(10, True, None, False, "black")
+    game.Player1.timer = 0
+    game.Player2.timer = 10
+    assert game.no_more_time() == 1
+
+def test_no_more_time_player2():
+    game = Game(10, True, None, False, "black")
+    game.Player1.timer = 10
+    game.Player2.timer = 0
+    assert game.no_more_time() == 2
