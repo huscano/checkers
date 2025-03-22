@@ -22,6 +22,7 @@ class GameGUI(Gtk.Window, Game):
             "from_col": None
         }
 
+        self.disable_click_on_grid = True
 
         css_provider = Gtk.CssProvider()
         css_provider.load_from_data(b"""
@@ -107,6 +108,7 @@ class GameGUI(Gtk.Window, Game):
         """
         Display the grid depending on the current game state
         """
+        self.disable_click_on_grid = False
         cell_size = 60
 
         for row in range(self.Board.size):
@@ -412,6 +414,7 @@ class GameGUI(Gtk.Window, Game):
         self.refresh_display()
 
     def handle_end_game(self, message: str):
+        self.disable_click_on_grid = True
         for child in self.dataVbox.get_children():
             child.destroy()
         self.dataVbox.pack_start(self.label_end_game, True, True, 0)
