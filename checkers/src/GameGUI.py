@@ -418,7 +418,7 @@ class GameGUI(Gtk.Window, Game):
         for child in self.dataVbox.get_children():
             child.destroy()
         self.dataVbox.pack_start(self.label_end_game, True, True, 0)
-        self.label_end_game.set_markup(f'<b>\n{message}</b>')
+        self.label_end_game.set_markup(f'<b><span font="40">GAME OVER</span> \n{message}</b>')
         self.label_end_game.show_all()
 
         
