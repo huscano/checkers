@@ -78,3 +78,21 @@ def test_handle_history(game_gui):
 
 
 
+def test_handle_error(game_gui):
+    """Test l'affichage des erreurs"""
+    with patch.object(game_gui, "display_error_popup") as mock_error_popup:
+        game_gui.handle_error("Invalid Move")
+        mock_error_popup.assert_called_once_with("Invalid Move")
+
+def test_display_error_popup(game_gui):
+    """Test que l'affichage des erreurs génère bien une boîte de dialogue"""
+    with patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.OK) as mock_run, \
+         patch.object(Gtk.MessageDialog, "destroy") as mock_destroy:
+        game_gui.display_error_popup("Test Error")
+        mock_run.assert_called_once()
+        mock_destroy.assert_called_once()
+
+def test_handle_end_game(game_gui):
+    """Test la gestion de la fin de partie"""
+    game_gui.handle_end_game("White wins!")
+    assert "White wins!" in game_gui.label_end_game.get_text()
