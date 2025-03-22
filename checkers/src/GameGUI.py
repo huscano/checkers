@@ -70,15 +70,14 @@ class GameGUI(Gtk.Window, Game):
         self.label_player_turn = Gtk.Label()
         self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
         self.label_player_turn.set_xalign(0.1)
-        self.label_player_turn.set_yalign(0.1)
-
-        
+        self.label_player_turn.set_yalign(0.1)     
 
         self.label_history = Gtk.Label()
         self.label_history.set_markup(f'<b>Game History : </b> \n')
         self.label_history.set_xalign(0.1)
         self.label_history.set_yalign(0.1)
 
+        self.label_end_game = Gtk.Label()
 
         self.dataVbox.pack_start(self.label_player_turn, True, True, 0)
         self.dataVbox.pack_start(self.label_history, True, True, 0)
@@ -247,6 +246,9 @@ class GameGUI(Gtk.Window, Game):
         self.handle_history()
         self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
         self.show_all() 
+
+        if self.check_end_game():
+            return
             
     def highlight_cell(self, row: int, col: int):
         """
@@ -408,4 +410,12 @@ class GameGUI(Gtk.Window, Game):
             return
         self.redo()
         self.refresh_display()
+
+    def handle_end_game(self, message: str):
+        for child in self.dataVbox.get_children():
+            child.destroy()
+        self.dataVbox.pack_start(self.label_end_game, True, True, 0)
+        self.label_end_game.set_markup(f'<b>\n{message}</b>')
+        self.label_end_game.show_all()
+
         

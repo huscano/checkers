@@ -86,9 +86,8 @@ class Game:
     
         :return: True if the move is legal, False otherwise
         :rtype: bool
-        """         
-        player = self.current_player.color
-
+        """      
+        player = self.current_player.color        
 
         # Play the move
         if self.Board.display_all_valid_moves(player, silent=True) != 0:
@@ -108,7 +107,6 @@ class Game:
                 self.Board.make_move(player, from_pos, to_pos)
                 self.switch_player()
                 return True
-            
         self.handle_error("Error: Player " + player + " you cant move your piece from " + str(self.Board.bit_position_to_manoury(from_pos))+ " to " + str(self.Board.bit_position_to_manoury(to_pos)))
 
         return False        
@@ -345,6 +343,12 @@ class Game:
         """
         pass
 
+    @abstractmethod
+    def handle_end_game(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display history
+        """
+        pass
     
     def switch_player(self):
         """
@@ -377,40 +381,40 @@ class Game:
         """    
         if self.no_more_pieces():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n") 
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n")
             return True
     
         elif self.no_more_moves():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n") 
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n")
             return True        
         
         elif self.threefold_repetition():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
             return True
         
         elif self.twenty_five_move_rule():
-            print(f"\nDraw by fifty-move rule\n")
+            self.handle_end_game(f"\nDraw by fifty-move rule\n")
             return True
         
         elif self.insufficient_material_rule_1():
-            print(f"\nDraw by insufficient material first rule\n")
+            self.handle_end_game(f"\nDraw by insufficient material first rule\n")
             return True
         
         elif self.insufficient_material_rule_2():
-            print(f"\nDraw by insufficient material second rule\n")
+            self.handle_end_game(f"\nDraw by insufficient material second rule\n")
             return True
         
         #ONLY BLITZ MODE
         elif self.no_more_time() == 1:
             cur_color_player = self.Player1.color
-            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
             return True
         
         elif self.no_more_time() == 2:
             cur_color_player = self.Player2.color
-            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
             return True
         
         else:
@@ -444,6 +448,7 @@ class Game:
             return self.Board.white_pawns == 0 and self.Board.white_queens == 0
         elif self.current_player.color == "black":
             return self.Board.black_pawns == 0 and self.Board.black_queens == 0
+                
         
     def threefold_repetition(self):
         """

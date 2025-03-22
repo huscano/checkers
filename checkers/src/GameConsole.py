@@ -90,11 +90,7 @@ class GameConsole(Game):
                 if self.blitz:
                     self.current_player.print_timer()
                 if self.check_end_game():
-                    print("Game is Over\n")
-                    if self.blitz:
-                        self.current_player.end_timer()
-                    ##ISH
-                    exit() # -> PK ca exit pas
+                    self.handle_end_game()
                     
         elif command == "s":
             filename = input("Enter the name of the save file: ")
@@ -185,5 +181,12 @@ class GameConsole(Game):
         print("Game History:")
         for move in self.historical:
             print(move)
+
+
+    def handle_end_game(self, message: str):
+        if self.blitz:
+            self.current_player.end_timer()
+        print(message)
+        exit()
 
 
