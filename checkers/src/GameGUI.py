@@ -46,12 +46,12 @@ class GameGUI(Gtk.Window, Game):
             Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
         )
 
-        self.hbox = Gtk.Box(spacing=10)
+        self.mainHbox = Gtk.Box(spacing=10)
 
-        self.vbox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
-        self.vbox.set_size_request(400, 100)
+        self.dataVbox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
+        self.dataVbox.set_size_request(400, 100)
 
-        self.hbox1 = Gtk.Box(spacing=5)
+        self.buttonHbox = Gtk.Box(spacing=5)
 
         self.undo_button = Gtk.Button(label="Undo")
         self.undo_button.set_size_request(70, 70)
@@ -62,8 +62,8 @@ class GameGUI(Gtk.Window, Game):
         self.redo_button.connect("clicked", self.on_redo_clicked)
 
 
-        self.hbox1.pack_start(self.undo_button, False, False, 0)
-        self.hbox1.pack_start(self.redo_button, False, False, 0)
+        self.buttonHbox.pack_start(self.undo_button, False, False, 0)
+        self.buttonHbox.pack_start(self.redo_button, False, False, 0)
 
         self.connect("destroy", Gtk.main_quit)
 
@@ -80,18 +80,18 @@ class GameGUI(Gtk.Window, Game):
         self.label_history.set_yalign(0.1)
 
 
-        self.vbox.pack_start(self.label_player_turn, True, True, 0)
-        self.vbox.pack_start(self.label_history, True, True, 0)
-        self.vbox.pack_start(self.hbox1, False, False, 0)
+        self.dataVbox.pack_start(self.label_player_turn, True, True, 0)
+        self.dataVbox.pack_start(self.label_history, True, True, 0)
+        self.dataVbox.pack_start(self.buttonHbox, False, False, 0)
 
         self.grid = Gtk.Grid() 
 
-        self.hbox.pack_start(self.grid, True, True, 0)
-        self.hbox.pack_start(self.vbox, True, True, 0)
+        self.mainHbox.pack_start(self.grid, True, True, 0)
+        self.mainHbox.pack_start(self.dataVbox, True, True, 0)
 
         self.display_grid()
 
-        self.add(self.hbox)
+        self.add(self.mainHbox)
         self.current_piece = None 
 
 
