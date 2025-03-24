@@ -34,3 +34,15 @@ def timer_to_0(player):
     player.start_timer()
     player.end_timer()
     assert player.forfeit == True
+
+def test_on_time_up_callback(player):
+    def mock_callback(p):
+        p.callback_called = True  
+
+    player.set_on_time_up_callback(mock_callback)
+    player.callback_called = False 
+    player.timer = 0  
+    player.start_timer()
+    player.end_timer()
+    
+    assert player.callback_called == True 
