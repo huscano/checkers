@@ -65,9 +65,10 @@ class GameGUI(Gtk.Window, Game):
 
 
         self.buttonHbox.pack_start(self.undo_button, False, False, 0)
+
         self.buttonHbox.pack_start(self.redo_button, False, False, 0)
 
-        self.connect("destroy", Gtk.main_quit)
+        self.connect("destroy", self.on_destroy)
 
         self.label_player_turn = Gtk.Label()
         self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
@@ -454,6 +455,10 @@ class GameGUI(Gtk.Window, Game):
         self.label_end_game.show_all()
 
     def update_timer(self):
+        seconds = self.current_player.timer * 60
+        minutes = seconds // 60
+        seconds = seconds % 60
+
         if self.current_player.color == "white":
             self.label_blitz_white.set_text("White time :" + str(self.current_player.timer))
 
@@ -461,5 +466,11 @@ class GameGUI(Gtk.Window, Game):
             self.label_blitz_black.set_text("Black time :" + str(self.current_player.timer))
 
         return True
+    
+    def on_destroy(self, widget: Gtk.Widget):
+        if self.blitz:
+            self.current_player.end_timer()
+        Gtk.main_quit()
+        exit()
 
         
