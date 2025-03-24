@@ -226,7 +226,7 @@ def test_check_end_game_no_more_time_player2(capfd):
 
 def test_no_more_moves():
     console = GameConsole(10, False, None, False, "black")
-    with patch.object(console.Board, 'all_valid_moves', return_value=[]):
+    with patch.object(console.Board, 'legal_moves', return_value=[]):
         assert console.no_more_moves() is True
 
 def test_no_more_pieces():

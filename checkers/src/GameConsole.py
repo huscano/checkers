@@ -154,6 +154,16 @@ class GameConsole(Game):
             else:
                 print("Draw refused")
 
+        if command == "legal_moves":
+            legal_moves = self.Board.legal_moves(self.current_player.color)
+            manoury_legal_moves = []
+            for move, _ in legal_moves:
+                moves = []
+                for m in move:
+                    moves.append(self.Board.bit_position_to_manoury(m))
+                manoury_legal_moves.append(moves)
+            print("Legal moves:")
+            print(manoury_legal_moves)
         else:
             print(f"Unknown command: {command}")
 
@@ -258,11 +268,9 @@ class GameConsole(Game):
 
         pieces = self.Board.white_pawns | self.Board.white_queens if self.current_player.color == "white" else self.Board.black_pawns | self.Board.black_queens
 
-        for pos in range(self.Board.size * self.Board.size):
-            if not Bitboard.is_empty(pieces, pos):
-                valid_moves += self.Board.all_valid_moves(self.current_player.color, pos)  
+        legal_moves = self.Board.legal_moves(self.current_player.color)
 
-        return valid_moves == []
+        return legal_moves == []
 
     def no_more_pieces(self):
         """
