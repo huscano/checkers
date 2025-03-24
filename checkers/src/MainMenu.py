@@ -48,8 +48,7 @@ class MainMenu(Gtk.Window):
     def on_new_game_clicked(self, widget: Gtk.Widget):
         self.hide()
         game = GameGUI(8,False,0,False, None)
-        self.destroy()
-        Gtk.main_quit()
+        self.delete_window()
         game.run()
         
 
@@ -66,11 +65,9 @@ class MainMenu(Gtk.Window):
         # Here you would show the settings window
 
     def on_quit_clicked(self, widget: Gtk.Widget):
+        self.delete_window()
+        
+
+    def delete_window(self):
         self.destroy()
         Gtk.main_quit()
-
-if __name__ == "__main__":
-    win = MainMenu()
-    win.connect("destroy", Gtk.main_quit)
-    win.show_all()
-    Gtk.main()
