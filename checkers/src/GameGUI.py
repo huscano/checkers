@@ -67,12 +67,18 @@ class GameGUI(Gtk.Window, Game):
         self.resign_button.set_size_request(70, 70)
         self.resign_button.connect("clicked", self.on_resign_clicked)
 
+        self.draw_button = Gtk.Button(label="Draw")
+        self.draw_button.set_size_request(70, 70)
+        self.draw_button.connect("clicked", self.on_draw_clicked)
+
 
         self.buttonHbox.pack_start(self.undo_button, False, False, 0)
 
         self.buttonHbox.pack_start(self.redo_button, False, False, 0)
 
         self.buttonHbox.pack_start(self.resign_button, False, False, 0)
+        
+        self.buttonHbox.pack_start(self.draw_button, False, False, 0)
 
         self.connect("destroy", self.on_destroy)
 
@@ -480,6 +486,23 @@ class GameGUI(Gtk.Window, Game):
             message_type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.YES_NO,
             text="RESIGN"
+        )
+        dialog.format_secondary_text("Do you want to resign ?")
+        response = dialog.run()
+        dialog.destroy()
+
+        if response == Gtk.ResponseType.YES:
+            self.handle_end_game(f"\nPlayer {self.current_player.color} loses by resignation\n")
+            return    
+        
+    def on_draw_clicked(self, widget: Gtk.Widget):
+        text = 'Player {}'
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.YES_NO,
+            text="Player {}"
         )
         dialog.format_secondary_text("Do you want to resign ?")
         response = dialog.run()
