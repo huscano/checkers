@@ -489,7 +489,7 @@ class GameGUI(Gtk.Window, Game):
             buttons=Gtk.ButtonsType.YES_NO,
             text="RESIGN"
         )
-        dialog.format_secondary_text("Do you want to resign ?")
+        dialog.format_secondary_text(f'Player {self.current_player.color} do you want to resign ?')
         response = dialog.run()
         dialog.destroy()
 
