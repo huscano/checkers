@@ -182,7 +182,7 @@ class GameConsole(Game):
         :param message: The error message
         :type message: str
         """
-        print(f"\033[91m❌ Error: {message}\033[0m")
+        print(f"\033[91m❌ Error: {message}\033[0m you can check the legal moves with the command 'legal'")
 
     def handle_history(self):
         """
