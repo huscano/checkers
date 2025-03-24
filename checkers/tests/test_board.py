@@ -177,3 +177,20 @@ def test_bit_position_to_manoury():
     assert board.bit_position_to_manoury(1) == 50
     assert board.bit_position_to_manoury(105) is None
     assert board.bit_position_to_manoury(-50) is None
+
+def test_reset_board():
+    board = Board(size=8)
+
+    board.white_pawns = 0
+    board.black_pawns = 0
+    board.white_queens = 0xFF
+    board.black_queens = 0xFF
+
+    expected_white_pawns, expected_black_pawns, expected_white_queens, expected_black_queens = board.initialize_board()
+
+    board.reset_board()
+
+    assert board.white_pawns == expected_white_pawns, "White pawns were not reset correctly"
+    assert board.black_pawns == expected_black_pawns, "Black pawns were not reset correctly"
+    assert board.white_queens == expected_white_queens, "White queens were not reset correctly"
+    assert board.black_queens == expected_black_queens, "Black queens were not reset correctly"

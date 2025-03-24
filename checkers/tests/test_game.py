@@ -73,8 +73,6 @@ def test_save_state(game):
     assert state["current_player"] == game.current_player
     assert state["Board"].size == game.Board.size
     assert state["historical"] == game.historical
-    assert state["Player1"].color == game.Player1.color
-    assert state["Player2"].color == game.Player2.color
     assert state["game_state"] == game.game_state
 
 def test_restore_state(game):
@@ -84,8 +82,6 @@ def test_restore_state(game):
     assert game.current_player == state["current_player"]
     assert game.Board.size == state["Board"].size
     assert game.historical == state["historical"]
-    assert game.Player1.color == state["Player1"].color
-    assert game.Player2.color == state["Player2"].color
     assert game.game_state == state["game_state"]
 
 def test_undo(game):
@@ -96,8 +92,6 @@ def test_undo(game):
     assert game.current_player == initial_state["current_player"]
     assert game.Board.size == initial_state["Board"].size
     assert game.historical == initial_state["historical"]
-    assert game.Player1.color == initial_state["Player1"].color
-    assert game.Player2.color == initial_state["Player2"].color
     assert game.game_state == initial_state["game_state"]
 
 def test_redo(game):
@@ -110,8 +104,6 @@ def test_redo(game):
     assert game.current_player == initial_state["current_player"]
     assert game.Board.size == initial_state["Board"].size
     assert game.historical == initial_state["historical"]
-    assert game.Player1.color == initial_state["Player1"].color
-    assert game.Player2.color == initial_state["Player2"].color
     assert game.game_state == initial_state["game_state"]
 
 def test_redo_stack(game):

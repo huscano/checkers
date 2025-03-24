@@ -396,3 +396,18 @@ class Board:
         max_length = max(len(seq[0]) for seq in capture_sequences) if capture_sequences else 0
         max_capture_sequences = [seq for seq in capture_sequences if len(seq[0]) == max_length]
         return max_capture_sequences
+    
+    def reset_board(self):
+        """
+        Resets the board to its initial state.
+        """
+        self.white_pawns, self.black_pawns, self.white_queens, self.black_queens = self.initialize_board()
+
+    def bit_count(self, bitboard: int) -> int:
+        """
+        Counts the number of set bits in the bitboard."
+
+        :return: Number of set bits
+        :rtype: int
+        """
+        return bin(bitboard).count("1")
