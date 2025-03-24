@@ -42,9 +42,9 @@ class Player:
             print(f"Running timer for {self.color} with {int(self.timer)} minutes")
         while self.timer > 0 and self.running and not self.forfeit:
             seconds = self.timer * 60
-            time.sleep(1)  # Sleep for 1 second
+            time.sleep(0.01)  # Sleep for 1 second
             # Update the timer
-            seconds = seconds - 1
+            seconds = seconds - 0.01
             self.timer = seconds / 60
             
         if self.timer == 0:
