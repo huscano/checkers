@@ -384,40 +384,40 @@ class Game:
         """    
         if self.no_more_pieces():
             cur_color_player = self.current_player.color
-            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n")
+            print(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n") 
             return True
     
         elif self.no_more_moves():
             cur_color_player = self.current_player.color
-            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n")
+            print(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n") 
             return True        
         
         elif self.threefold_repetition():
             cur_color_player = self.current_player.color
-            self.handle_end_game(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
+            print(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
             return True
         
         elif self.twenty_five_move_rule():
-            self.handle_end_game(f"\nDraw by fifty-move rule\n")
+            print(f"\nDraw by fifty-move rule\n")
             return True
         
         elif self.insufficient_material_rule_1():
-            self.handle_end_game(f"\nDraw by insufficient material first rule\n")
+            print(f"\nDraw by insufficient material first rule\n")
             return True
         
         elif self.insufficient_material_rule_2():
-            self.handle_end_game(f"\nDraw by insufficient material second rule\n")
+            print(f"\nDraw by insufficient material second rule\n")
             return True
         
         #ONLY BLITZ MODE
         elif self.no_more_time() == 1:
             cur_color_player = self.Player1.color
-            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
+            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
             return True
         
         elif self.no_more_time() == 2:
             cur_color_player = self.Player2.color
-            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
+            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
             return True
         
         else:
@@ -434,11 +434,9 @@ class Game:
 
         pieces = self.Board.white_pawns | self.Board.white_queens if self.current_player.color == "white" else self.Board.black_pawns | self.Board.black_queens
 
-        for pos in range(self.Board.size * self.Board.size):
-            if not Bitboard.is_empty(pieces, pos):
-                valid_moves += self.Board.all_valid_moves(self.current_player.color, pos)  
+        legal_moves = self.Board.legal_moves(self.current_player.color)
 
-        return valid_moves == []
+        return legal_moves == []
 
     def no_more_pieces(self):
         """
@@ -451,7 +449,6 @@ class Game:
             return self.Board.white_pawns == 0 and self.Board.white_queens == 0
         elif self.current_player.color == "black":
             return self.Board.black_pawns == 0 and self.Board.black_queens == 0
-                
         
     def threefold_repetition(self):
         """
