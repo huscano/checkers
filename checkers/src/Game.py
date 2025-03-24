@@ -51,6 +51,10 @@ class Game:
             self.Player1 = Player("white", player_timer)
             self.Player2 = Player("black", player_timer)
 
+        if self.blitz:
+            self.Player1.set_on_time_up_callback(self.on_player_time_up)
+            self.Player2.set_on_time_up_callback(self.on_player_time_up)
+
         # History of the game (moves played)
         self.historical = []
         self.current_player = self.Player1 if self.Player1.color == "white" else self.Player2
@@ -72,6 +76,20 @@ class Game:
         self.redo_stack = []
 
         self.count_insufficient_material_rule_1 = 0
+
+    def on_player_time_up(self, player):
+        """
+        Méthode appelée dès qu'un joueur n'a plus de temps.
+        On déclenche la fin de partie immédiate.
+        """
+        # On arrête le timer de l'autre joueur
+        if self.Player1 == player:
+            self.Player2.end_timer()
+        else:
+            self.Player1.end_timer()
+
+        # On appelle handle_end_game avec un message
+        self.handle_end_game(f"\nPlayer {player.color} a perdu, son temps est écoulé.\n")
 
 
     def player_move(self, from_pos: int, to_pos: int) -> bool:

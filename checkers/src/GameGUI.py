@@ -235,7 +235,7 @@ class GameGUI(Gtk.Window, Game):
             self.move_data["from_col"] = col
 
         #Second click
-        else:            
+        else:                        
             new_row, new_col = self.get_widget_position(widget)
             if self.does_belong_to_current_player(new_row, new_col):
                 self.refresh_display()
@@ -251,8 +251,11 @@ class GameGUI(Gtk.Window, Game):
                 self.clear_data()
                 return
             
-            self.refresh_display()            
-            self.clear_data()
+            self.refresh_display()
+            self.clear_data()  
+
+            self.check_end_game()
+                          
 
     def clear_data(self):
         """
@@ -282,8 +285,7 @@ class GameGUI(Gtk.Window, Game):
         self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
         self.show_all() 
 
-        if self.check_end_game():
-            return
+        
             
     def highlight_cell(self, row: int, col: int):
         """
