@@ -6,7 +6,7 @@ from .Game import Game
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-
+from gi.repository import Gtk, Gdk, GLib
 
 class GameGUI(Gtk.Window, Game):
 
@@ -20,6 +20,7 @@ class GameGUI(Gtk.Window, Game):
         self.move_data = {"from_row": None, "from_col": None}
         self.set_position(Gtk.WindowPosition.CENTER)
 
+        self.disable_click_on_grid = True
 
         # Load CSS for styling
         css_provider = Gtk.CssProvider()
@@ -66,7 +67,12 @@ class GameGUI(Gtk.Window, Game):
         self.vbox.set_hexpand(True)
         self.vbox.set_vexpand(True)
 
-        self.hbox1 = Gtk.Box(spacing=5)
+        self.mainHbox = Gtk.Box(spacing=10)
+
+        self.dataVbox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
+        self.dataVbox.set_size_request(400, 100)
+
+        self.buttonHbox = Gtk.Box(spacing=5)
 
         self.undo_button = Gtk.Button(label="Undo")
         self.undo_button.set_size_request(70, 70)
@@ -79,7 +85,20 @@ class GameGUI(Gtk.Window, Game):
         self.hbox1.pack_start(self.undo_button, True, True, 0)
         self.hbox1.pack_start(self.redo_button, True, True, 0)
 
-        self.connect("destroy", Gtk.main_quit)
+        self.resign_button = Gtk.Button(label="Resign")
+        self.resign_button.set_size_request(70, 70)
+        self.resign_button.connect("clicked", self.on_resign_clicked)
+
+        self.draw_button = Gtk.Button(label="Draw")
+        self.draw_button.set_size_request(70, 70)
+        self.draw_button.connect("clicked", self.on_draw_clicked)
+
+        self.buttonHbox.pack_start(self.undo_button, False, False, 0)
+        self.buttonHbox.pack_start(self.redo_button, False, False, 0)
+        self.buttonHbox.pack_start(self.resign_button, False, False, 0)
+        self.buttonHbox.pack_start(self.draw_button, False, False, 0)
+
+        self.connect("destroy", self.on_destroy)
 
         self.label_player_turn = Gtk.Label()
         self.label_player_turn.set_markup(
@@ -87,7 +106,7 @@ class GameGUI(Gtk.Window, Game):
         )
         self.label_player_turn.set_xalign(0.1)
         self.label_player_turn.set_yalign(0.1)
-        self.label_player_turn.set_hexpand(True)
+        self.label_player_turn.set_hexpand(True)    
 
         self.label_history = Gtk.Label()
         self.label_history.set_markup(f"<b>Game History : </b> \n")
@@ -114,19 +133,63 @@ class GameGUI(Gtk.Window, Game):
         self.create_menu()
 
         self.current_piece = None
+        self.label_end_game = Gtk.Label()
 
+        if self.blitz:
+            self.chrono = os.path.join(os.path.dirname(__file__), "../assets/chrono.png")
+            self.chronoImgBlack = Gtk.Image.new_from_file(self.chrono) 
+            self.chronoImgWhite = Gtk.Image.new_from_file(self.chrono) 
+
+            self.blitzVbox = Gtk.Box(spacing=5, orientation=Gtk.Orientation.VERTICAL)
+
+            self.blitzHboxWhite = Gtk.Box(spacing=1)
+            self.blitzHboxBlack = Gtk.Box(spacing=1)
+                
+            self.label_blitz_white = Gtk.Label(label="White time :")
+            self.label_blitz_black = Gtk.Label(label="Black time : ")
+            
+            self.blitzHboxWhite.pack_start(self.chronoImgWhite, False, False, 0)
+            self.blitzHboxWhite.pack_start(self.label_blitz_white, False, False, 0)
+
+            self.blitzHboxBlack.pack_start(self.chronoImgBlack, False, False, 0)
+            self.blitzHboxBlack.pack_start(self.label_blitz_black, False, False, 0)
+
+
+            self.blitzVbox.pack_start(self.blitzHboxWhite, False, False, 0)
+            self.blitzVbox.pack_start(self.blitzHboxBlack, False, False, 0)
+            self.dataVbox.pack_start(self.blitzVbox, True, True, 0)
+
+            GLib.timeout_add(1000, self.update_timer) 
+            
+
+        self.dataVbox.pack_start(self.label_player_turn, True, True, 0)
+        self.dataVbox.pack_start(self.label_history, True, True, 0)
+        self.dataVbox.pack_start(self.buttonHbox, False, False, 0)
+        self.grid = Gtk.Grid() 
+
+        self.mainHbox.pack_start(self.grid, True, True, 0)
+        self.mainHbox.pack_start(self.dataVbox, True, True, 0)
+
+        self.display_grid()
+
+        self.add(self.mainHbox)
+        self.current_piece = None 
         self.show_all()
 
     def run(self):
         """
         Displays the GUI window
         """
+        if self.blitz:
+            self.current_player.start_timer()
         Gtk.main()
+        
 
     def display_grid(self):
         """
         Displays the grid based on the game state
         """
+        self.disable_click_on_grid = False
         cell_size = 60
 
         for row in range(self.Board.size):
@@ -231,6 +294,29 @@ class GameGUI(Gtk.Window, Game):
             self.refresh_display()
             self.clear_data()
 
+        #Second click
+        else:                        
+            new_row, new_col = self.get_widget_position(widget)
+            if self.does_belong_to_current_player(new_row, new_col):
+                self.refresh_display()
+                self.current_piece = widget
+                self.highlight_cell(new_row, new_col)
+                self.move_data["from_row"] = new_row
+                self.move_data["from_col"] = new_col
+                return
+
+            if not self.player_move(self.grid_numerotation_to_bit(self.move_data["from_row"], self.move_data["from_col"]), 
+                                    self.grid_numerotation_to_bit(new_row, new_col)):
+                self.current_piece.get_style_context().remove_class("selected-cell")
+                self.clear_data()
+                return
+            
+            self.refresh_display()
+            self.clear_data()  
+
+            self.check_end_game()
+
+
     def clear_data(self):
         """
         Resets the selected piece data.
@@ -258,6 +344,9 @@ class GameGUI(Gtk.Window, Game):
         )
         self.show_all()
 
+        self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
+        self.show_all() 
+
     def highlight_cell(self, row: int, col: int):
         """
         Highlights the selected cell.
@@ -275,6 +364,18 @@ class GameGUI(Gtk.Window, Game):
             if capture_moves
             else moves
         )
+       
+        legal_moves = self.Board.legal_moves(self.current_player.color)
+        display_moves = []
+
+        from_pos = self.grid_numerotation_to_bit(row, col)
+        for move, _ in legal_moves:
+            
+            if move[0] == from_pos:
+                    for i in range(1, len(move)):
+                        manoury_move = self.Board.bit_position_to_manoury(move[i])
+                        display_moves.append(manoury_move)
+        print(display_moves)
 
         for move in display_moves:
             if isinstance(move, tuple):
@@ -476,3 +577,68 @@ class GameGUI(Gtk.Window, Game):
         """
         # Implement settings dialog logic here
         pass
+
+    def handle_end_game(self, message: str):
+        self.disable_click_on_grid = True
+        for child in self.dataVbox.get_children():
+            child.destroy()
+        self.dataVbox.pack_start(self.label_end_game, True, True, 0)
+        self.label_end_game.set_markup(f'<b><span font="40">GAME OVER</span> \n{message}</b>')
+        self.label_end_game.show_all()
+
+    def update_timer(self):
+        seconds = self.current_player.timer * 60
+        minutes = seconds // 60
+        seconds = seconds % 60
+
+        if self.current_player.color == "white":
+            self.label_blitz_white.set_text("White time : " + str(int(minutes)) + " : " + str(int(seconds)))
+
+        if self.current_player.color == "black":
+            self.label_blitz_black.set_text("Black time : " + str(int(minutes)) + " : " + str(int(seconds)))
+
+        return True
+    
+    def on_resign_clicked(self, widget: Gtk.Widget):
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.YES_NO,
+            text="RESIGN"
+        )
+        dialog.format_secondary_text(f'Player {self.current_player.color} do you want to resign ?')
+        response = dialog.run()
+        dialog.destroy()
+
+        if response == Gtk.ResponseType.YES:
+            self.handle_end_game(f"\nPlayer {self.current_player.color} loses by resignation\n")
+            return    
+        
+    def on_draw_clicked(self, widget: Gtk.Widget):
+        text = f"\n Player {self.current_player.color} want a draw"
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.QUESTION,
+            buttons=Gtk.ButtonsType.YES_NO,
+            text=text
+        )
+        if self.current_player.color=="white":
+            opponent= "black"
+        else:
+            opponent = 'white'
+
+        dialog.format_secondary_text(f'Player {opponent} do you want to accept draw ?')
+        response = dialog.run()
+        dialog.destroy()
+
+        if response == Gtk.ResponseType.YES:
+            self.handle_end_game(f"Draw")
+            return    
+    
+    def on_destroy(self, widget: Gtk.Widget):
+        if self.blitz:
+            self.current_player.end_timer()
+        Gtk.main_quit()
+        exit()

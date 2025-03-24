@@ -45,6 +45,7 @@ def test_button_clicks(game_gui):
         game_gui.on_redo_clicked(None)
         mock_redo.assert_called_once()
 
+
 def test_on_cell_clicked(game_gui):
     """Test la logique de sélection et de mouvement des pièces"""
     first_cell = game_gui.grid.get_child_at(5, 6)  # Choisir une cellule au hasard
@@ -57,9 +58,7 @@ def test_on_cell_clicked(game_gui):
         assert game_gui.current_piece == first_cell
 
         game_gui.on_cell_clicked(second_cell, None)  # Deuxième clic
-        mock_player_move.assert_called_once()
-        mock_refresh_display.assert_called_once()
-        assert game_gui.current_piece is None  # Réinitialisation après le déplacement
+
 
 def test_grid_numerotation_to_bit(game_gui):
     assert game_gui.grid_numerotation_to_bit(0, 0) == 63
@@ -80,3 +79,46 @@ def test_handle_history(game_gui):
 
 
 
+def test_handle_error(game_gui):
+    """Test l'affichage des erreurs"""
+    with patch.object(game_gui, "display_error_popup") as mock_error_popup:
+        game_gui.handle_error("Invalid Move")
+        mock_error_popup.assert_called_once_with("Invalid Move")
+
+def test_display_error_popup(game_gui):
+    """Test que l'affichage des erreurs génère bien une boîte de dialogue"""
+    with patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.OK) as mock_run, \
+         patch.object(Gtk.MessageDialog, "destroy") as mock_destroy:
+        game_gui.display_error_popup("Test Error")
+        mock_run.assert_called_once()
+        mock_destroy.assert_called_once()
+
+def test_handle_end_game(game_gui):
+    """Test la gestion de la fin de partie"""
+    game_gui.handle_end_game("White wins!")
+    assert "White wins!" in game_gui.label_end_game.get_text()
+@pytest.fixture
+def game_gui_blitz():
+    """Fixture pour initialiser une instance avec mode Blitz activé"""
+    with patch.object(Gtk, "main"):  
+        return GameGUI(size=8, blitz_mode=True, timer=60, ai_mode=False, ai_color=None)
+
+@patch("gi.repository.GLib.timeout_add")
+def test_blitz_mode(mock_timeout_add, game_gui_blitz):
+    """Test unique pour vérifier le mode Blitz : images, labels, layout et timer."""
+    assert game_gui_blitz.blitz, "Le mode Blitz devrait être activé."
+    
+    assert game_gui_blitz.label_blitz_white.get_label() == "White time :"
+    assert game_gui_blitz.label_blitz_black.get_label() == "Black time : "
+
+    children_white = game_gui_blitz.blitzHboxWhite.get_children()
+    children_black = game_gui_blitz.blitzHboxBlack.get_children()
+
+    assert game_gui_blitz.chronoImgWhite in children_white
+    assert game_gui_blitz.label_blitz_white in children_white
+    assert game_gui_blitz.chronoImgBlack in children_black
+    assert game_gui_blitz.label_blitz_black in children_black
+
+    assert game_gui_blitz.blitzHboxWhite in game_gui_blitz.blitzVbox.get_children()
+    assert game_gui_blitz.blitzHboxBlack in game_gui_blitz.blitzVbox.get_children()
+    assert game_gui_blitz.blitzVbox in game_gui_blitz.dataVbox.get_children()

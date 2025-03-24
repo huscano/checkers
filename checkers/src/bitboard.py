@@ -157,7 +157,7 @@ class Bitboard:
         mask = Bitboard.checkers_mask(size)
         return ~bitboard & mask
 
-    def empty_neighbors_in_each_direction(bitboard: int, directions: dict, size: int, enemy_bitboard: int) -> dict:
+    def empty_neighbors_in_each_direction(bitboard: int, directions: dict, size: int, enemy_bitboard: int,) -> dict:
         """
         Check for two givens bitboard (friend & enemy) if for directions given on the friend board, no neighbors are present
 
@@ -182,13 +182,14 @@ class Bitboard:
             print(f"Debug: Empty neighbors in each direction")
         empty_neighbors = {direction: 0 for direction in directions}
         for direction, shift in directions.items():
-            if shift > 0:
-                empty_neighbors[direction] = (bitboard << shift) & Bitboard.empty_position(Bitboard.merge_bitboards(bitboard, enemy_bitboard), size)
-            else:
-                empty_neighbors[direction] = (bitboard >> -shift) & Bitboard.empty_position(Bitboard.merge_bitboards(bitboard, enemy_bitboard), size)
+            for s in shift:
+                if s > 0:
+                    empty_neighbors[direction] |= (bitboard << s) & Bitboard.empty_position(Bitboard.merge_bitboards(bitboard, enemy_bitboard), size) 
+                else:
+                    empty_neighbors[direction] |= (bitboard >> -s) & Bitboard.empty_position(Bitboard.merge_bitboards(bitboard, enemy_bitboard), size) 
         return empty_neighbors
 
-    def enemy_neighbors_in_each_direction(bitboard: int, directions: dict, enemy_bitboard: int) -> dict:
+    def enemy_neighbors_in_each_direction(bitboard: int, directions: dict, enemy_bitboard: int, ally_bitboard) -> dict:
         """
         Checks for two given boards (friends and enemies) if for directions given on the friend board, enemies are present
 
@@ -203,15 +204,19 @@ class Bitboard:
         :param enemy_bitboard: the bitboard representing enemy pieces,
         :type enemy_bitboard: int
 
+        :param ally_bitboard: the bitboard representing ally pieces,
+        :type ally_bitboard: int
+
         :return: A dictionary mapping each direction to a bitboard representing the enemy neighbors of the given bitboard in each direction.
         :rtype: dict[str, int]
         """
         enemy_neighbors = {direction: 0 for direction in directions}
         for direction, shift in directions.items():
-            if shift > 0:
-                enemy_neighbors[direction] = (bitboard << shift) & enemy_bitboard
-            else:
-                enemy_neighbors[direction] = (bitboard >> -shift) & enemy_bitboard
+            for s in shift:
+                if s > 0:
+                    enemy_neighbors[direction] |= (bitboard << s) & enemy_bitboard & ~ally_bitboard
+                else:
+                    enemy_neighbors[direction] |= (bitboard >> -s) & enemy_bitboard & ~ally_bitboard
         return enemy_neighbors
 
     def grid_to_bitboard(grid: list[list[str]], symbol: str, size: int) -> int:
@@ -237,3 +242,22 @@ class Bitboard:
                     bit_position = (size - 1 - i) * size + (size - 1 - j)
                     bitboard |= (1 << bit_position)
         return bitboard
+    
+    def get_list_position(bitboard: int, size: int) -> list:
+        """
+        Get the list of position of the given bitboard
+
+        :param bitboard: the bitboard you want to get the position
+        :type bitboard: int
+
+        :return: List of position of the given bitboard
+        :rtype: list
+        """
+        positions = []
+        for i in range(size):
+            for j in range(size):
+                bit_position = i * size + j
+                if bitboard & (1 << bit_position) != 0:
+                    positions.append(bit_position)
+        return positions
+    
