@@ -129,7 +129,7 @@ class GameConsole(Game):
 
         elif command == "resign":
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} loses by resignation, the game is going to end\n")
+            self.handle_end_game(f"\nPlayer {cur_color_player} loses by resignation, the game is going to end\n")
             exit()
 
         elif command == "restart":
