@@ -384,29 +384,29 @@ class Game:
         """    
         if self.no_more_pieces():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n") 
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n")
             return True
     
         elif self.no_more_moves():
             cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n") 
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n")
             return True        
         
         elif self.threefold_repetition():
-            cur_color_player = self.current_player.color
-            print(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
+            cur_color_player = self.current_player.color()
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
             return True
         
         elif self.twenty_five_move_rule():
-            print(f"\nDraw by fifty-move rule\n")
+            self.handle_end_game(f"\nDraw by fifty-move rule\n")
             return True
         
         elif self.insufficient_material_rule_1():
-            print(f"\nDraw by insufficient material first rule\n")
+            self.handle_end_game(f"\nDraw by insufficient material first rule\n")
             return True
         
         elif self.insufficient_material_rule_2():
-            print(f"\nDraw by insufficient material second rule\n")
+            self.handle_end_game(f"\nDraw by insufficient material second rule\n")
             return True
         
         #ONLY BLITZ MODE
