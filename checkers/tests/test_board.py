@@ -39,149 +39,6 @@ def test_correct_pawn_count(size, expected_white_count, expected_black_count):
     assert white_count == expected_white_count, f"Expected {expected_white_count} white pawns, found {white_count}"
     assert black_count == expected_black_count, f"Expected {expected_black_count} black pawns, found {black_count}"
 
-def test_is_valid_move():
-    """Test the validity of moves."""
-    board = Board(size=10)
-
-    assert board.display_all_valid_moves("white") == 0
-    
-    # Valid moves
-    assert board.is_valid_move("white", 36, 47), "White pawn should move forward diagonally"
-    assert board.is_valid_move("black", 69, 58), "Black pawn should move forward diagonally"
-
-    # Invalid moves
-    assert not board.is_valid_move("white", 47, 58), "White pawn should not move from empty position"
-    assert not board.is_valid_move("black", 58, 47), "Black pawn should not move from empty position"
-
-    assert not board.is_valid_move("white", 36, 34), "White pawn should not move horizontally"
-    assert not board.is_valid_move("black", 69, 67), "Black pawn should not move horizontally"
-
-    assert not board.is_valid_move("white", 36, 58), "White pawn should not move for more than 1 case without capturing"
-    assert not board.is_valid_move("black", 69, 47), "Black pawn should not move for more than 1 case without capturing"
-
-    assert not board.is_valid_move("white", 36, 101), "White pawn should not move when out of bounds"
-    assert not board.is_valid_move("black", 69, -2), "Black pawn should not move when out of bounds"
-
-    board.white_pawns = Bitboard.add_piece(board.white_pawns, 45)
-    assert not board.is_valid_move("white", 34, 45), "move not possible because position occupied"
-
-    board.make_move("white", 36, 47)
-    assert not board.is_valid_move("white", 47, 36), "White pawn should not move backward"
-    board.make_move("black", 69, 58)
-    assert not board.is_valid_move("black", 58, 69), "Black pawn should not move backward"
-
-    assert board.is_valid_move("white", 47, 69), "White pawn should be able to take the black pawn"
-
-    board.make_move("white", 47, 69)
-    assert not board.is_valid_move("white", 25, 58), "invalid move for a pawn (more than 2 case)"
-    
-    # check if it's a valid move for a queen
-    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
-    board = game.Board
-    
-    # Valid moves
-    assert board.is_valid_move("white", 34, 56), "White queen should move forward diagonally"
-    assert board.is_valid_move("black", 65, 76), "Black queen should move backward diagonally"
-    
-    # Invalid moves
-    assert not board.is_valid_move("white", 34, 63), "White queen should not move in non-diagonal directions"
-    assert not board.is_valid_move("black", 65, 52), "Black queen should not move in non-diagonal directions"
-    
-    # Test queen capturing
-    assert board.is_valid_move("white", 34, 70), "White queen should be able to capture a black pawn"
-    assert board.is_valid_move("black", 65, 29), "Black queen should be able to capture a white pawn"
-
-    # Test queen moving through friendly pieces
-    assert not board.is_valid_move("white", 34, 12), "White queen should not move through friendly pieces"
-    
-    # Test queen trying to jump over two pieces
-    assert not board.is_valid_move("white", 34, 89), "White queen should not be able to jump over two pieces"
-    assert not board.is_valid_move("black", 65, 10), "Black queen should not be able to jump over two pieces"
-
-def test_all_valid_moves():
-    """Test if all the valid moves of a piece are counted"""
-    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
-    board = game.Board
-
-    assert board.all_valid_moves("white", 34) != []
-
-    assert board.all_valid_moves("white", 23) == []
-
-def test_all_valid_captures():
-    """Test if all the valid moves of a piece are counted"""
-    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
-    board = game.Board
-
-    assert board.all_valid_captures("white", 34) != []
-
-    assert board.all_valid_captures("white", 23) == []
-
-    assert board.display_all_valid_moves("white") != 0
-
-def test_explore_capture_paths():
-    """Test if all the valid moves of a piece are counted"""
-    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
-    board = game.Board
-
-    assert board.explore_capture_paths("white", 34) != {}
-    assert board.get_longest_capture_paths("white", 34) != []
-
-    assert board.explore_capture_paths("white", 23) == {}
-    assert board.get_longest_capture_paths("white", 23) == []
-
-def test_is_valid_capture():
-    """Test if capture move is valid"""
-
-    # Pawn moves
-    board = Board(size=10)
-
-    board.make_move("white", 36, 47)
-    board.make_move("black", 69, 58)
-    assert board.is_valid_move("white", 47, 69), "White pawn should be able to take the black pawn"
-
-    # Queen moves
-    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
-    board = game.Board
-
-    # Valid queen capturing
-    assert board.is_valid_move("white", 34, 70), "White queen should be able to capture a black pawn"
-    assert board.is_valid_move("black", 65, 29), "Black queen should be able to capture a white pawn"
-
-    # Test queen trying to jump over two pieces
-    assert not board.is_valid_move("white", 34, 89), "White queen should not be able to jump over two pieces"
-    assert not board.is_valid_move("black", 65, 10), "Black queen should not be able to jump over two pieces"
-
-def test_execute_capture():
-    """Test if capture move is valid"""
-
-    # Pawn moves
-    board = Board(size=10)
-
-    board.make_move("white", 36, 47)
-    board.make_move("black", 69, 58)
-    board.execute_capture("white", 47, 69), "White pawn should be able to take the black pawn"
-    assert Bitboard.is_empty(board.black_pawns, 58)
-    
-    # Queen moves
-    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
-    board = game.Board
-
-    # Valid queen capturing
-    board.execute_capture("white", 34, 70), "White queen should be able to capture a black pawn"
-    assert Bitboard.is_empty(board.black_pawns, 61)
-    board.execute_capture("black", 65, 29), "Black queen should be able to capture a white pawn"
-    assert Bitboard.is_empty(board.white_pawns, 38)
-
-def test_execute_capture_sequence():
-    """Test if capture in sequence is valid"""
-    
-    # Queen moves
-    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
-    board = game.Board
-
-    assert board.execute_capture_sequence("white", 34, 56)
-    assert not board.execute_capture_sequence("white", 27, 18)
-
 def test_make_move(board):
     """Test that a move is correctly applied to the board."""
     from_pos = 17
@@ -190,26 +47,19 @@ def test_make_move(board):
     assert (not Bitboard.is_empty(board.white_pawns, from_pos)), "The piece is not at the starting position"
     assert (board.white_pawns & (1 << to_pos)) == 0, "The destination square is not empty before the move"
 
-    board.make_move("white", from_pos, to_pos)
+    board.make_move("white", from_pos, to_pos, 0)
     assert (Bitboard.is_empty(board.white_pawns, from_pos)), "The piece was not removed from the old position"
     assert (board.white_pawns & (1 << to_pos)) != 0, "The piece was not added to the new position"
 
-def test_invalid_player(board):
-    """Test an invalid move attempt with an unknown player."""
-    from_pos = 8
-    to_pos = 16
+    game = Game.load_game("tests/Tests_save/test_queen.txt", Game)
+    game.Board.make_move("white", 19, 37, 0)
+    assert (Bitboard.is_empty(game.Board.white_queens, 19)), "The piece was not removed from the old position"
+    assert (not Bitboard.is_empty(game.Board.white_queens, 37)), "The piece was added to the new position"
 
-    assert board.is_valid_move("red", from_pos, to_pos) == False  # "red" is not a valid player
+    game.Board.make_move("black", 99, 88, 0)
+    assert (Bitboard.is_empty(game.Board.black_queens, 99)), "The piece was not removed from the old position"
+    assert (not Bitboard.is_empty(game.Board.black_queens, 88)), "The piece was added to the new position"
 
-def test_valid_move_black(board):
-    """Test a valid move where a black pawn moves forward."""
-    from_pos = 40  # A valid starting position for a black pawn
-    to_pos = 33    # A valid empty position to move to
-
-    assert board.is_valid_move("black", from_pos, to_pos) == True
-    board.make_move("black", from_pos, to_pos)
-    assert (board.black_pawns & (1 << to_pos)) != 0  # Check if the piece moved
-    assert (board.black_pawns & (1 << from_pos)) == 0  # Check if the original position is empty
 
 def test_promote_pawn(board):
     """Test the promotion of a pawn to a queen."""
@@ -218,7 +68,7 @@ def test_promote_pawn(board):
     from_pos = 17
     to_pos = 63
 
-    board.make_move("white", from_pos, to_pos)
+    board.make_move("white", from_pos, to_pos, 0)
     board.promote_pawn("white", to_pos)
 
     assert (board.white_pawns & (1 << to_pos)) == 0  # The pawn should be removed
@@ -233,7 +83,7 @@ def test_promote_pawn(board):
     from_pos = 55
     to_pos = 0
 
-    board.make_move("black", from_pos, to_pos)
+    board.make_move("black", from_pos, to_pos, 0)
     board.promote_pawn("black", to_pos)
 
     assert (board.black_pawns & (1 << to_pos)) == 0  # The pawn should be removed
@@ -242,6 +92,75 @@ def test_promote_pawn(board):
     board.promote_pawn("black", 56) 
     assert (board.black_pawns & (1 << 56)) != 0  # The pawn shouldn't be removed
     assert (board.black_queens & (1 << 56)) == 0  # The queen shouldn't be added
+
+
+def test_legal_move_simple_move_pawn(board):
+    """Test the generation of legal moves for a player."""
+
+    # Test for white player
+    legal_moves = board.legal_moves("white")
+    expected_legal_moves = [
+        ([17, 24], [0]),
+        ([17, 26], [0]),
+        ([19, 26], [0]),
+        ([19, 28], [0]),
+        ([21, 28], [0]),
+        ([21, 30], [0]),
+        ([23, 30], [0])
+    ]
+    for move in expected_legal_moves:
+        assert move in legal_moves, f"Move {move} is missing in the legal"
+    # Test for black player
+    legal_moves = board.legal_moves("black")
+    expected_legal_moves = [
+        ([40, 33], [0]),
+        ([42, 33], [0]),
+        ([42, 35], [0]),
+        ([44, 35], [0]),
+        ([44, 37], [0]),
+        ([46, 37], [0]),
+        ([46, 39], [0])
+    ]
+    for move in expected_legal_moves:
+        assert move in legal_moves, f"Move {move} is missing in the legal"
+
+def test_legal_move_capture_pawn():
+    game = Game.load_game("tests/Tests_save/legal_move/capture_pawn.txt", Game)
+    # should have only one legal move for white that will capture 2 pieces
+    legal_moves = game.Board.legal_moves("white")
+    assert len(legal_moves) == 1
+    assert legal_moves == [([30,44,62], [37, 53])]
+
+    game.player_move(30, 62)
+    game.current_player = game.Player1
+
+    # should have only one legal move for white that will capture 1 piece
+    legal_moves = game.Board.legal_moves("white")
+    assert len(legal_moves) == 1
+    assert legal_moves == [([26,12], [19])]
+
+def test_legal_move_simple_move_queen():
+    game = Game.load_game("tests/Tests_save/legal_move/simple_move_queen.txt", Game)
+    # the black queen should have 5 possible move and not go behind the 2 ennemie pieces or the ally piece 
+    legal_moves = game.Board.legal_moves("black")
+    expected_legal_moves = [
+        ([26, 8], [0]),
+        ([26, 17], [0]),
+        ([26, 33], [0]),
+        ([26, 35], [0]),
+        ([26, 40], [0])
+    ]
+    assert len(legal_moves) == 7
+    for move in expected_legal_moves:
+        assert move in legal_moves, f"Move {move} is missing in the legal"
+
+def test_legal_move_capture_queen():
+    game = Game.load_game("tests/Tests_save/legal_move/capture_queen.txt", Game)
+    # the black queen should have 1 possible move and capture 2 pieces with this move
+    legal_moves = game.Board.legal_moves("black")
+    assert len(legal_moves) == 2
+    assert legal_moves == [([5, 33, 51], [19, 42]), ([5, 33, 60], [19, 42])]
+    
 
 def test_manoury_to_bit_position():
     board = Board(size=10)

@@ -1,0 +1,12 @@
+# Save File
+black # Current player
+Board :
+_ o _ _ _ _ _ _
+o _ o _ _ _ _ _
+_ o _ _ _ o _ _
+_ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _
+_ _ _ _ o _ _ _
+_ o _ _ _ _ _ _
+_ _ X _ _ _ _ _
+# End of Board

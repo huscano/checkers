@@ -305,14 +305,19 @@ class GameGUI(Gtk.Window, Game):
         """
         self.current_piece.get_style_context().add_class("selected-cell")        
 
-        capture_moves = self.Board.get_longest_capture_paths(self.current_player.color, self.grid_numerotation_to_bit(row, col))
-        moves = self.Board.all_valid_moves(self.current_player.color, self.grid_numerotation_to_bit(row, col))
+       
+        legal_moves = self.Board.legal_moves(self.current_player.color)
+        display_moves = []
 
-        if capture_moves:
-            display_moves = [pos for path in capture_moves for pos in path[1:]]
-        else:
-            display_moves = moves
-        
+        from_pos = self.grid_numerotation_to_bit(row, col)
+        for move, _ in legal_moves:
+            
+            if move[0] == from_pos:
+                    for i in range(1, len(move)):
+                        manoury_move = self.Board.bit_position_to_manoury(move[i])
+                        display_moves.append(manoury_move)
+        print(display_moves)
+
         for move in display_moves:
             if isinstance(move, tuple):
                 move = move[1] 

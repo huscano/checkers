@@ -1,0 +1,17 @@
+# Save File
+black # Current player
+# AI mode
+A # AI color
+# Blitz mode
+29 # Timer of Player1
+17 # Timer of Player2
+Board :
+_ _ _ _ _ _ _ _
+_ _ _ _ _ _ _ _
+_ _ _ x _ _ _ _
+_ _ _ _ _ _ _ _
+_ _ _ _ _ X _ _
+_ _ _ _ o _ _ _
+_ _ _ o _ _ _ _
+_ _ _ _ _ _ _ _
+# End of Board

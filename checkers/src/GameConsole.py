@@ -149,6 +149,16 @@ class GameConsole(Game):
             else:
                 print("Draw refused")
 
+        if command == "legal_moves":
+            legal_moves = self.Board.legal_moves(self.current_player.color)
+            manoury_legal_moves = []
+            for move, _ in legal_moves:
+                moves = []
+                for m in move:
+                    moves.append(self.Board.bit_position_to_manoury(m))
+                manoury_legal_moves.append(moves)
+            print("Legal moves:")
+            print(manoury_legal_moves)
         else:
             print(f"Unknown command: {command}")
 
