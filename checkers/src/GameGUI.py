@@ -1,11 +1,9 @@
 from typing import Optional, Tuple
-from gi.repository import Gtk, Gdk
 import gi
 import os
 from .Game import Game
 
 gi.require_version("Gtk", "3.0")
-gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
 
 class GameGUI(Gtk.Window, Game):
@@ -16,7 +14,7 @@ class GameGUI(Gtk.Window, Game):
         Game.__init__(self, size, blitz_mode, timer, ai_mode, ai_color)
         Gtk.Window.__init__(self, title="Checkers Game")
 
-        self.set_default_size(1200, 800)
+        #self.set_default_size(1050, 100)
         self.move_data = {"from_row": None, "from_col": None}
         self.set_position(Gtk.WindowPosition.CENTER)
 
@@ -58,19 +56,14 @@ class GameGUI(Gtk.Window, Game):
         )
 
         # Main horizontal container (for board and sidebar)
-        self.hbox = Gtk.Box(spacing=10)
-        self.hbox.set_hexpand(True)
-        self.hbox.set_vexpand(True)
+        self.mainHBox = Gtk.Box(spacing=10)
+        self.mainHBox.set_hexpand(True)
+        self.mainHBox.set_vexpand(True)
 
         # Sidebar (information, buttons, etc.)
-        self.vbox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
-        self.vbox.set_hexpand(True)
-        self.vbox.set_vexpand(True)
-
-        self.mainHbox = Gtk.Box(spacing=10)
-
-        self.dataVbox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
-        self.dataVbox.set_size_request(400, 100)
+        self.dataVBox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
+        self.dataVBox.set_hexpand(True)
+        self.dataVBox.set_vexpand(True)
 
         self.buttonHbox = Gtk.Box(spacing=5)
 
@@ -81,9 +74,6 @@ class GameGUI(Gtk.Window, Game):
         self.redo_button = Gtk.Button(label="Redo")
         self.redo_button.set_size_request(70, 70)
         self.redo_button.connect("clicked", self.on_redo_clicked)
-
-        self.hbox1.pack_start(self.undo_button, True, True, 0)
-        self.hbox1.pack_start(self.redo_button, True, True, 0)
 
         self.resign_button = Gtk.Button(label="Resign")
         self.resign_button.set_size_request(70, 70)
@@ -101,9 +91,7 @@ class GameGUI(Gtk.Window, Game):
         self.connect("destroy", self.on_destroy)
 
         self.label_player_turn = Gtk.Label()
-        self.label_player_turn.set_markup(
-            f"<b>Player Turn : </b>  {self.current_player.color}"
-        )
+        self.label_player_turn.set_markup(f"<b>Player Turn : </b>  {self.current_player.color}")
         self.label_player_turn.set_xalign(0.1)
         self.label_player_turn.set_yalign(0.1)
         self.label_player_turn.set_hexpand(True)    
@@ -115,19 +103,10 @@ class GameGUI(Gtk.Window, Game):
         self.label_history.set_hexpand(True)
         self.label_history.set_line_wrap(True)
 
-        self.vbox.pack_start(self.label_player_turn, False, False, 0)
-        self.vbox.pack_start(self.label_history, True, True, 0)
-        self.vbox.pack_start(self.hbox1, False, False, 0)
-
         # Create board grid
         self.grid = Gtk.Grid()
         self.grid.set_hexpand(True)
         self.grid.set_vexpand(True)
-
-        self.hbox.pack_start(self.grid, True, True, 0)
-        self.hbox.pack_start(self.vbox, False, True, 0)
-
-        self.display_grid()
 
         # Create responsive menu bar
         self.create_menu()
@@ -157,22 +136,22 @@ class GameGUI(Gtk.Window, Game):
 
             self.blitzVbox.pack_start(self.blitzHboxWhite, False, False, 0)
             self.blitzVbox.pack_start(self.blitzHboxBlack, False, False, 0)
-            self.dataVbox.pack_start(self.blitzVbox, True, True, 0)
+            self.dataVBox.pack_start(self.blitzVbox, True, True, 0)
 
             GLib.timeout_add(1000, self.update_timer) 
             
 
-        self.dataVbox.pack_start(self.label_player_turn, True, True, 0)
-        self.dataVbox.pack_start(self.label_history, True, True, 0)
-        self.dataVbox.pack_start(self.buttonHbox, False, False, 0)
+        self.dataVBox.pack_start(self.label_player_turn, True, True, 0)
+        self.dataVBox.pack_start(self.label_history, True, True, 0)
+        self.dataVBox.pack_start(self.buttonHbox, False, False, 0)
         self.grid = Gtk.Grid() 
 
-        self.mainHbox.pack_start(self.grid, True, True, 0)
-        self.mainHbox.pack_start(self.dataVbox, True, True, 0)
+        self.mainHBox.pack_start(self.grid, True, True, 0)
+        self.mainHBox.pack_start(self.dataVBox, True, True, 0)
 
         self.display_grid()
 
-        self.add(self.mainHbox)
+        self.add(self.mainHBox)
         self.current_piece = None 
         self.show_all()
 
@@ -276,24 +255,7 @@ class GameGUI(Gtk.Window, Game):
             self.highlight_cell(row, col)
             self.move_data["from_row"] = row
             self.move_data["from_col"] = col
-        else:
-            pos = self.get_widget_position(widget)
-            if pos is None:
-                return
-            new_row, new_col = pos
-            if not self.player_move(
-                self.grid_numerotation_to_bit(
-                    self.move_data["from_row"], self.move_data["from_col"]
-                ),
-                self.grid_numerotation_to_bit(new_row, new_col),
-            ):
-                self.current_piece.get_style_context().remove_class("selected-cell")
-                self.clear_data()
-                return
-
-            self.refresh_display()
-            self.clear_data()
-
+        
         #Second click
         else:                        
             new_row, new_col = self.get_widget_position(widget)
@@ -349,21 +311,10 @@ class GameGUI(Gtk.Window, Game):
 
     def highlight_cell(self, row: int, col: int):
         """
-        Highlights the selected cell.
+        Highlight a cell
         """
-        self.current_piece.get_style_context().add_class("selected-cell")
-        capture_moves = self.Board.get_longest_capture_paths(
-            self.current_player.color, self.grid_numerotation_to_bit(row, col)
-        )
-        moves = self.Board.all_valid_moves(
-            self.current_player.color, self.grid_numerotation_to_bit(row, col)
-        )
+        self.current_piece.get_style_context().add_class("selected-cell")        
 
-        display_moves = (
-            [pos for path in capture_moves for pos in path[1:]]
-            if capture_moves
-            else moves
-        )
        
         legal_moves = self.Board.legal_moves(self.current_player.color)
         display_moves = []
@@ -379,12 +330,14 @@ class GameGUI(Gtk.Window, Game):
 
         for move in display_moves:
             if isinstance(move, tuple):
-                move = move[1]
+                move = move[1] 
 
             to_pos = self.Board.manoury_to_bit_position(int(move))
             to_row, to_col = self.bit_to_grid_numerotation(to_pos)
+
             cell = self.grid.get_child_at(to_col, to_row)
             cell.get_style_context().add_class("move-option")
+
 
     def remove_highlight(self):
         """
@@ -539,7 +492,7 @@ class GameGUI(Gtk.Window, Game):
         vbox_main.set_hexpand(True)
         vbox_main.set_vexpand(True)
         vbox_main.pack_start(menubar, False, False, 0)
-        vbox_main.pack_start(self.hbox, True, True, 0)
+        vbox_main.pack_start(self.mainHBox, True, True, 0)
 
         self.add(vbox_main)
 
@@ -580,9 +533,9 @@ class GameGUI(Gtk.Window, Game):
 
     def handle_end_game(self, message: str):
         self.disable_click_on_grid = True
-        for child in self.dataVbox.get_children():
+        for child in self.dataVBox.get_children():
             child.destroy()
-        self.dataVbox.pack_start(self.label_end_game, True, True, 0)
+        self.dataVBox.pack_start(self.label_end_game, True, True, 0)
         self.label_end_game.set_markup(f'<b><span font="40">GAME OVER</span> \n{message}</b>')
         self.label_end_game.show_all()
 

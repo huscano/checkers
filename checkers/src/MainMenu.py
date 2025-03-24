@@ -45,18 +45,19 @@ class MainMenu(Gtk.Window):
         """
         Gtk.main()
 
-    def on_new_game_clicked(self, widget):
+    def on_new_game_clicked(self, widget: Gtk.Widget):
         self.hide()
         game = GameGUI(8,False,0,False, None)
-        self.on_quit_clicked()
+        self.destroy()
+        Gtk.main_quit()
         game.run()
         
 
-    def on_load_game_clicked(self, widget):
+    def on_load_game_clicked(self, widget: Gtk.Widget):
         print("Load Game clicked")
         # Here you would implement the logic to load a game
 
-    def on_help_clicked(self, widget):
+    def on_help_clicked(self, widget: Gtk.Widget):
         print("Help clicked")
         # Here you would show the help information
 
@@ -64,7 +65,7 @@ class MainMenu(Gtk.Window):
         print("Settings clicked")
         # Here you would show the settings window
 
-    def on_quit_clicked(self, widget):
+    def on_quit_clicked(self, widget: Gtk.Widget):
         self.destroy()
         Gtk.main_quit()
 
