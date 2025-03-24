@@ -496,20 +496,25 @@ class GameGUI(Gtk.Window, Game):
             return    
         
     def on_draw_clicked(self, widget: Gtk.Widget):
-        text = 'Player {}'
+        text = f"\n Player {self.current_player.color} want a draw"
         dialog = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
             message_type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.YES_NO,
-            text="Player {}"
+            text=text
         )
-        dialog.format_secondary_text("Do you want to resign ?")
+        if self.current_player.color=="white":
+            opponent= "black"
+        else:
+            opponent = 'white'
+
+        dialog.format_secondary_text(f'Player {opponent} do you want to accept draw ?')
         response = dialog.run()
         dialog.destroy()
 
         if response == Gtk.ResponseType.YES:
-            self.handle_end_game(f"\nPlayer {self.current_player.color} loses by resignation\n")
+            self.handle_end_game(f"Draw")
             return    
     
     def on_destroy(self, widget: Gtk.Widget):
