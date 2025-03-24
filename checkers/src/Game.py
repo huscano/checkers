@@ -393,7 +393,7 @@ class Game:
             return True        
         
         elif self.threefold_repetition():
-            cur_color_player = self.current_player.color()
+            cur_color_player = self.current_player.color
             self.handle_end_game(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
             return True
         
