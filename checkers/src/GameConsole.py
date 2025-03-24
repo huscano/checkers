@@ -89,8 +89,8 @@ class GameConsole(Game):
                 self.Board.display_board()
                 if self.blitz:
                     self.current_player.print_timer()
-                if self.check_end_game():
-                    self.handle_end_game()
+            if self.check_end_game():
+                self.handle_end_game()
                     
         elif command == "s":
             filename = input("Enter the name of the save file: ")
