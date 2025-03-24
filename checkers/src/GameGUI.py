@@ -460,10 +460,10 @@ class GameGUI(Gtk.Window, Game):
         seconds = seconds % 60
 
         if self.current_player.color == "white":
-            self.label_blitz_white.set_text("White time :" + str(self.current_player.timer))
+            self.label_blitz_white.set_text("White time : " + str(int(minutes)) + " : " + str(int(seconds)))
 
         if self.current_player.color == "black":
-            self.label_blitz_black.set_text("Black time :" + str(self.current_player.timer))
+            self.label_blitz_black.set_text("Black time : " + str(int(minutes)) + " : " + str(int(seconds)))
 
         return True
     
