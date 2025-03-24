@@ -7,7 +7,7 @@ import os
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
-from gi.repository import Gtk, Gdk, GdkPixbuf
+from gi.repository import Gtk, Gdk, GLib
 
 
 
@@ -54,6 +54,7 @@ class GameGUI(Gtk.Window, Game):
 
         self.buttonHbox = Gtk.Box(spacing=5)
 
+
         self.undo_button = Gtk.Button(label="Undo")
         self.undo_button.set_size_request(70, 70)
         self.undo_button.connect("clicked", self.on_undo_clicked)
@@ -80,10 +81,36 @@ class GameGUI(Gtk.Window, Game):
 
         self.label_end_game = Gtk.Label()
 
+        if self.blitz:
+            self.chrono = os.path.join(os.path.dirname(__file__), "../assets/chrono.png")
+            self.chronoImgBlack = Gtk.Image.new_from_file(self.chrono) 
+            self.chronoImgWhite = Gtk.Image.new_from_file(self.chrono) 
+
+            self.blitzVbox = Gtk.Box(spacing=5, orientation=Gtk.Orientation.VERTICAL)
+
+            self.blitzHboxWhite = Gtk.Box(spacing=1)
+            self.blitzHboxBlack = Gtk.Box(spacing=1)
+                
+            self.label_blitz_white = Gtk.Label(label="White time :")
+            self.label_blitz_black = Gtk.Label(label="Black time : ")
+            
+            self.blitzHboxWhite.pack_start(self.chronoImgWhite, False, False, 0)
+            self.blitzHboxWhite.pack_start(self.label_blitz_white, False, False, 0)
+
+            self.blitzHboxBlack.pack_start(self.chronoImgBlack, False, False, 0)
+            self.blitzHboxBlack.pack_start(self.label_blitz_black, False, False, 0)
+
+
+            self.blitzVbox.pack_start(self.blitzHboxWhite, False, False, 0)
+            self.blitzVbox.pack_start(self.blitzHboxBlack, False, False, 0)
+            self.dataVbox.pack_start(self.blitzVbox, True, True, 0)
+
+            GLib.timeout_add(1000, self.update_timer) 
+            
+
         self.dataVbox.pack_start(self.label_player_turn, True, True, 0)
         self.dataVbox.pack_start(self.label_history, True, True, 0)
         self.dataVbox.pack_start(self.buttonHbox, False, False, 0)
-
         self.grid = Gtk.Grid() 
 
         self.mainHbox.pack_start(self.grid, True, True, 0)
@@ -94,6 +121,8 @@ class GameGUI(Gtk.Window, Game):
         self.add(self.mainHbox)
         self.current_piece = None 
 
+        
+
 
         self.show_all()
 
@@ -101,7 +130,10 @@ class GameGUI(Gtk.Window, Game):
         """
         Use to show the graphic window
         """
+        if self.blitz:
+            self.current_player.start_timer()
         Gtk.main()
+        
 
 
     def display_grid(self):
@@ -420,5 +452,14 @@ class GameGUI(Gtk.Window, Game):
         self.dataVbox.pack_start(self.label_end_game, True, True, 0)
         self.label_end_game.set_markup(f'<b><span font="40">GAME OVER</span> \n{message}</b>')
         self.label_end_game.show_all()
+
+    def update_timer(self):
+        if self.current_player.color == "white":
+            self.label_blitz_white.set_text("White time :" + str(self.current_player.timer))
+
+        if self.current_player.color == "black":
+            self.label_blitz_black.set_text("Black time :" + str(self.current_player.timer))
+
+        return True
 
         
