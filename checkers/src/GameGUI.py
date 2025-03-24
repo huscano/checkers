@@ -16,7 +16,10 @@ class GameGUI(Gtk.Window, Game):
         Game.__init__(self, size, blitz_mode, timer, ai_mode, ai_color)
         Gtk.Window.__init__(self, title="Checkers Game")
 
+        self.set_default_size(1200, 800)
         self.move_data = {"from_row": None, "from_col": None}
+        self.set_position(Gtk.WindowPosition.CENTER)
+
 
         # Load CSS for styling
         css_provider = Gtk.CssProvider()
