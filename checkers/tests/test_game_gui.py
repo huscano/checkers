@@ -121,4 +121,4 @@ def test_blitz_mode(mock_timeout_add, game_gui_blitz):
 
     assert game_gui_blitz.blitzHboxWhite in game_gui_blitz.blitzVbox.get_children()
     assert game_gui_blitz.blitzHboxBlack in game_gui_blitz.blitzVbox.get_children()
-    assert game_gui_blitz.blitzVbox in game_gui_blitz.dataVbox.get_children()
+    assert game_gui_blitz.blitzVbox in game_gui_blitz.dataVBox.get_children()

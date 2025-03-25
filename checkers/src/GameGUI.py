@@ -1,31 +1,29 @@
 from typing import Optional, Tuple
-
-from .Game import Game
-from .Board import Board
 import gi
 import os
+from .Game import Game
 
 gi.require_version("Gtk", "3.0")
-gi.require_version("Gdk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
 
-
-
 class GameGUI(Gtk.Window, Game):
-    
-    def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
+
+    def __init__(
+        self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str
+    ):
         Game.__init__(self, size, blitz_mode, timer, ai_mode, ai_color)
         Gtk.Window.__init__(self, title="Checkers Game")
 
-        self.move_data = {
-            "from_row": None,
-            "from_col": None
-        }
+        #self.set_default_size(1050, 100)
+        self.move_data = {"from_row": None, "from_col": None}
+        self.set_position(Gtk.WindowPosition.CENTER)
 
         self.disable_click_on_grid = True
 
+        # Load CSS for styling
         css_provider = Gtk.CssProvider()
-        css_provider.load_from_data(b"""
+        css_provider.load_from_data(
+            b"""
             .white-cell { background-color: #ececec; }
             .black-cell { background-color: #323232; }
             .selected-cell { background-color: #FFD700; }
@@ -34,26 +32,40 @@ class GameGUI(Gtk.Window, Game):
             button:hover {
                 background: shade(@theme_bg_color, 0.9);
             }
-        """)
+        """
+        )
 
-        self.white_pawn_img = os.path.join(os.path.dirname(__file__), "../assets/white_pawn.png")
-        self.black_pawn_img = os.path.join(os.path.dirname(__file__), "../assets/black_pawn.png")
-        self.white_queen_img = os.path.join(os.path.dirname(__file__), "../assets/white_queen.png")
-        self.black_queen_img = os.path.join(os.path.dirname(__file__), "../assets/black_queen.png")
+        # Paths to piece images
+        self.white_pawn_img = os.path.join(
+            os.path.dirname(__file__), "../assets/white_pawn.png"
+        )
+        self.black_pawn_img = os.path.join(
+            os.path.dirname(__file__), "../assets/black_pawn.png"
+        )
+        self.white_queen_img = os.path.join(
+            os.path.dirname(__file__), "../assets/white_queen.png"
+        )
+        self.black_queen_img = os.path.join(
+            os.path.dirname(__file__), "../assets/black_queen.png"
+        )
 
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(),
             css_provider,
-            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
 
-        self.mainHbox = Gtk.Box(spacing=10)
+        # Main horizontal container (for board and sidebar)
+        self.mainHBox = Gtk.Box(spacing=10)
+        self.mainHBox.set_hexpand(True)
+        self.mainHBox.set_vexpand(True)
 
-        self.dataVbox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
-        self.dataVbox.set_size_request(400, 100)
+        # Sidebar (information, buttons, etc.)
+        self.dataVBox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
+        self.dataVBox.set_hexpand(True)
+        self.dataVBox.set_vexpand(True)
 
         self.buttonHbox = Gtk.Box(spacing=5)
-
 
         self.undo_button = Gtk.Button(label="Undo")
         self.undo_button.set_size_request(70, 70)
@@ -71,27 +83,35 @@ class GameGUI(Gtk.Window, Game):
         self.draw_button.set_size_request(70, 70)
         self.draw_button.connect("clicked", self.on_draw_clicked)
 
-
         self.buttonHbox.pack_start(self.undo_button, False, False, 0)
-
         self.buttonHbox.pack_start(self.redo_button, False, False, 0)
-
         self.buttonHbox.pack_start(self.resign_button, False, False, 0)
-        
         self.buttonHbox.pack_start(self.draw_button, False, False, 0)
 
         self.connect("destroy", self.on_destroy)
 
         self.label_player_turn = Gtk.Label()
-        self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
+        self.label_player_turn.set_markup(f"<b>Player Turn : </b>  {self.current_player.color}")
         self.label_player_turn.set_xalign(0.1)
-        self.label_player_turn.set_yalign(0.1)     
+        self.label_player_turn.set_yalign(0.1)
+        self.label_player_turn.set_hexpand(True)    
 
         self.label_history = Gtk.Label()
-        self.label_history.set_markup(f'<b>Game History : </b> \n')
+        self.label_history.set_markup(f"<b>Game History : </b> \n")
         self.label_history.set_xalign(0.1)
         self.label_history.set_yalign(0.1)
+        self.label_history.set_hexpand(True)
+        self.label_history.set_line_wrap(True)
 
+        # Create board grid
+        self.grid = Gtk.Grid()
+        self.grid.set_hexpand(True)
+        self.grid.set_vexpand(True)
+
+        # Create responsive menu bar
+        self.create_menu()
+
+        self.current_piece = None
         self.label_end_game = Gtk.Label()
 
         if self.blitz:
@@ -116,128 +136,118 @@ class GameGUI(Gtk.Window, Game):
 
             self.blitzVbox.pack_start(self.blitzHboxWhite, False, False, 0)
             self.blitzVbox.pack_start(self.blitzHboxBlack, False, False, 0)
-            self.dataVbox.pack_start(self.blitzVbox, True, True, 0)
+            self.dataVBox.pack_start(self.blitzVbox, True, True, 0)
 
             GLib.timeout_add(1000, self.update_timer) 
             
 
-        self.dataVbox.pack_start(self.label_player_turn, True, True, 0)
-        self.dataVbox.pack_start(self.label_history, True, True, 0)
-        self.dataVbox.pack_start(self.buttonHbox, False, False, 0)
+        self.dataVBox.pack_start(self.label_player_turn, True, True, 0)
+        self.dataVBox.pack_start(self.label_history, True, True, 0)
+        self.dataVBox.pack_start(self.buttonHbox, False, False, 0)
         self.grid = Gtk.Grid() 
 
-        self.mainHbox.pack_start(self.grid, True, True, 0)
-        self.mainHbox.pack_start(self.dataVbox, True, True, 0)
+        self.mainHBox.pack_start(self.grid, True, True, 0)
+        self.mainHBox.pack_start(self.dataVBox, True, True, 0)
 
         self.display_grid()
 
-        self.add(self.mainHbox)
+        self.add(self.mainHBox)
         self.current_piece = None 
-
-        
-
-
         self.show_all()
 
     def run(self):
         """
-        Use to show the graphic window
+        Displays the GUI window
         """
         if self.blitz:
             self.current_player.start_timer()
         Gtk.main()
         
 
-
     def display_grid(self):
         """
-        Display the grid depending on the current game state
+        Displays the grid based on the game state
         """
         self.disable_click_on_grid = False
         cell_size = 60
 
         for row in range(self.Board.size):
             for col in range(self.Board.size):
-
-                event_box = Gtk.EventBox() 
+                event_box = Gtk.EventBox()
                 event_box.set_size_request(cell_size, cell_size)
+                event_box.set_hexpand(True)
+                event_box.set_vexpand(True)
 
                 if (row + col) % 2 == 0:
                     event_box.get_style_context().add_class("white-cell")
                 else:
                     event_box.get_style_context().add_class("black-cell")
-                      
-                event_box.add_events(Gdk.EventMask.BUTTON_RELEASE_MASK)
-                event_box.connect("button-release-event", self.on_cell_clicked)                            
 
-                self.grid.attach(event_box, col, row, 1, 1)  
+                event_box.add_events(Gdk.EventMask.BUTTON_RELEASE_MASK)
+                event_box.connect("button-release-event", self.on_cell_clicked)
+                self.grid.attach(event_box, col, row, 1, 1)
 
         self.display_piece()
 
-    def display_piece(self):  
+    def display_piece(self):
         """
-        Display pieces by reading bitboards, each pieces are symbolized using an image
-        """ 
-        bitboard_white_pawn = format(self.Board.white_pawns, f'0{self.Board.size*self.Board.size}b') 
-        bitboard_black_pawn = format(self.Board.black_pawns, f'0{self.Board.size*self.Board.size}b') 
-        bitboard_white_queen = format(self.Board.white_queens, f'0{self.Board.size*self.Board.size}b') 
-        bitboard_black_queen = format(self.Board.black_queens, f'0{self.Board.size*self.Board.size}b') 
+        Displays pieces based on bitboards, each piece is shown as an image
+        """
+        bitboard_white_pawn = format(
+            self.Board.white_pawns, f"0{self.Board.size*self.Board.size}b"
+        )
+        bitboard_black_pawn = format(
+            self.Board.black_pawns, f"0{self.Board.size*self.Board.size}b"
+        )
+        bitboard_white_queen = format(
+            self.Board.white_queens, f"0{self.Board.size*self.Board.size}b"
+        )
+        bitboard_black_queen = format(
+            self.Board.black_queens, f"0{self.Board.size*self.Board.size}b"
+        )
 
-        for i in range(self.Board.size*self.Board.size):
+        for i in range(self.Board.size * self.Board.size):
             row = i // self.Board.size
             col = i % self.Board.size
             child = self.grid.get_child_at(col, row)
-            
-            
-            if bitboard_white_pawn[i] == '1': 
-                image = Gtk.Image.new_from_file(self.white_pawn_img)  
+
+            if bitboard_white_pawn[i] == "1":
+                image = Gtk.Image.new_from_file(self.white_pawn_img)
                 child.add(image)
 
-            if bitboard_black_pawn[i] == '1':    
+            if bitboard_black_pawn[i] == "1":
                 image = Gtk.Image.new_from_file(self.black_pawn_img)
                 child.add(image)
-            
-            if bitboard_white_queen[i] == '1':       
-                image = Gtk.Image.new_from_file(self.white_queen_img)                   
+
+            if bitboard_white_queen[i] == "1":
+                image = Gtk.Image.new_from_file(self.white_queen_img)
                 child.add(image)
-            
-            if bitboard_black_queen[i] == '1':
-                image = Gtk.Image.new_from_file(self.black_queen_img)                         
+
+            if bitboard_black_queen[i] == "1":
+                image = Gtk.Image.new_from_file(self.black_queen_img)
                 child.add(image)
-    
-    
+
     def get_widget_position(self, widget: Gtk.Widget) -> Optional[Tuple[int, int]]:
         """
-        Recherche la position (row, col) d'un widget dans la grille.
-
-        :param widget: Le widget dont on veut connaître la position.
-        :type widget: Gtk.Widget
-        :return: Un tuple (row, col) si trouvé, sinon None.
-        :rtype: Tuple[int, int] | None
+        Finds the (row, col) position of a widget in the grid.
         """
         for row in range(self.Board.size):
             for col in range(self.Board.size):
-
                 cell = self.grid.get_child_at(col, row)
                 if cell == widget:
                     return row, col
-
         return None
 
     def on_cell_clicked(self, widget: Gtk.Widget, event: Gdk.EventButton):
         """
-        Handle the click event on a cell
-
-        :param widget: The widget that was clicked
-        :type widget: Gtk.Widget
-
-        :param event: The event that occurred
-        :type event: Gdk.EventButton
+        Handles a cell click.
         """
-        #First click
         if self.current_piece is None:
             self.current_piece = widget
-            row, col = self.get_widget_position(widget)
+            pos = self.get_widget_position(widget)
+            if pos is None:
+                return
+            row, col = pos
             if not self.does_belong_to_current_player(row, col):
                 self.clear_data()
                 return
@@ -245,7 +255,7 @@ class GameGUI(Gtk.Window, Game):
             self.highlight_cell(row, col)
             self.move_data["from_row"] = row
             self.move_data["from_col"] = col
-
+        
         #Second click
         else:                        
             new_row, new_col = self.get_widget_position(widget)
@@ -267,38 +277,38 @@ class GameGUI(Gtk.Window, Game):
             self.clear_data()  
 
             self.check_end_game()
-                          
+
 
     def clear_data(self):
         """
-        Clear the data of the current piece, put current_piece to None and move_data to None
+        Resets the selected piece data.
         """
         self.current_piece = None
         self.move_data["from_row"] = None
         self.move_data["from_col"] = None
 
-    def refresh_display(self):        
+    def refresh_display(self):
         """
-        This function delete all piece on the board and called display_piece to display them again. 
-        Use to refresh the board depending on bitboard
+        Refreshes the board by clearing and redrawing pieces.
         """
         for row in range(self.Board.size):
             for col in range(self.Board.size):
                 cell = self.grid.get_child_at(col, row)
-                
-                children = cell.get_children()
-                for child in children:
-                    if isinstance(child, Gtk.Image): 
+                for child in cell.get_children():
+                    if isinstance(child, Gtk.Image):
                         cell.remove(child)
-        
+
         self.display_piece()
         self.remove_highlight()
         self.handle_history()
+        self.label_player_turn.set_markup(
+            f"<b>Player Turn : </b>  {self.current_player.color}"
+        )
+        self.show_all()
+
         self.label_player_turn.set_markup(f'<b>Player Turn : </b>  {self.current_player.color}')
         self.show_all() 
 
-        
-            
     def highlight_cell(self, row: int, col: int):
         """
         Highlight a cell
@@ -328,9 +338,10 @@ class GameGUI(Gtk.Window, Game):
             cell = self.grid.get_child_at(to_col, to_row)
             cell.get_style_context().add_class("move-option")
 
-    def remove_highlight(self): 
+
+    def remove_highlight(self):
         """
-        Remove the highlight from all cells
+        Removes highlights from all cells.
         """
         for row in range(self.Board.size):
             for col in range(self.Board.size):
@@ -341,135 +352,190 @@ class GameGUI(Gtk.Window, Game):
 
     def does_belong_to_current_player(self, row: int, col: int) -> bool:
         """
-        Check if the case 'bit_position' is occupied by the current player.
-        :param row: The row of the case to check
-        :type row: int
-
-        :param col: The col of the case to check
-        :type col: int
-
-        :return: True if the case is occupied by the current player, False otherwise
-        :rtype: bool
+        Checks if the piece at the given position belongs to the current player.
         """
         bit_position = self.grid_numerotation_to_bit(row, col)
         if self.current_player.color == "white":
             ally = self.Board.white_pawns | self.Board.white_queens
         else:
             ally = self.Board.black_pawns | self.Board.black_queens
-        return ((ally & (1 << bit_position)) != 0)
+        return (ally & (1 << bit_position)) != 0
 
-
-    def grid_numerotation_to_bit(self, row: int, col:int)->int:
+    def grid_numerotation_to_bit(self, row: int, col: int) -> int:
         """
-        Convert a given row and col in manoury notation
-
-        :param row: a row from the board
-        :type row: int
-
-        :param col: a col from the board
-        :type col: int
-
+        Converts (row, col) to Manoury notation bit index.
         """
-        return (self.Board.size * self.Board.size -1) - ((row * self.Board.size) + col )
-    
-    def bit_to_grid_numerotation(self, bit: int)->Tuple[int, int]:
-        """
-        Convert a given bit in manoury notation
-        :param bit: a bit from the board
-        :type bit: int
+        return (self.Board.size * self.Board.size - 1) - ((row * self.Board.size) + col)
 
-        :return: a tuple (row, col)
-        :rtype: Tuple[int, int]
+    def bit_to_grid_numerotation(self, bit: int) -> Tuple[int, int]:
+        """
+        Converts a bit index to (row, col) according to Manoury notation.
         """
         row = (self.Board.size * self.Board.size - 1 - bit) // self.Board.size
         col = (self.Board.size * self.Board.size - 1 - bit) % self.Board.size
         return row, col
-    
+
     def handle_error(self, message: str):
         """
-        Display an error message in the label_error
-        :param message: The error message to display
-        :type message: str
+        Displays an error message in a popup.
         """
         self.display_error_popup(message)
         self.refresh_display()
 
     def display_error_popup(self, message: str):
         """
-        Display a popup dialog with an error message
-        
-        :param message: The error message to display
-        :type message: str
+        Shows a popup window with an error message.
         """
         dialog = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
             message_type=Gtk.MessageType.ERROR,
             buttons=Gtk.ButtonsType.OK,
-            text="Error"
+            text="Error",
         )
-        dialog.format_secondary_markup(f'<span foreground="red"><b>❌ {message}</b></span>')
-
+        dialog.format_secondary_markup(
+            f'<span foreground="red"><b>❌ {message}</b></span>'
+        )
         dialog.run()
         dialog.destroy()
-        
+
     def handle_history(self):
         """
-        Display the game historical moves in the label_history
+        Displays the move history in the dedicated label.
         """
         string_history = ""
         for move in self.historical:
             string_history += move + "\n"
-
-        self.label_history.set_markup(f'<b>Game History : </b> \n {string_history}')
+        self.label_history.set_markup(f"<b>Game History : </b> \n {string_history}")
         self.label_history.show_all()
-    
+
     def on_undo_clicked(self, widget: Gtk.Widget):
         """
-        Handle the undo button click event
+        Handles the Undo button event.
         """
         dialog = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
             message_type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.YES_NO,
-            text="Confirm Undo"
+            text="Confirm Undo",
         )
         dialog.format_secondary_text("Are you sure you want to undo your last move?")
         response = dialog.run()
         dialog.destroy()
-
         if response != Gtk.ResponseType.YES:
             return
         self.undo()
         self.refresh_display()
 
-
     def on_redo_clicked(self, widget: Gtk.Widget):
         """
-        Handle the redo button click event
+        Handles the Redo button event.
         """
         dialog = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
             message_type=Gtk.MessageType.QUESTION,
             buttons=Gtk.ButtonsType.YES_NO,
-            text="Confirm Redo"
+            text="Confirm Redo",
         )
         dialog.format_secondary_text("Are you sure you want to redo your last move?")
         response = dialog.run()
         dialog.destroy()
-
         if response != Gtk.ResponseType.YES:
             return
         self.redo()
         self.refresh_display()
 
+    def create_menu(self):
+        """
+        Creates the menu bar with 'New Game', 'Load Game', 'Save Game', 'Quit', 'Help', and 'Settings'
+        """
+        menubar = Gtk.MenuBar()
+
+        file_menu = Gtk.Menu()
+        file_item = Gtk.MenuItem(label="File")
+        file_item.set_submenu(file_menu)
+
+        new_game_item = Gtk.MenuItem(label="New Game")
+        new_game_item.connect("activate", self.on_new_game)
+        file_menu.append(new_game_item)
+
+        load_game_item = Gtk.MenuItem(label="Load Game")
+        load_game_item.connect("activate", self.on_load_game)
+        file_menu.append(load_game_item)
+
+        save_game_item = Gtk.MenuItem(label="Save Game")
+        save_game_item.connect("activate", self.on_save_game)
+        file_menu.append(save_game_item)
+
+        quit_item = Gtk.MenuItem(label="Quit")
+        quit_item.connect("activate", Gtk.main_quit)
+        file_menu.append(quit_item)
+
+        help_menu = Gtk.Menu()
+        help_item = Gtk.MenuItem(label="Help")
+        help_item.set_submenu(help_menu)
+
+        help_content_item = Gtk.MenuItem(label="Help")
+        help_content_item.connect("activate", self.on_help)
+        help_menu.append(help_content_item)
+
+        settings_item = Gtk.MenuItem(label="Settings")
+        settings_item.connect("activate", self.on_settings)
+        help_menu.append(settings_item)
+
+        menubar.append(file_item)
+        menubar.append(help_item)
+
+        vbox_main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        vbox_main.set_hexpand(True)
+        vbox_main.set_vexpand(True)
+        vbox_main.pack_start(menubar, False, False, 0)
+        vbox_main.pack_start(self.mainHBox, True, True, 0)
+
+        self.add(vbox_main)
+
+    def on_new_game(self, widget: Gtk.Widget):
+        """
+        Handles the 'New Game' event
+        """
+        # Implement new game logic here
+        pass
+
+    def on_load_game(self, widget: Gtk.Widget):
+        """
+        Handles the 'Load Game' event
+        """
+        # Implement load game logic here
+        pass
+
+    def on_save_game(self, widget: Gtk.Widget):
+        """
+        Handles the 'Save Game' event
+        """
+        # Implement save game logic here
+        pass
+
+    def on_help(self, widget: Gtk.Widget):
+        """
+        Handles the 'Help' event
+        """
+        # Implement help dialog logic here
+        pass
+
+    def on_settings(self, widget: Gtk.Widget):
+        """
+        Handles the 'Settings' event
+        """
+        # Implement settings dialog logic here
+        pass
+
     def handle_end_game(self, message: str):
         self.disable_click_on_grid = True
-        for child in self.dataVbox.get_children():
+        for child in self.dataVBox.get_children():
             child.destroy()
-        self.dataVbox.pack_start(self.label_end_game, True, True, 0)
+        self.dataVBox.pack_start(self.label_end_game, True, True, 0)
         self.label_end_game.set_markup(f'<b><span font="40">GAME OVER</span> \n{message}</b>')
         self.label_end_game.show_all()
 
@@ -529,5 +595,3 @@ class GameGUI(Gtk.Window, Game):
             self.current_player.end_timer()
         Gtk.main_quit()
         exit()
-
-        

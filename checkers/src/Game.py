@@ -115,7 +115,7 @@ class Game:
                 self.switch_player()
                 return True
 
-        self.handle_error("Invalid move, you can check the legal moves with the command 'legal'")
+        self.handle_error("Invalid move")
         return False
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
