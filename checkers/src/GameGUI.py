@@ -62,31 +62,9 @@ class GameGUI(Gtk.Window, Game):
 
         # Sidebar (information, buttons, etc.)
         self.dataVBox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
+        self.dataVBox.set_size_request(200, 400)
         self.dataVBox.set_hexpand(True)
         self.dataVBox.set_vexpand(True)
-
-        self.buttonHbox = Gtk.Box(spacing=5)
-
-        self.undo_button = Gtk.Button(label="Undo")
-        self.undo_button.set_size_request(70, 70)
-        self.undo_button.connect("clicked", self.on_undo_clicked)
-
-        self.redo_button = Gtk.Button(label="Redo")
-        self.redo_button.set_size_request(70, 70)
-        self.redo_button.connect("clicked", self.on_redo_clicked)
-
-        self.resign_button = Gtk.Button(label="Resign")
-        self.resign_button.set_size_request(70, 70)
-        self.resign_button.connect("clicked", self.on_resign_clicked)
-
-        self.draw_button = Gtk.Button(label="Draw")
-        self.draw_button.set_size_request(70, 70)
-        self.draw_button.connect("clicked", self.on_draw_clicked)
-
-        self.buttonHbox.pack_start(self.undo_button, False, False, 0)
-        self.buttonHbox.pack_start(self.redo_button, False, False, 0)
-        self.buttonHbox.pack_start(self.resign_button, False, False, 0)
-        self.buttonHbox.pack_start(self.draw_button, False, False, 0)
 
         self.connect("destroy", self.on_destroy)
 
@@ -143,7 +121,6 @@ class GameGUI(Gtk.Window, Game):
 
         self.dataVBox.pack_start(self.label_player_turn, True, True, 0)
         self.dataVBox.pack_start(self.label_history, True, True, 0)
-        self.dataVBox.pack_start(self.buttonHbox, False, False, 0)
         self.grid = Gtk.Grid() 
 
         self.mainHBox.pack_start(self.grid, True, True, 0)
@@ -169,6 +146,7 @@ class GameGUI(Gtk.Window, Game):
         Displays the grid based on the game state
         """
         self.disable_click_on_grid = False
+        self.game_menu.set_sensitive(True)
         cell_size = 60
 
         for row in range(self.Board.size):
@@ -242,6 +220,10 @@ class GameGUI(Gtk.Window, Game):
         """
         Handles a cell click.
         """
+        if self.disable_click_on_grid:
+            return
+
+
         if self.current_piece is None:
             self.current_piece = widget
             pos = self.get_widget_position(widget)
@@ -485,8 +467,35 @@ class GameGUI(Gtk.Window, Game):
         settings_item.connect("activate", self.on_settings)
         help_menu.append(settings_item)
 
+
+        #Game Menu
+        self.game_menu = Gtk.Menu()
+        game_item = Gtk.MenuItem(label="Game")
+        game_item.set_submenu(self.game_menu)
+
+        undo_item = Gtk.MenuItem(label="Undo")
+        undo_item.connect("activate", self.on_undo_clicked)
+        self.game_menu.append(undo_item)
+
+        redo_item = Gtk.MenuItem(label="Redo")
+        redo_item.connect("activate", self.on_redo_clicked)
+        self.game_menu.append(redo_item)
+
+        hint_item = Gtk.MenuItem(label="Hint")
+        hint_item.connect("activate", self.on_hint_clicked)
+        self.game_menu.append(hint_item)
+
+        draw_item = Gtk.MenuItem(label="Draw")
+        draw_item.connect("activate", self.on_draw_clicked)
+        self.game_menu.append(draw_item)
+
+        resign_item = Gtk.MenuItem(label="Resign")
+        resign_item.connect("activate", self.on_resign_clicked)
+        self.game_menu.append(resign_item)
+
         menubar.append(file_item)
         menubar.append(help_item)
+        menubar.append(game_item)
 
         vbox_main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         vbox_main.set_hexpand(True)
@@ -533,6 +542,8 @@ class GameGUI(Gtk.Window, Game):
 
     def handle_end_game(self, message: str):
         self.disable_click_on_grid = True
+        self.game_menu.set_sensitive(False)
+
         for child in self.dataVBox.get_children():
             child.destroy()
         self.dataVBox.pack_start(self.label_end_game, True, True, 0)
@@ -595,3 +606,7 @@ class GameGUI(Gtk.Window, Game):
             self.current_player.end_timer()
         Gtk.main_quit()
         exit()
+
+    def on_hint_clicked(self, widget: Gtk.Widget):
+        #TODO implement hint
+        pass

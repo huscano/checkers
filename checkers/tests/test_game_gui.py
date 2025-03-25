@@ -33,19 +33,6 @@ def test_refresh_display(game_gui):
         game_gui.refresh_display()
         mock_display_piece.assert_called_once()
 
-def test_button_clicks(game_gui):
-    """Test button click handlers"""
-    with patch.object(game_gui, 'undo') as mock_undo, \
-         patch.object(Gtk.MessageDialog, 'run', return_value=Gtk.ResponseType.YES):
-        game_gui.on_undo_clicked(None)
-        mock_undo.assert_called_once()
-    
-    with patch.object(game_gui, 'redo') as mock_redo, \
-         patch.object(Gtk.MessageDialog, 'run', return_value=Gtk.ResponseType.YES):
-        game_gui.on_redo_clicked(None)
-        mock_redo.assert_called_once()
-
-
 def test_on_cell_clicked(game_gui):
     """Test la logique de sélection et de mouvement des pièces"""
     first_cell = game_gui.grid.get_child_at(5, 6)  # Choisir une cellule au hasard
@@ -122,3 +109,73 @@ def test_blitz_mode(mock_timeout_add, game_gui_blitz):
     assert game_gui_blitz.blitzHboxWhite in game_gui_blitz.blitzVbox.get_children()
     assert game_gui_blitz.blitzHboxBlack in game_gui_blitz.blitzVbox.get_children()
     assert game_gui_blitz.blitzVbox in game_gui_blitz.dataVBox.get_children()
+
+def test_update_timer(game_gui_blitz):
+    """Test de la mise à jour du timer en mode Blitz."""
+    
+    class MockPlayer:
+        def __init__(self, color, timer):
+            self.color = color
+            self.timer = timer
+
+    game_gui_blitz.current_player = MockPlayer("white", 2)  # 2 minutes
+    game_gui_blitz.update_timer()
+    assert game_gui_blitz.label_blitz_white.get_text() == "White time : 2 : 0"
+
+    game_gui_blitz.current_player = MockPlayer("black", 1.5)  # 1 min 30
+    game_gui_blitz.update_timer()
+    assert game_gui_blitz.label_blitz_black.get_text() == "Black time : 1 : 30"
+
+def test_on_draw_clicked(game_gui):
+    """Test si la demande de match nul affiche correctement la boîte de dialogue et appelle handle_end_game en cas d'accord."""
+    with patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.YES) as mock_run, \
+         patch.object(Gtk.MessageDialog, "destroy") as mock_destroy, \
+         patch.object(game_gui, "handle_end_game") as mock_handle_end_game:
+        
+        game_gui.on_draw_clicked(None)
+        
+        mock_run.assert_called_once()
+        mock_destroy.assert_called_once()
+        mock_handle_end_game.assert_called_once_with("Draw")
+
+def test_on_resign_clicked(game_gui):
+    """Test si la démission affiche correctement la boîte de dialogue et appelle handle_end_game en cas d'accord."""
+    with patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.YES) as mock_run, \
+         patch.object(Gtk.MessageDialog, "destroy") as mock_destroy, \
+         patch.object(game_gui, "handle_end_game") as mock_handle_end_game:
+        
+        game_gui.on_resign_clicked(None)
+        
+        mock_run.assert_called_once()
+        mock_destroy.assert_called_once()
+        mock_handle_end_game.assert_called_once_with("\nPlayer " + game_gui.current_player.color + " loses by resignation\n")
+
+def test_on_undo_clicked(game_gui):
+    """Test si le clic sur le bouton Undo affiche la boîte de dialogue et appelle undo() et refresh_display()"""
+    with patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.YES) as mock_run, \
+         patch.object(Gtk.MessageDialog, "destroy") as mock_destroy, \
+         patch.object(game_gui, "undo") as mock_undo, \
+         patch.object(game_gui, "refresh_display") as mock_refresh_display:
+        
+        game_gui.on_undo_clicked(None)
+        
+        mock_run.assert_called_once()
+        mock_destroy.assert_called_once()
+        mock_undo.assert_called_once()
+        mock_refresh_display.assert_called_once()
+
+def test_on_redo_clicked(game_gui):
+    """Test si le clic sur le bouton Redo affiche la boîte de dialogue et appelle redo() et refresh_display()"""
+    with patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.YES) as mock_run, \
+         patch.object(Gtk.MessageDialog, "destroy") as mock_destroy, \
+         patch.object(game_gui, "redo") as mock_redo, \
+         patch.object(game_gui, "refresh_display") as mock_refresh_display:
+        
+        game_gui.on_redo_clicked(None)
+        
+        mock_run.assert_called_once()
+        mock_destroy.assert_called_once()
+        mock_redo.assert_called_once()
+        mock_refresh_display.assert_called_once()
+
+
