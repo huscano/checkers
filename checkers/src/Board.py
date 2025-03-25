@@ -159,7 +159,6 @@ class Board:
         """
     
         if player == "white":
-            print("White player's turn")
             if not Bitboard.is_empty(self.white_pawns, from_pos):
                 self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
             else:
