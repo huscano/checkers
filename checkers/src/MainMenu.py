@@ -1,6 +1,8 @@
 from gi.repository import Gtk
 import gi
 from .GameGUI import GameGUI
+from .Config import Config
+from .Game import Game
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
@@ -46,15 +48,70 @@ class MainMenu(Gtk.Window):
         Gtk.main()
 
     def on_new_game_clicked(self, widget: Gtk.Widget):
+        """
+        Starts a new game using the current configuration values.
+        These values are either loaded from .checkersrc or set via command-line arguments.
+        The method hides the main menu, creates a GameGUI instance, and launches the game.
+        """
         self.hide()
-        game = GameGUI(8,False,0,False, None)
+        game = GameGUI(
+            Config.size,
+            Config.blitz,
+            Config.time,
+            Config.ai_color is not None,
+            Config.ai_color
+        )
         self.delete_window()
         game.run()
         
 
     def on_load_game_clicked(self, widget: Gtk.Widget):
-        print("Load Game clicked")
-        # Here you would implement the logic to load a game
+        """
+        Opens a file chooser dialog to let the user select a saved game file.
+        If a valid file is selected and loaded successfully, the game is launched in GUI mode.
+        Otherwise, an error dialog is shown to notify the user of the failure.
+        """
+        dialog = Gtk.FileChooserDialog(
+            title="Select a save file",
+            parent=self,
+            action=Gtk.FileChooserAction.OPEN,
+            buttons=(
+                Gtk.STOCK_CANCEL,
+                Gtk.ResponseType.CANCEL,
+                Gtk.STOCK_OPEN,
+                Gtk.ResponseType.OK,
+            ),
+        )
+    
+        dialog.set_current_folder("saves")
+        filter_text = Gtk.FileFilter()
+        filter_text.set_name("Text files")
+        filter_text.add_pattern("*.txt")
+        dialog.add_filter(filter_text)
+    
+        response = dialog.run()
+        if response == Gtk.ResponseType.OK:
+            filename = dialog.get_filename()
+            game = Game.load_game(filename, GameGUI)
+            if game is not None:
+                self.hide()
+                self.delete_window()
+                game.run()
+            else:
+                error_dialog = Gtk.MessageDialog(
+                    transient_for=self,
+                    flags=0,
+                    message_type=Gtk.MessageType.ERROR,
+                    buttons=Gtk.ButtonsType.CLOSE,
+                    text="Failed to load game",
+                )
+                error_dialog.format_secondary_text("The selected file could not be loaded.")
+                error_dialog.run()
+                error_dialog.destroy()
+    
+        dialog.destroy()
+
+
 
     def on_help_clicked(self, widget: Gtk.Widget):
         print("Help clicked")
