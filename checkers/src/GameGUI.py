@@ -485,8 +485,35 @@ class GameGUI(Gtk.Window, Game):
         settings_item.connect("activate", self.on_settings)
         help_menu.append(settings_item)
 
+
+        #Game Menu
+        game_menu = Gtk.Menu()
+        game_item = Gtk.MenuItem(label="Game")
+        game_item.set_submenu(game_menu)
+
+        undo_item = Gtk.MenuItem(label="Undo")
+        undo_item.connect("activate", self.on_undo_clicked)
+        game_menu.append(undo_item)
+
+        redo_item = Gtk.MenuItem(label="Redo")
+        redo_item.connect("activate", self.on_redo_clicked)
+        game_menu.append(redo_item)
+
+        hint_item = Gtk.MenuItem(label="Hint")
+        hint_item.connect("activate", self.on_hint_clicked)
+        game_menu.append(hint_item)
+
+        draw_item = Gtk.MenuItem(label="Draw")
+        draw_item.connect("activate", self.on_draw_clicked)
+        game_menu.append(draw_item)
+
+        resign_item = Gtk.MenuItem(label="Draw")
+        resign_item.connect("activate", self.on_resign_clicked)
+        game_menu.append(resign_item)
+
         menubar.append(file_item)
         menubar.append(help_item)
+        menubar.append(game_item)
 
         vbox_main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         vbox_main.set_hexpand(True)
@@ -595,3 +622,7 @@ class GameGUI(Gtk.Window, Game):
             self.current_player.end_timer()
         Gtk.main_quit()
         exit()
+
+    def on_hint_clicked(self):
+        #TODO implement hint
+        pass
