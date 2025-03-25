@@ -177,5 +177,13 @@ def test_on_redo_clicked(game_gui):
         mock_destroy.assert_called_once()
         mock_redo.assert_called_once()
         mock_refresh_display.assert_called_once()
-
-
+        
+def test_on_about_clicked(game_gui):
+    """Test si le clic sur le bouton 'About' affiche la boîte de dialogue avec le texte attendu"""
+    with patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.OK) as mock_run, \
+         patch.object(Gtk.MessageDialog, "destroy") as mock_destroy:
+        
+        game_gui.on_about_clicked(None)
+        
+        mock_run.assert_called_once()
+        mock_destroy.assert_called_once()

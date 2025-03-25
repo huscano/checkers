@@ -493,9 +493,20 @@ class GameGUI(Gtk.Window, Game):
         resign_item.connect("activate", self.on_resign_clicked)
         self.game_menu.append(resign_item)
 
+        #About Menu
+        about_menu = Gtk.Menu()
+        about_item = Gtk.MenuItem(label="About")
+        about_item.set_submenu(about_menu)
+
+        about_content_item = Gtk.MenuItem(label="About")
+        about_content_item.connect("activate", self.on_about_clicked)
+        about_menu.append(about_content_item)
+
+
         menubar.append(file_item)
         menubar.append(help_item)
         menubar.append(game_item)
+        menubar.append(about_item)
 
         vbox_main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
         vbox_main.set_hexpand(True)
@@ -610,3 +621,18 @@ class GameGUI(Gtk.Window, Game):
     def on_hint_clicked(self, widget: Gtk.Widget):
         #TODO implement hint
         pass
+
+    def on_about_clicked(self, widget: Gtk.Widget):
+        dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.INFO,
+            buttons=Gtk.ButtonsType.OK,
+            text="About"
+        )
+
+        dialog.format_secondary_markup('''<b>CHECKERS GAME</b>\n\n<b>AUTHORS :</b> <tt>Nolan Boillot, Maxime Guillon, Damien Lubet, Yanis Mahdi, Hussein Sayegh</tt>\n\n<b>VERSION</b> 1.0\n\n<b>LAST RELEASE</b> 10/04/25''')
+        response = dialog.run()
+        dialog.destroy()
+
+
