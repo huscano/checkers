@@ -607,6 +607,6 @@ class GameGUI(Gtk.Window, Game):
         Gtk.main_quit()
         exit()
 
-    def on_hint_clicked(self):
+    def on_hint_clicked(self, widget: Gtk.Widget):
         #TODO implement hint
         pass
