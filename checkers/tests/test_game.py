@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import patch, mock_open
 from checkers.src.Game import Game, AIPlayer, Player
 
 import pytest
@@ -230,3 +230,66 @@ def test_no_more_time_player2():
     game.Player1.timer = 10
     game.Player2.timer = 0
     assert game.no_more_time() == 2
+
+def test_load_historical_success(game_ai_white):
+    mock_data = """# Historical game
+1. W 11-15 B 24-20
+2. W 15-19 B 27-24
+3. W 19-23 B 31-27
+"""
+
+    with patch("builtins.open", mock_open(read_data=mock_data)), \
+         patch("os.path.exists", return_value=True):
+        
+        result = game_ai_white.load_historical("test_game")
+    
+    assert result is True
+    assert len(game_ai_white.game_states) > 1 
+    assert game_ai_white.current_historical_position == 0  
+
+def test_load_historical_file_not_found(game_ai_white):
+    with patch("os.path.exists", return_value=False):
+        result = game_ai_white.load_historical("non_existent_game")
+    
+    assert result is False
+    assert game_ai_white.historical == [] 
+
+def test_previous_move(game_ai_white):
+    game_ai_white.game_states = ["state1", "state2", "state3"]
+    game_ai_white.current_historical_position = 2
+    
+    with patch.object(game_ai_white, "restore_state") as mock_restore, \
+         patch.object(game_ai_white.Board, "display_board") as mock_display:
+        
+        game_ai_white.previous()
+    
+    assert game_ai_white.current_historical_position == 1
+    mock_restore.assert_called_with("state2")
+    mock_display.assert_called_once()
+
+def test_previous_at_start(game_ai_white, capfd):
+    game_ai_white.game_states = ["state1", "state2"]
+    game_ai_white.current_historical_position = 0
+    game_ai_white.previous()
+    out, _ = capfd.readouterr()
+    assert "Already at the first move." in out
+
+def test_next_move(game_ai_white):
+    game_ai_white.game_states = ["state1", "state2", "state3"]
+    game_ai_white.current_historical_position = 0
+    
+    with patch.object(game_ai_white, "restore_state") as mock_restore, \
+         patch.object(game_ai_white.Board, "display_board") as mock_display:
+        
+        game_ai_white.next()
+    
+    assert game_ai_white.current_historical_position == 1
+    mock_restore.assert_called_with("state2")
+    mock_display.assert_called_once()
+
+def test_next_at_end(game_ai_white, capfd):
+    game_ai_white.game_states = ["state1", "state2"]
+    game_ai_white.current_historical_position = 1
+    game_ai_white.next()
+    out, _ = capfd.readouterr()
+    assert "Already at the last move." in out
