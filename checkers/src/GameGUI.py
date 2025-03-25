@@ -146,6 +146,7 @@ class GameGUI(Gtk.Window, Game):
         Displays the grid based on the game state
         """
         self.disable_click_on_grid = False
+        self.game_menu.set_sensitive(True)
         cell_size = 60
 
         for row in range(self.Board.size):
@@ -468,29 +469,29 @@ class GameGUI(Gtk.Window, Game):
 
 
         #Game Menu
-        game_menu = Gtk.Menu()
+        self.game_menu = Gtk.Menu()
         game_item = Gtk.MenuItem(label="Game")
-        game_item.set_submenu(game_menu)
+        game_item.set_submenu(self.game_menu)
 
         undo_item = Gtk.MenuItem(label="Undo")
         undo_item.connect("activate", self.on_undo_clicked)
-        game_menu.append(undo_item)
+        self.game_menu.append(undo_item)
 
         redo_item = Gtk.MenuItem(label="Redo")
         redo_item.connect("activate", self.on_redo_clicked)
-        game_menu.append(redo_item)
+        self.game_menu.append(redo_item)
 
         hint_item = Gtk.MenuItem(label="Hint")
         hint_item.connect("activate", self.on_hint_clicked)
-        game_menu.append(hint_item)
+        self.game_menu.append(hint_item)
 
         draw_item = Gtk.MenuItem(label="Draw")
         draw_item.connect("activate", self.on_draw_clicked)
-        game_menu.append(draw_item)
+        self.game_menu.append(draw_item)
 
-        resign_item = Gtk.MenuItem(label="Draw")
+        resign_item = Gtk.MenuItem(label="Resign")
         resign_item.connect("activate", self.on_resign_clicked)
-        game_menu.append(resign_item)
+        self.game_menu.append(resign_item)
 
         menubar.append(file_item)
         menubar.append(help_item)
@@ -541,6 +542,8 @@ class GameGUI(Gtk.Window, Game):
 
     def handle_end_game(self, message: str):
         self.disable_click_on_grid = True
+        self.game_menu.set_sensitive(False)
+
         for child in self.dataVBox.get_children():
             child.destroy()
         self.dataVBox.pack_start(self.label_end_game, True, True, 0)
