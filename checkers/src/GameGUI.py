@@ -2,6 +2,7 @@ from typing import Optional, Tuple
 import gi
 import os
 from .Game import Game
+from .GUITools import GUITools
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
@@ -66,7 +67,7 @@ class GameGUI(Gtk.Window, Game):
         self.dataVBox.set_hexpand(True)
         self.dataVBox.set_vexpand(True)
 
-        self.connect("destroy", self.on_destroy)
+        self.connect("destroy", self.on_quit_game)
 
         self.label_player_turn = Gtk.Label()
         self.label_player_turn.set_markup(f"<b>Player Turn : </b>  {self.current_player.color}")
@@ -451,9 +452,9 @@ class GameGUI(Gtk.Window, Game):
         save_game_item.connect("activate", self.on_save_game)
         file_menu.append(save_game_item)
 
-        quit_item = Gtk.MenuItem(label="Quit")
-        quit_item.connect("activate", Gtk.main_quit)
-        file_menu.append(quit_item)
+        quit_game_item = Gtk.MenuItem(label="Quit")
+        quit_game_item.connect("activate", self.on_menu_quit)
+        file_menu.append(quit_game_item)
 
         help_menu = Gtk.Menu()
         help_item = Gtk.MenuItem(label="Help")
@@ -520,15 +521,19 @@ class GameGUI(Gtk.Window, Game):
         """
         Handles the 'New Game' event
         """
-        # Implement new game logic here
-        pass
+        GUITools.new_game(self, GameGUI)
 
     def on_load_game(self, widget: Gtk.Widget):
         """
         Handles the 'Load Game' event
         """
-        # Implement load game logic here
-        pass
+        game = GUITools.load_game_from_file(self, GameGUI)
+        if game:
+            self.hide()
+            self.delete_window()
+            game.run()
+        else:
+            self.display_error_popup("An error occurred while loading the game.")
 
     def on_save_game(self, widget: Gtk.Widget):
         """
@@ -550,6 +555,16 @@ class GameGUI(Gtk.Window, Game):
         """
         # Implement settings dialog logic here
         pass
+    
+    def on_quit_game(self, widget = None):
+        if self.blitz:
+            self.current_player.end_timer()
+        self.destroy()
+        Gtk.main_quit()
+
+    def on_menu_quit(self, widget: Gtk.Widget):
+        self.destroy() 
+
 
     def handle_end_game(self, message: str):
         self.disable_click_on_grid = True
@@ -611,12 +626,6 @@ class GameGUI(Gtk.Window, Game):
         if response == Gtk.ResponseType.YES:
             self.handle_end_game(f"Draw")
             return    
-    
-    def on_destroy(self, widget: Gtk.Widget):
-        if self.blitz:
-            self.current_player.end_timer()
-        Gtk.main_quit()
-        exit()
 
     def on_hint_clicked(self, widget: Gtk.Widget):
         #TODO implement hint
