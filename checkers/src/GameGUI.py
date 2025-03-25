@@ -219,6 +219,10 @@ class GameGUI(Gtk.Window, Game):
         """
         Handles a cell click.
         """
+        if self.disable_click_on_grid:
+            return
+
+
         if self.current_piece is None:
             self.current_piece = widget
             pos = self.get_widget_position(widget)
