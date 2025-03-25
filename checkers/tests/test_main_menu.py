@@ -37,22 +37,17 @@ def test_on_new_game_clicked_creates_game(mock_game_gui):
     mock_game_gui.return_value.run.assert_called_once()
 
 
-@patch("checkers.src.MainMenu.Game.load_game")  # Patch the load_game method to control its return value
-@patch("checkers.src.MainMenu.Gtk.FileChooserDialog")  # Patch the file chooser dialog to simulate user interaction
-def test_on_load_game_clicked_loads_game(mock_file_chooser_dialog_class, mock_load_game):
-    # Create a fake game instance returned by Game.load_game
+@patch("checkers.src.MainMenu.GUITools.load_game_from_file")
+def test_on_load_game(mock_load_game_from_file):
+    # Creates a mock GameGUI instance to be returned by GUITools.load_game_from_file
     mock_game_instance = MagicMock()
-    mock_load_game.return_value = mock_game_instance
-
-    # Simulate the file chooser dialog behavior
-    mock_dialog_instance = MagicMock()
-    mock_dialog_instance.run.return_value = Gtk.ResponseType.OK  # Simulate clicking 'Open'
-    mock_dialog_instance.get_filename.return_value = "saves/test_game.txt"  # Simulated selected file
-    mock_file_chooser_dialog_class.return_value = mock_dialog_instance
+    mock_load_game_from_file.return_value = mock_game_instance
 
     window = MainMenu()
-    window.on_load_game_clicked(widget=None) #simulate the 'Load Game' button click
+    window.on_load_game_clicked(widget=None)  # Simulate the 'Load Game' button click
 
-    mock_load_game.assert_called_once_with("saves/test_game.txt", GameGUI) #check that the game was loaded with the selected file and correct GUI class
-    mock_game_instance.run.assert_called_once() #check that the loaded game's run method was called
-    mock_dialog_instance.destroy.assert_called_once() #check that the dialog was destroyed
+    # Check that GUITools.load_game_from_file was called with the correct arguments
+    mock_load_game_from_file.assert_called_once_with(window, GameGUI)
+
+    # Check that the game instance returned by GUITools.load_game_from_file was run
+    mock_game_instance.run.assert_called_once()
