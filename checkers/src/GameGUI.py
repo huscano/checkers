@@ -62,31 +62,9 @@ class GameGUI(Gtk.Window, Game):
 
         # Sidebar (information, buttons, etc.)
         self.dataVBox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
+        self.dataVBox.set_size_request(200, 400)
         self.dataVBox.set_hexpand(True)
         self.dataVBox.set_vexpand(True)
-
-        self.buttonHbox = Gtk.Box(spacing=5)
-
-        self.undo_button = Gtk.Button(label="Undo")
-        self.undo_button.set_size_request(70, 70)
-        self.undo_button.connect("clicked", self.on_undo_clicked)
-
-        self.redo_button = Gtk.Button(label="Redo")
-        self.redo_button.set_size_request(70, 70)
-        self.redo_button.connect("clicked", self.on_redo_clicked)
-
-        self.resign_button = Gtk.Button(label="Resign")
-        self.resign_button.set_size_request(70, 70)
-        self.resign_button.connect("clicked", self.on_resign_clicked)
-
-        self.draw_button = Gtk.Button(label="Draw")
-        self.draw_button.set_size_request(70, 70)
-        self.draw_button.connect("clicked", self.on_draw_clicked)
-
-        self.buttonHbox.pack_start(self.undo_button, False, False, 0)
-        self.buttonHbox.pack_start(self.redo_button, False, False, 0)
-        self.buttonHbox.pack_start(self.resign_button, False, False, 0)
-        self.buttonHbox.pack_start(self.draw_button, False, False, 0)
 
         self.connect("destroy", self.on_destroy)
 
@@ -143,7 +121,6 @@ class GameGUI(Gtk.Window, Game):
 
         self.dataVBox.pack_start(self.label_player_turn, True, True, 0)
         self.dataVBox.pack_start(self.label_history, True, True, 0)
-        self.dataVBox.pack_start(self.buttonHbox, False, False, 0)
         self.grid = Gtk.Grid() 
 
         self.mainHBox.pack_start(self.grid, True, True, 0)
