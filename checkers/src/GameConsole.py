@@ -75,6 +75,11 @@ class GameConsole(Game):
             print("  resign - Resign the game")
             print("  restart - Restart the game")
             print("  draw - Offer a draw")
+            print("  legal_moves - Display the legal moves")
+            print("  replay - Replay an old game")
+            print("  next - Next move in replay mode")
+            print("  previous - Previous move in replay mode")
+            print("  restartfrom - Restart the game from the current position in replay mode")
 
         elif self.is_manoury_format(command) and not self.replaymode:
             xx, yy = map(int, command.split('-'))
@@ -177,6 +182,13 @@ class GameConsole(Game):
 
         if command == "previous" and self.replaymode:
             self.previous()
+
+        if command == "restartfrom" and self.replaymode:
+            print("The game is restarting from this position")
+            self.replaymode = False
+            self.redo_stack.clear()
+            self.undo_stack.clear()
+            self.Board.display_board()
             
         else:
             print(f"Unknown command: {command}")
@@ -201,7 +213,7 @@ class GameConsole(Game):
         :param message: The error message
         :type message: str
         """
-        print(f"\033[91m❌ Error: {message}\033[0m you can check the legal moves with the command 'legal'")
+        print(f"\033[91m❌ Error: {message}\033[0m you can check the legal moves with the command 'legal_moves'")
 
     def handle_history(self):
         """
