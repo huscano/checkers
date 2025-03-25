@@ -46,6 +46,7 @@ def main():
     if game is None:
         print_help()
         sys.exit(EXIT_FAILURE)
+    game.run()
     sys.exit(EXIT_SUCCESS)
 
 def setup_config(args: argparse.Namespace):
@@ -121,8 +122,6 @@ def create_game(args: argparse.Namespace):
         ai_color = args.ai
 
     if args.gui:
-        menu = MainMenu()
-        menu.run()
         return MainMenu()
     
     return GameConsole(size, blitz, time, ai, ai_color)
