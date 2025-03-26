@@ -1,6 +1,6 @@
 from .Game import Game
 from .Config import Config
-from .bitboard import Bitboard
+from .AIPlayer import AIPlayer
 
 class GameConsole(Game):
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
@@ -21,17 +21,30 @@ class GameConsole(Game):
 
             print(f"\n{self.current_player.color.upper()}, It's your turn to play\n")
             
-            #is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
+            if isinstance(self.current_player, AIPlayer):
 
-            # if is_capture != 0 :
-            #     print("\n🛑 Capture required !")
-            #     print("💡 You have two choices :")
-            #     print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-02")
-            #     print("   - 🔁 Enter each capture one by one starting with the first one. \n     ex : Piece in 27 : \n            Possible capture  : [27, 18, 9, 2] \n            first 27-18\n            then 18-09\n            ...\n            until the last one 09-02")
-            #     print("   ⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
+                best_move = self.current_player.get_best_move(self, self.current_player.depth)
 
-            # # Afficher les coups et prises possibles
-            #self.Board.display_all_valid_moves(self.current_player.color)
+                # best_move[0] = [from_pos, to_pos, ...] | best_move[1] = [liste des pièces capturées]
+                # Selon comment vous avez codé, il peut n'y avoir qu'un seul saut ou plusieurs sauts
+                move_sequence, capture_sequence = best_move  # Par exemple
+                self.Board.multiple_move(self.current_player.color, move_sequence, capture_sequence)
+
+                # On enregistre dans l’historique (exactement comme dans player_move)
+                # Vous pouvez reprendre la logique existante : moves_into_turns, switch_player, etc.
+                self.moves_into_turns(move_sequence[0], move_sequence[-1])
+                self.switch_player()
+
+                # Vérifier la fin de partie
+                if self.check_end_game():
+                    self.handle_end_game("End of game.")
+                    return
+
+                # On continue, c’est maintenant au tour de l’autre joueur (humain)
+                # => On passe à la suite de la boucle, qui demandera l'entrée utilisateur
+            else:
+                # joueur humain => on fait le bloc habituel :
+                print(f"\n{self.current_player.color.upper()}, It's your turn to play\n")
 
             command = input("Enter your command: ")
             self.process_command(command)
