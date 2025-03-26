@@ -1,3 +1,4 @@
+from .Config import Config
 from .bitboard import Bitboard
 import copy
 
@@ -116,13 +117,13 @@ class Board:
             self.white_pawns = Bitboard.remove_piece(self.white_pawns, pos)
             self.white_queens = Bitboard.add_piece(self.white_queens, pos)
             if not silent:
-                print(f"White pawn at position {pos} is promoted to a queen!")
+                print(Config._("White pawn at position %s is promoted to a queen !") % str(pos))
             return True
         elif player == "black" and row == 0:  # Black reaches first row
             self.black_pawns = Bitboard.remove_piece(self.black_pawns, pos)
             self.black_queens = Bitboard.add_piece(self.black_queens, pos)
             if not silent:
-                print(f"Black pawn at position {pos} is promoted to a queen!")
+                print(Config._("White pawn at position %s is promoted to a queen !") % str(pos))
             return True
         
         return False
@@ -185,7 +186,7 @@ class Board:
         :rtype: int
         """
         if manoury_number < 1 or manoury_number > (self.size*self.size) / 2:
-            print("The Manoury number must be between 1 and", (self.size*self.size) // 2)
+            print(Config._("The Manoury number must be between 1 and %s") % str((self.size*self.size) // 2))
             return
         
         # dynamic mapping calculation

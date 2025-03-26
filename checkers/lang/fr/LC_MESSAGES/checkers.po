@@ -3,8 +3,254 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: fr\n"
 
-msgid "english default"
-msgstr "défaut français"
+msgid "Verbose: white paws placed: row: %s, col: %s, bit_position: %s"
+msgstr "Verbose: pions blancs places: ligne: %s, colonne: %s, position du bit: %s"
 
-msgid "test default"
-msgstr "test fr"
+msgid "Verbose: black paws placed: row: %s, col: %s, bit_position: %s"
+msgstr "Verbose: pions noir places: ligne: %s, colonne: %s, position du bit: %s"
+
+msgid "Debug: Empty neighbors in each direction"
+msgstr "Debug: Voisin vide dans chaque directions"
+
+msgid "Debug: Moving piece from %s to %s"
+msgstr "Debug: Movement de piece depuis %s vers %s"
+
+msgid "White pawn at position %s is promoted to a queen !"
+msgstr "Le pion blanc a la position %s a ete promu en dame !"
+
+msgid "Black pawn at position %s is promoted to a queen !"
+msgstr "Le pion noir a la position %s a ete promu en dame !"
+
+msgid "The Manoury number must be between 1 and %s"
+msgstr "Le nombre Manoury doir etre entre 1 et %s"
+
+msgid "Error: File is too short."
+msgstr "Erreur: Fichier trop court."
+
+msgid "Error: Save File must start with '# Save File'."
+msgstr "Erreur: Le fichier de sauvegarde doit commencer par '# Ficher de Sauvegarde'"
+
+msgid "Error: Invalid current player color in line 2."
+msgstr "Erreur: Couleur du joueur courant a la ligne 2 invalide"
+
+msgid "Error: Timers must be integers or float at lines %s and %s."
+msgstr "Erreur: Les timers doivent etre des integer ou des float aux lignes %s et %s"
+
+msgid "Error: Timers must be greater than 0 at lines %s and %s."
+msgstr "Erreur: Les timers doivent etres plus grand que 0 aux lignes %s et %s"
+
+msgid "Error: Invalid AI color at line %s."
+msgstr "Erreur: Couleur d'IA invalide a la ligne %s."
+
+msgid "Error: Unexpected section/line at line %s."
+msgstr "Erreur; Section/ligne innatendu a la ligne %s."
+
+msgid "Error: Invalid board size %s x %s at lines %s - %s."
+msgstr "Erreur: Plateau de taille invalide %s x %s aux lignes %s - %s"
+
+msgid "Error: Inconsistent board row sizes at lines %s - %s."
+msgstr "Erreur : Taille des lignes de la carte incohérente aux lignes %s - %s"
+
+msgid "Error: Invalid character in board at lines %s - %s."
+msgstr "Erreur: Characteres invalide dans le plateu aux lignes %s - %s"
+
+msgid "Error: Invalid move format in historical data."
+msgstr "Erreur: Format de deplacement invalide dans l'histoique des données"
+
+msgid "Invalid move: Manoury conversion failed."
+msgstr "Deplacement invalide : la conversion au format Manoury a echoue"
+
+msgid "No moves to undo"
+msgstr "Aucun mouvement a annuler"
+
+msgid "No moves to redo"
+msgstr "Pas de mouvement a refaire"
+
+msgid "Player %s Loose because he has no more pieces"
+msgstr "Le joueur %s perd par manque de materiel"
+
+msgid "Player %s Loose because he has no more moves possible"
+msgstr "Le joueur %s perd car il n'a plus de deplacement possible"
+
+msgid "Player %s Loose by threefold repetition rule"
+msgstr "Le jouer %s perd car il a joue la même position se pour la troisième fois "
+
+msgid "Draw by fifty-move rule"
+msgstr "Match nul : 25 coup sans prise/déplacement pion"
+
+msgid "Draw by insufficient material first rule"
+msgstr "Match nul : 3 pièce(dont au moins une dame) contre 1 dame"
+
+msgid "Draw by insufficient material second rule"
+msgstr "Match nul : 2 dame contre 1 ou 1 dame contre 1"
+
+msgid "Player %s Loose because the timer ended"
+msgstr "Le joueur %s perd par manque de temps"
+
+msgid "Already at the first move."
+msgstr "Deja au premier coup"
+
+msgid "Already at the last move."
+msgstr "Deja au dernier coup"
+
+msgid "Error: File %s does not exist."
+msgstr "Erreur: le fichier %s n'existe pas"
+
+msgid "Invalid move"
+msgstr "Deplacment invalide"
+
+msgid "%s's turn to play"
+msgstr "Au joueur %s de jouer"
+
+msgid "Help:"
+msgstr "Aide:"
+
+msgid "  q  - Quit the game"
+msgstr "  q  - Quitte la partie"
+
+msgid "  h  - Display this help message"
+msgstr "  h  - Affiche l'aide"
+
+msgid "  xx-xx - Play a move"
+msgstr "  xx-xx - Joue un coup"
+
+msgid "  s  - Save the game"
+msgstr "  s  - Sauvegarde la partie"
+
+msgid "  history - Display the historical"
+msgstr "  history - Affiche l'historique"
+
+msgid "  sh - Save the historical"
+msgstr "  sh - Sauvegarde l'historique"
+
+msgid "  undo - Undo the last move"
+msgstr "  undo - Annule le dernier coup"
+
+msgid "  redo - Redo the last move"
+msgstr "  redo - Refait le dernier coup"
+
+msgid "  resign - Resign the game"
+msgstr "  resign - Abandonne la partir"
+
+msgid "  restart - Restart the game"
+msgstr "  restart - Recommence la partie"
+
+msgid "  draw - Offer a draw"
+msgstr "  draw - Propose un match nul"
+
+msgid "  legal_moves - Display the legal moves"
+msgstr "  legal_moves - Affiche les coups legaux"
+
+msgid "  replay - Replay an old game"
+msgstr "  replay - Rejoue une ancienne partie"
+
+msgid "  next - Next move in replay mode"
+msgstr "  next - Prochain coup dans le mode replay"
+
+msgid "  previous - Previous move in replay mode"
+msgstr "  previous - Coup d'avant dans le mode replay"
+
+msgid "  restartfrom - Restart the game from the current position in replay mode"
+msgstr "  restartfrom - Recommence une partie depuis la position courrante dans le mode replay"
+
+msgid "Player %s is playing %s -> %s"
+msgstr "Le joueur %s joue %s -> %s"
+
+msgid "Closing the game."
+msgstr "Le jeu se ferme"
+
+msgid "Undoing the last move."
+msgstr "Annulation du dernier coup."
+
+msgid "Undo refused"
+msgstr "Annulation refusee"
+
+msgid "Redoing the last move."
+msgstr "Refaire le dernier coup"
+
+msgid "Redo refused"
+msgstr "Refaire annulé"
+
+msgid "Game restarted"
+msgstr "Partie recommencée"
+
+msgid "Player %s loses by resignation, the game will restart"
+msgstr "Le joueur %s perd par abandon, la partie va recommencée"
+
+msgid "Debug : Print game state"
+msgstr "Debug : Afficher l'état du jeu"
+
+msgid "Enter your command: "
+msgstr "Entrez votre commande : "
+
+msgid "Exiting the game."
+msgstr "Fermeture du jeu."
+
+msgid "Enter the name of the save file: "
+msgstr "Entrez le nom du fichier de sauvegarde : "
+
+msgid "Do you want to save the history? (y/n): "
+msgstr "Voulez-vous sauvegarder l'historique ? (o/n) : "
+
+msgid "Are you ok with %s to undo his move? (y/n): "
+msgstr "Êtes-vous d'accord pour que %s annule son mouvement ? (o/n) : "
+
+msgid "Are you ok with %s to redo his move? (y/n): "
+msgstr "Êtes-vous d'accord pour que %s refasse son mouvement ? (o/n) : "
+
+msgid "\nPlayer %s offers a draw\n"
+msgstr "\nLe joueur %s propose un match nul\n"
+
+msgid "Do you accept the draw? (y/n): "
+msgstr "Acceptez-vous le match nul ? (o/n) : "
+
+msgid "Draw accepted, the game is going to end"
+msgstr "Match nul accepté, le jeu va se terminer"
+
+msgid "Draw refused"
+msgstr "Match nul refusé"
+
+msgid "Legal moves:"
+msgstr "Mouvements légaux :"
+
+msgid "\nYou are going to replay an old game"
+msgstr "\nVous allez rejouer une ancienne partie"
+
+msgid "Enter the name of the file: \n"
+msgstr "Entrez le nom du fichier : \n"
+
+msgid "\nHistorical file loaded successfully."
+msgstr "\nFichier historique chargé avec succès."
+
+msgid "Failed to load historical file."
+msgstr "Échec du chargement du fichier historique."
+
+msgid "The game is restarting from this position"
+msgstr "La partie redémarre depuis cette position"
+
+msgid "Unknown command: %s"
+msgstr "Commande inconnue : %s"
+
+msgid "\033[91m❌ Error: %s\033[0m you can check the legal moves with the command 'legal_moves'"
+msgstr "\033[91m❌ Erreur : %s\033[0m vous pouvez vérifier les mouvements légaux avec la commande 'legal_moves'"
+
+msgid "Game History:"
+msgstr "Historique de la partie :"
+
+msgid "Starting timer for %s with %d minutes"
+msgstr "Démarrage du timer pour %s avec %d minutes"
+
+msgid "Running timer for %s with %d minutes"
+msgstr "Exécution du timer pour %s avec %d minutes"
+
+msgid "Timer ended for %s"
+msgstr "Timer terminé pour %s"
+
+msgid "Ending timer for %s"
+msgstr "Arrêt du timer pour %s"
+
+msgid "Player %s with timer: %s"
+msgstr "Joueur %s avec timer : %s"
+
+msgid "Time remaining for %s: %d minutes %d seconds"
+msgstr "Temps restant pour %s : %d minutes %d secondes"
