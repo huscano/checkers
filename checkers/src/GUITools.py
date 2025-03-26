@@ -91,11 +91,11 @@ class GUITools:
                 Gtk.ResponseType.OK,
             ),
         )
-    
+
         dialog.set_default_size(400, 300)  # Increase the size of the settings window
-    
+
         box = dialog.get_content_area()
-    
+
         # Size setting
         size_label = Gtk.Label(label="Board Size:")
         size_combo = Gtk.ComboBoxText()
@@ -104,7 +104,7 @@ class GUITools:
         size_combo.set_active_id(str(Config.size))
         box.add(size_label)
         box.add(size_combo)
-    
+
         # Blitz setting
         blitz_label = Gtk.Label(label="Blitz Mode:")
         blitz_combo = Gtk.ComboBoxText()
@@ -113,7 +113,7 @@ class GUITools:
         blitz_combo.set_active_id(str(Config.blitz))
         box.add(blitz_label)
         box.add(blitz_combo)
-    
+
         # Time setting
         time_label = Gtk.Label(label="Time (minutes):")
         time_combo = Gtk.ComboBoxText()
@@ -122,37 +122,47 @@ class GUITools:
         time_combo.set_active_id(str(Config.time))
         box.add(time_label)
         box.add(time_combo)
-    
+
         # AI Color setting
-        ai_color_label = Gtk.Label(label="AI Color (W/B/None):")
+        ai_color_label = Gtk.Label(label="AI Color (W/B/A/None):")
         ai_color_combo = Gtk.ComboBoxText()
-        for color in ["W", "B", "None"]:
+        for color in ["W", "B","A", "None"]:
             ai_color_combo.append_text(color)
         ai_color_combo.set_active_id(Config.ai_color if Config.ai_color else "None")
         box.add(ai_color_label)
         box.add(ai_color_combo)
-    
+
         box.show_all()
-    
+
         response = dialog.run()
         if response == Gtk.ResponseType.OK:
             try:
                 size_text = size_combo.get_active_text()
+                if size_text is None:
+                    size_text = str(Config.size)
                 size = int(size_text)
                 Config.size = size
-    
+
                 blitz_text = blitz_combo.get_active_text()
+                if blitz_text is None:
+                    blitz_text = str(Config.blitz)
                 blitz = blitz_text.lower() == "true"
                 Config.blitz = blitz
-    
+
                 time_text = time_combo.get_active_text()
+                if time_text is None:
+                    time_text = str(Config.time)
                 time = int(time_text)
                 Config.time = time
-    
+
                 ai_color = ai_color_combo.get_active_text()
-                if ai_color in ["W", "B", "None"]:
+                if ai_color is None:
+                    ai_color = Config.ai_color if Config.ai_color else "None"
+                if ai_color in ["W", "B","A", "None"]:
                     Config.ai_color = None if ai_color == "None" else ai_color
-    
+                else:
+                    raise ValueError("Invalid AI color")
+
             except ValueError as e:
                 error_dialog = Gtk.MessageDialog(
                     transient_for=parent_window,
@@ -164,5 +174,5 @@ class GUITools:
                 error_dialog.format_secondary_text(str(e))
                 error_dialog.run()
                 error_dialog.destroy()
-    
+
         dialog.destroy()
