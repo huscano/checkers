@@ -23,23 +23,18 @@ class GameConsole(Game):
 
             # 1) Si c'est un AIPlayer, on génère son coup et on simule la commande
             if isinstance(self.current_player, AIPlayer):
-                best_move = self.current_player.get_best_move(self.Board, self.current_player.depth)
-                if best_move is None:
+                best_move = self.current_player.get_best_move(self, self.current_player.depth)
+                if best_move is []:
                     # Aucune coup légal => on peut vérifier la fin de partie
                     if self.check_end_game():
                         self.handle_end_game("No more moves for AI.")
                     return  # ou break, selon votre logique
                 else:
-                    # best_move => ex: ((from_pos, to_pos, ...), (cap1, cap2, ...))
-                    move_seq, capture_seq = best_move
-
                     # On construit le "xx-yy" en ne prenant que le premier et dernier de move_seq
                     # s'il y a plusieurs sauts, votre code process_command ne le gère peut-être pas ?
                     # Soit on gère le multi-saut autrement, soit on ne prend que [0] et [-1].
-                    from_bit = move_seq[0]
-                    to_bit   = move_seq[-1]
-                    from_manoury = self.Board.bit_position_to_manoury(from_bit)
-                    to_manoury   = self.Board.bit_position_to_manoury(to_bit)
+                    from_manoury = self.Board.bit_position_to_manoury(best_move[0])
+                    to_manoury   = self.Board.bit_position_to_manoury(best_move[-1])
 
                     # Format comme "12-08" (toujours 2 chiffres par sécurité)
                     command = f"{from_manoury:02d}-{to_manoury:02d}"
@@ -106,8 +101,8 @@ class GameConsole(Game):
                 self.Board.display_board()
                 if self.blitz:
                     self.current_player.print_timer()
-            if self.check_end_game():
-                self.handle_end_game()
+                if self.check_end_game():
+                    exit()
                     
         elif command == "s":
             filename = input("Enter the name of the save file: ")
@@ -214,6 +209,5 @@ class GameConsole(Game):
         if self.blitz:
             self.current_player.end_timer()
         print(message)
-        exit()
-
+        
 
