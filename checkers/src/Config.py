@@ -4,6 +4,8 @@ import gettext
 class Config:
     verbose = False
     debug = False
+
+    _ = lambda x: x
     
     # Default parameters (without .checkersrc file)
     size = 8
