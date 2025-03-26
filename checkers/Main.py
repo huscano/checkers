@@ -3,7 +3,10 @@ import sys
 import argparse
 from src.GameConsole import GameConsole
 from src.Config import Config
+from src.Game import Game
+from src.AIPlayer import AIPlayer
 from src.MainMenu import MainMenu
+
 
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
@@ -46,8 +49,53 @@ def main():
     if game is None:
         print_help()
         sys.exit(EXIT_FAILURE)
+    if args.ai:
+        ai_option(args, game)
     game.run()
     sys.exit(EXIT_SUCCESS)
+
+def ai_option(args: argparse.Namespace, game: Game):
+    
+    #ISH54/55/56
+    if args.ai_mode:
+        if args.ai == "W":
+            game.Player1.set_ai_mode(args.ai_mode)
+        elif args.ai == "B":
+            game.Player2.set_ai_mode(args.ai_mode)
+        else:
+            game.Player1.set_ai_mode(args.ai_mode)
+            game.Player2.set_ai_mode(args.ai_mode)
+    
+    #ISH57
+    if args.ai_depth:
+        if args.ai == "W":
+            game.Player1.depth = args.ai_depth
+        elif args.ai == "B":
+            game.Player2.ai_depth = args.ai_depth
+        else:
+            game.Player1.ai_depth = args.ai_depth
+            game.Player2.ai_depth = args.ai_depth
+
+    #ISH58/59
+    if args.ai_heuristic:
+        if args.ai == "W":
+            game.Player1.set_heuristic(args.ai_heuristic)
+        elif args.ai == "B":
+            game.Player2.set_heuristic(args.ai_heuristic)
+        else:
+            game.Player1.set_heuristic(args.ai_heuristic)
+            game.Player2.set_heuristic(args.ai_heuristic)
+
+    #ISH60
+    if args.ai_time:
+        if args.ai == "W":
+            game.Player1.time = args.ai_time
+        elif args.ai == "B":
+            game.Player2.time = args.ai_time
+        else:
+            game.Player1.time = args.ai_time
+            game.Player2.time = args.ai_time
+
 
 def setup_config(args: argparse.Namespace):
     """Setup the configuration with the given arguments."""
@@ -142,14 +190,18 @@ def parse_args():
     parser.add_argument("-v", "--verbose", action="store_true", help="Enable verbose.")
     parser.add_argument("-d", "--debug", action="store_true", help="Enable debug.")
     
-     # Game options
+    # Game options
     parser.add_argument("-s", "--size", type=int, choices=[8, 10, 12], help="Board size (8, 10 or 12).")
     parser.add_argument("-b", "--blitz", action="store_true", help="Enable blitz mode.")
     parser.add_argument("-t", "--time", type=int, help="Limit time for blitz mode (in minutes).")
     parser.add_argument("-c", "--contest", type=str, help="Launch Contest mode with filename.")
 
     # AI options
-    parser.add_argument("-a", "--ai", choices=["W", "B", "A"], type=str, help="To play against AI (W, B ou A).")
+    parser.add_argument("-a", "--ai", type=str, choices=["W", "B", "A"], help="To play against AI (W, B ou A).")
+    parser.add_argument("--ai-mode", type=str, choices=["ab", "mcts"], help="AI mode (alpha-beta, montecarlo, etc...)")                                                                      #ISH55/56
+    parser.add_argument("--ai-depth", type=int, help="Search depth for the algorithm.")                                                                                                    #ISH57
+    parser.add_argument("--ai-heuristic", type=str, choices=["simple, advanced, aggressive, defensive"], help="Choose heuristic (simple, advanced, aggressive, defensive, etc...)")        #ISH55
+    parser.add_argument("--ai-time", type=int, help="Time limit for the algorithm.")                                                                                                       #ISH60
 
     # Filename
     parser.add_argument("filename", nargs="?", type=str, help="Load a game from a save file")
@@ -197,16 +249,21 @@ def print_help():
 Usage : checkers [OPTIONS] [FILENAME]
 
 Options :
-  -h, --help           Print the help and exit the program
-  -V, --version        Print the version and exit the program
-  -v, --verbose        Enable verbose
-  -d, --debug          Enable debug
-  -s, --size SIZE      Give the board size you want between 8, 10 or 12. Default size of the board is 8
-  -b, --blitz          Enable Blitz mode
-  -t, --time TIME      Limit time for blitz mode (in minutes, 30 by default), you need to use the blitz mode to use this option
-  -c, --contest FILE   In Development - Launch Contest mode with filename
-  -a, --ai[=COLOR]     In Development - To play against AI (W, B or A)
-  -g, --gui            Launch game in GUI mode
+  -h, --help                Print the help and exit the program
+  -V, --version             Print the version and exit the program
+  -v, --verbose             Enable verbose
+  -d, --debug               Enable debug
+  -s, --size SIZE           Give the board size you want between 8, 10 or 12. Default size of the board is 8
+  -b, --blitz               Enable Blitz mode
+  -t, --time TIME           Limit time for blitz mode (in minutes, 30 by default), you need to use the blitz mode to use this option
+  -c, --contest FILE        In Development - Launch Contest mode with filename
+  -a, --ai[=COLOR]          In Development - To play against AI (W, B or A)
+  --ai-mode MODE            In Development - AI mode (alpha-beta, montecarlo, etc...)                              #ISH55/56
+  --ai-depth DEPTH          In Development - Search depth for the algorithm                                        #ISH57
+  --ai-heuristic HEURISTIC  In Development - Choose heuristic (simple, advanced, aggressive, defensive, etc...)    #ISH58
+  --ai-time TIME            In Development - Time limit for the algorithm                                          #ISH60
+  -g, --gui                 Launch game in GUI mode
+
 
 FILENAME :
   Load a game from a save file
