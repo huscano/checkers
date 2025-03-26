@@ -51,3 +51,34 @@ def test_on_load_game(mock_load_game_from_file):
 
     # Check that the game instance returned by GUITools.load_game_from_file was run
     mock_game_instance.run.assert_called_once()
+
+
+@patch("checkers.src.MainMenu.Gtk.MessageDialog")
+def test_on_help_clicked_shows_help(mock_message_dialog):
+    window = MainMenu()
+    window.on_help_clicked(widget=None)  # Simulate the 'Help' button click
+
+    # Check that Gtk.MessageDialog was instantiated correctly
+    mock_message_dialog.assert_called_once_with(
+        transient_for=window,
+        flags=0,
+        message_type=Gtk.MessageType.INFO,
+        buttons=Gtk.ButtonsType.CLOSE,
+        text="Help",
+    )
+
+    # Check that the secondary text was set correctly
+    instance = mock_message_dialog.return_value
+    instance.format_secondary_text.assert_called_once_with(
+        "How to play Checkers:\n\n"
+        "1. Click on a square to select a piece.\n"
+        "2. Click on the square where you want to move the piece.\n"
+        "3. To capture an opponent's piece, jump over it to an empty square.\n"
+        "4. The game ends when one player has no pieces left or cannot make a move etc..\n"
+        "5. Queens can move and capture in both directions.\n"
+        "6. You can find the official rules at the link below.\n"
+    )
+
+    # Check that the dialog was run and destroyed
+    instance.run.assert_called_once()
+    instance.destroy.assert_called_once()

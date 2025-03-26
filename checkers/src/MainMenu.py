@@ -2,6 +2,7 @@ from gi.repository import Gtk
 import gi
 from .GameGUI import GameGUI
 from .GUITools import GUITools
+import webbrowser
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
@@ -77,8 +78,31 @@ class MainMenu(Gtk.Window):
             error_dialog.destroy()
 
     def on_help_clicked(self, widget: Gtk.Widget):
-        print("Help clicked")
-        # Here you would show the help information
+        help_text = (
+            "How to play Checkers:\n\n"
+            "1. Click on a square to select a piece.\n"
+            "2. Click on the square where you want to move the piece.\n"
+            "3. To capture an opponent's piece, jump over it to an empty square.\n"
+            "4. The game ends when one player has no pieces left or cannot make a move etc..\n"
+            "5. Queens can move and capture in both directions.\n"
+            "6. You can find the official rules at the link below.\n"
+        )
+
+        help_dialog = Gtk.MessageDialog(
+            transient_for=self,
+            flags=0,
+            message_type=Gtk.MessageType.INFO,
+            buttons=Gtk.ButtonsType.CLOSE,
+            text="Help",
+        )
+        help_dialog.format_secondary_text(help_text)
+        help_dialog.add_button("Open Rules", Gtk.ResponseType.OK)
+
+        response = help_dialog.run()
+        if response == Gtk.ResponseType.OK:
+            webbrowser.open("http://www.ffjd.fr/Web/index.php?page=reglesdujeu")
+
+        help_dialog.destroy()
 
     def on_settings_clicked(self, widget):
         print("Settings clicked")
