@@ -77,6 +77,8 @@ class Game:
 
         self.count_insufficient_material_rule_1 = 0
 
+        self.current_historical_position = 0
+
     def on_player_time_up(self, player):
         """
         Méthode appelée dès qu'un joueur n'a plus de temps.
@@ -593,3 +595,76 @@ class Game:
             elif self.Player2.timer <= 0:
                 return 2
         return 0
+
+
+    def load_historical(self, filename: str) -> bool:
+        """
+        Load a historical file and store the game states for navigation.
+
+        :param filename: The name of the historical file to load.
+        :type filename: str
+
+        :return: True if the historical file was loaded successfully, False otherwise.
+        :rtype: bool
+        """
+        filename = "saves/" + filename + ".txt"
+        if not os.path.exists(filename):
+            print(f"Error: File {filename} does not exist.")
+            return False
+        
+        with open(filename, "r") as file:
+            lines = file.readlines()
+
+        historical_moves = []
+        for line in lines:
+            if line.startswith("#") or not line.strip():
+                continue  
+            parts = line.split(".")
+            if len(parts) > 1:
+                moves = parts[1].strip()
+                historical_moves.append(moves)
+
+        self.historical = []
+        self.game_states = []
+        self.game_states.append(self.save_state())
+
+        for turn in historical_moves:
+            moves = turn.split(" ")
+            for i in range(len(moves)):
+                if moves[i] in ["W", "B"] and i + 1 < len(moves): 
+                    color = moves[i]
+                    positions = moves[i + 1] 
+                    from_pos, to_pos = map(int, positions.split("-"))
+                    self.player_move(self.Board.manoury_to_bit_position(from_pos),
+                                     self.Board.manoury_to_bit_position(to_pos))
+                    self.game_states.append(self.save_state())
+
+        self.current_historical_position = 0
+
+        return True
+
+    def previous(self):
+        """
+        Display the previous game state.
+
+        :return: None
+        """
+        if self.current_historical_position > 0:
+            self.current_historical_position -= 1
+            self.restore_state(self.game_states[self.current_historical_position])
+            self.Board.display_board()
+        else:
+            print("\nAlready at the first move.")
+
+    def next(self):
+        """
+        Display the next game state.
+
+        :return: None
+        """
+        if self.current_historical_position < len(self.game_states) - 1:
+            self.current_historical_position += 1
+            self.restore_state(self.game_states[self.current_historical_position])
+            self.Board.display_board()
+        else:
+            print("\nAlready at the last move.")

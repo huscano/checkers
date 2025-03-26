@@ -5,6 +5,7 @@ from .bitboard import Bitboard
 class GameConsole(Game):
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
         super().__init__(size, blitz_mode, timer, ai_mode, ai_color)
+        self.replaymode = False
 
 #loop UI
     def run(self):
@@ -74,8 +75,13 @@ class GameConsole(Game):
             print("  resign - Resign the game")
             print("  restart - Restart the game")
             print("  draw - Offer a draw")
+            print("  legal_moves - Display the legal moves")
+            print("  replay - Replay an old game")
+            print("  next - Next move in replay mode")
+            print("  previous - Previous move in replay mode")
+            print("  restartfrom - Restart the game from the current position in replay mode")
 
-        elif self.is_manoury_format(command):
+        elif self.is_manoury_format(command) and not self.replaymode:
             xx, yy = map(int, command.split('-'))
             cur_pos = self.Board.manoury_to_bit_position(xx)
             next_pos = self.Board.manoury_to_bit_position(yy)
@@ -92,7 +98,7 @@ class GameConsole(Game):
             if self.check_end_game():
                 self.handle_end_game()
                     
-        elif command == "s":
+        elif command == "s" and not self.replaymode:
             filename = input("Enter the name of the save file: ")
             save_history = input("Do you want to save the history? (y/n): ")
             if save_history == "y":
@@ -100,14 +106,14 @@ class GameConsole(Game):
             else:
                 self.save_game(filename, False)
 
-        elif command == "history":
+        elif command == "history" and not self.replaymode:
             self.handle_history()
 
-        elif command == "sh":
+        elif command == "sh" and not self.replaymode:
             filename = input("Enter the name of the save file: ")
             self.save_historical(filename)
 
-        elif command == "undo":
+        elif command == "undo" and not self.replaymode:
             cur_color_player = self.current_player.color
             accepting_undo = input(f"Are you ok with {cur_color_player} to undo his move? (y/n): ")
             if accepting_undo == 'y':
@@ -117,7 +123,7 @@ class GameConsole(Game):
             else:
                 print("Undo refused")
 
-        elif command == "redo":
+        elif command == "redo" and not self.replaymode:
             cur_color_player = self.current_player.color
             accepting_redo = input(f"Are you ok with {cur_color_player} to redo his move? (y/n): ")
             if accepting_redo == 'y':
@@ -127,19 +133,19 @@ class GameConsole(Game):
             else:
                 print("Redo refused")
 
-        elif command == "resign":
+        elif command == "resign" and not self.replaymode:
             cur_color_player = self.current_player.color
             self.handle_end_game(f"\nPlayer {cur_color_player} loses by resignation, the game is going to end\n")
             exit()
 
-        elif command == "restart":
+        elif command == "restart" and not self.replaymode:
             cur_color_player = self.current_player.color
             print(f"\nPlayer {cur_color_player} loses by resignation, the game will restart\n")
             print("--> Game restarted\n")
             self.Board.reset_board()
             self.Board.display_board()
 
-        elif command == "draw":
+        elif command == "draw" and not self.replaymode:
             cur_color_player = self.current_player.color
             print(f"\nPlayer {cur_color_player} offers a draw\n")
             accepting_draw = input("Do you accept the draw? (y/n): ")
@@ -149,7 +155,7 @@ class GameConsole(Game):
             else:
                 print("Draw refused")
 
-        if command == "legal_moves":
+        if command == "legal_moves" and not self.replaymode:
             legal_moves = self.Board.legal_moves(self.current_player.color)
             manoury_legal_moves = []
             for move, _ in legal_moves:
@@ -159,6 +165,31 @@ class GameConsole(Game):
                 manoury_legal_moves.append(moves)
             print("Legal moves:")
             print(manoury_legal_moves)
+
+        if command == "replay" and not self.replaymode:
+            print("\nYou are going to replay an old game")
+            filename = input("Enter the name of the file: \n")
+            if self.load_historical(filename):
+                print("\nHistorical file loaded successfully.")
+                self.replaymode = True
+                self.Board.reset_board()
+                self.Board.display_board() 
+            else:
+                print("Failed to load historical file.")
+
+        if command == "next" and self.replaymode:
+            self.next()
+
+        if command == "previous" and self.replaymode:
+            self.previous()
+
+        if command == "restartfrom" and self.replaymode:
+            print("The game is restarting from this position")
+            self.replaymode = False
+            self.redo_stack.clear()
+            self.undo_stack.clear()
+            self.Board.display_board()
+            
         else:
             print(f"Unknown command: {command}")
 
@@ -182,7 +213,7 @@ class GameConsole(Game):
         :param message: The error message
         :type message: str
         """
-        print(f"\033[91m❌ Error: {message}\033[0m you can check the legal moves with the command 'legal'")
+        print(f"\033[91m❌ Error: {message}\033[0m you can check the legal moves with the command 'legal_moves'")
 
     def handle_history(self):
         """
