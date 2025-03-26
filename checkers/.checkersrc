@@ -1,10 +1,11 @@
 [Default]
-size = 8
-blitz = False
-time = 30
-ai_color = None
-ai-mode = minimax
-ai-depth = 3
-ai-heuristic = default
-ai-time = 5
-ai-level = medium
+lang=fr
+size=8
+blitz=False
+time=30
+ai_color=None
+ai-mode=minimax
+ai-depth=3
+ai-heuristic=default
+ai-time=5
+ai-level=medium

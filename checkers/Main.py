@@ -42,6 +42,9 @@ def main():
     Config.load_config()    
     setup_config(args)
 
+    print(Config._("english default"))
+    print(Config._)
+
     game = create_game(args)
     if game is None:
         print_help()
