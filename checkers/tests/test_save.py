@@ -151,7 +151,7 @@ def test_load_invalid_file(capsys):
     assert game is None
     captured = capsys.readouterr()
     index = 3
-    assert f"Error: Timers must be integers at lines {index+1} and {index+2}." in captured.err
+    assert f"Error: Timers must be integers or float at lines {index+1} and {index+2}." in captured.err
 
     game = Game.load_game("tests/Tests_save/invalid_save/ai.txt", Game)
     assert game is None
@@ -187,3 +187,67 @@ def test_load_invalid_board(capsys):
     board_start = 4
     board_end = 11
     assert f"Error: Inconsistent board row sizes at lines {board_start}-{board_end}." in captured.err
+
+
+
+
+def test_write_save_history():
+    historical_data = [
+        "1. W 12-16 B 23-19",
+        "2. W 16-20 B 19-24"
+    ]
+    game_data = {
+        "historical": historical_data
+    }
+    mock_file = mock_open()
+    with patch("builtins.open", mock_file):
+        File.write_save_history("test_history", game_data)
+    mock_file.assert_called_once_with("test_history", "w")
+    handle = mock_file()
+    handle.write.assert_called()
+    written_data = "".join(call.args[0] for call in handle.write.call_args_list)
+    assert "# Save File History\n" in written_data
+    assert "# Historical\n" in written_data
+    for move in historical_data:
+        assert move in written_data, f"Move {move} not found in written data"
+
+
+def test_read_save_history():
+    historical_data = [
+        "# Save File History",
+        "# Historical",
+        "1. W 12-16 B 23-19",
+        "2. W 16-20 B 19-24"
+    ]
+    mock_file = mock_open(read_data="\n".join(historical_data))
+    with patch("builtins.open", mock_file):
+        historical = File.read_save_history("test_history")
+    assert historical == historical_data[2:], f"Expected {historical_data[2:]}, but got {historical}"
+
+
+def test_valid_history_format():
+    valid_history = [
+        "# Save File History",
+        "# Historical",
+        "1. W 12-16 B 23-19",
+        "2. W 16-20 B 19-24"
+    ]
+    invalid_history_short = [
+        "# Save File History",
+        "# Historical"
+    ]
+    invalid_history_header = [
+        "# Save File",
+        "# Historical",
+        "1. W 12-16 B 23-19"
+    ]
+    invalid_history_data = [
+        "# Save File History",
+        "# Historical",
+        "1. W 12-16"
+    ]
+    
+    assert File.valid_history_format(valid_history) == True
+    assert File.valid_history_format(invalid_history_short) == False
+    assert File.valid_history_format(invalid_history_header) == False
+    assert File.valid_history_format(invalid_history_data) == False

@@ -1,5 +1,5 @@
+from abc import abstractmethod
 import os
-import sys
 from .bitboard import Bitboard
 from .Board import Board
 from .Player import Player
@@ -51,9 +51,14 @@ class Game:
             self.Player1 = Player("white", player_timer)
             self.Player2 = Player("black", player_timer)
 
+        if self.blitz:
+            self.Player1.set_on_time_up_callback(self.on_player_time_up)
+            self.Player2.set_on_time_up_callback(self.on_player_time_up)
+
         # History of the game (moves played)
         self.historical = []
         self.current_player = self.Player1 if self.Player1.color == "white" else self.Player2
+        self.contest = False
 
         self.game_state = {
             "current_player": None,  
@@ -65,16 +70,53 @@ class Game:
             "bitboard_black_queen": None,  
             "historical": []  
         }
+    
+        #Stack for undo and redo moves
+        self.undo_stack = []
+        self.redo_stack = []
 
-    def player_move(self, from_pos: int, to_pos: int ):
-        if not self.Board.is_legal_move(self.current_player.color, from_pos, to_pos):
-            print("Move is illegal")
-            return
-        self.Board.make_move(self.current_player.color, from_pos, to_pos)
-        self.current_player = self.Player1 if self.current_player == self.Player2 else self.Player2
-        
-        
+        self.count_insufficient_material_rule_1 = 0
 
+    def on_player_time_up(self, player):
+        """
+        Méthode appelée dès qu'un joueur n'a plus de temps.
+        On déclenche la fin de partie immédiate.
+        """
+        # On arrête le timer de l'autre joueur
+        if self.Player1 == player:
+            self.Player2.end_timer()
+        else:
+            self.Player1.end_timer()
+
+        # On appelle handle_end_game avec un message
+        self.handle_end_game(f"\nPlayer {player.color} a perdu, son temps est écoulé.\n")
+
+
+    def player_move(self, from_pos: int, to_pos: int) -> bool:
+        """
+        The current player makes a move from a position to another if it's a legal move.
+        This method also records the move in the historical list, grouping two moves per turn.
+
+        :param from_pos: starting position of the move
+        :type from_pos: int
+        :param to_pos: target position of the move
+        :type to_pos: int
+
+        :return: True if the move is legal, False otherwise
+        :rtype: bool
+        """         
+        player = self.current_player.color
+
+        legal_moves = self.Board.legal_moves(player)
+        for move, captured_pieces in legal_moves:
+            if move[0] == from_pos and move[-1] == to_pos:
+                self.moves_into_turns(move[0], move[-1])
+                self.Board.multiple_move(player, move, captured_pieces)
+                self.switch_player()
+                return True
+
+        self.handle_error("Invalid move")
+        return False
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
         """
@@ -121,8 +163,6 @@ class Game:
         """
         
         # For testing purposes
-        print("Board :")
-        self.Board.display_board()
         print("Blitz mode :", self.blitz)
         print("Player 1 :")
         self.Player1.print_player_info()
@@ -131,7 +171,9 @@ class Game:
         print("Ai mode :", self.ai_mode)
         print("Verbose mode :", Config.verbose)
         print("Debug mode :", Config.debug)
-        print("Current player :", self.current_player.color)
+        print("\nBoard :")
+        self.Board.display_board()
+        # print("Current player :", self.current_player.color)
 
 
     def save_game(self, filename : str, save_historical : bool):
@@ -161,8 +203,6 @@ class Game:
 
         # Save the game
         File.write_save_file(filename, game_data)
-
-        
 
 
     def load_game(filename: str, game_class: type):
@@ -201,4 +241,355 @@ class Game:
         # Load the current player
         game.current_player = game.Player1 if game_data["current_player"] == game.Player1.color else game.Player2
         return game
+
+    def save_historical(self, filename):
+        """
+        Save the game historical to a file.
+
+        :param filename: The name of the file to save the historical to.
+        :type filename: str
+        """
+        # Directory where the save files are stored
+        filename = "saves/" + filename + ".txt"
+        if not os.path.exists("saves"):
+            os.makedirs("saves")
+        
+        game_data = {"historical": self.historical }
+        File.write_save_history(filename, game_data)
+
+    def moves_into_turns(self, from_pos: int, to_pos: int):
+        """
+        Regroup moves into turns (two moves per entry in the history)
+
+        :param move_record: The formated move.
+        :type move_record: str
+        """
+
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+        self.redo_stack.clear()
             
+        # Convert positions to Manoury notation (for the history)
+        manoury_from = self.Board.bit_position_to_manoury(from_pos)
+        manoury_to = self.Board.bit_position_to_manoury(to_pos)
+    
+        if manoury_from == -1 or manoury_to == -1:
+            print("Invalid move: Manoury conversion failed.")
+            return False
+    
+        # Format the move
+        move_record = f"{'W' if self.current_player.color == 'white' else 'B'} {manoury_from}-{manoury_to}"
+
+        if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+            # New tour
+            tour_number = len(self.historical) + 1
+            self.historical.append(f"{tour_number}. {move_record}")
+        else:
+            # Add the black player's move to the same turn
+            self.historical[-1] += f" {move_record}"
+
+        
+    def save_state(self):
+        return {
+            "current_player": self.current_player,
+            "Board": self.Board.copy(),
+            "historical": self.historical.copy(),
+            "game_state": self.game_state.copy()
+        }
+    
+    def restore_state(self, state):
+        self.current_player = state["current_player"]
+        self.Board = state["Board"]
+        self.historical = state["historical"]
+        self.game_state = state["game_state"]
+
+    def undo(self):
+        if not self.undo_stack:
+            print("No moves to undo")
+            return False
+
+        # Save the current state to the redo stack
+        self.redo_stack.append(self.save_state())
+
+        # Restore the previous state from the undo stack
+        previous_state = self.undo_stack.pop()
+        self.restore_state(previous_state)
+        return True
+    
+    def redo(self):
+        if not self.redo_stack:
+            print("No moves to redo")
+            return False
+
+        # Save the current state to the undo stack
+        self.undo_stack.append(self.save_state())
+
+        # Restore the next state from the redo stack
+        next_state = self.redo_stack.pop()
+        self.restore_state(next_state)
+        return True
+  
+    @abstractmethod
+    def handle_error(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display errors
+        
+        :param message: The error message to display
+        :type message: str
+        """
+        pass
+
+    @abstractmethod
+    def handle_history(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display history
+        """
+        pass
+
+    @abstractmethod
+    def handle_end_game(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display history
+        """
+        pass
+    
+    def switch_player(self):
+        """
+        End the timer of the current player and switch to the other player and start his own timer.
+        """        
+        last_player = self.current_player
+        self.current_player = self.Player1 if self.current_player == self.Player2 \
+            else self.Player2
+        if self.blitz:
+            last_player.end_timer()
+            self.current_player.start_timer()
+
+### --> END GAME RULES <-- ###
+#Fin gain/perte si :
+#   - abandon -> resign/restart dans process_command
+#   - peut plus bouger -> no_more_moves
+#   - plus de pion -> no_more_pieces
+#   - Plus de temps si blitz mode -> no_more_time
+#Fin egal si :
+#   - 3 fois la meme position -> threefold_repetition
+#   - 25 coup sans prise/déplacement pion -> twenty_five_move_rule
+#   - 3 pièce(dont au moins une dame) contre 1 dame -> insufficient_material_rule_1
+#   - 2 dame contre 1 ou 1 dame contre 1 -> insufficient_material_rule_2
+    def check_end_game(self):
+        """"
+        Check if the game is finished and display the result
+
+        :return: True if the game is finished, False otherwise
+        :rtype: bool
+        """    
+        if self.no_more_pieces():
+            cur_color_player = self.current_player.color
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n")
+            return True
+    
+        elif self.no_more_moves():
+            cur_color_player = self.current_player.color
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n")
+            return True        
+        
+        elif self.threefold_repetition():
+            cur_color_player = self.current_player.color
+            self.handle_end_game(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
+            return True
+        
+        elif self.twenty_five_move_rule():
+            self.handle_end_game(f"\nDraw by fifty-move rule\n")
+            return True
+        
+        elif self.insufficient_material_rule_1():
+            self.handle_end_game(f"\nDraw by insufficient material first rule\n")
+            return True
+        
+        elif self.insufficient_material_rule_2():
+            self.handle_end_game(f"\nDraw by insufficient material second rule\n")
+            return True
+        
+        #ONLY BLITZ MODE
+        elif self.no_more_time() == 1:
+            cur_color_player = self.Player1.color
+            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
+            return True
+        
+        elif self.no_more_time() == 2:
+            cur_color_player = self.Player2.color
+            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
+            return True
+        
+        else:
+            return False
+        
+    def no_more_moves(self):
+        """
+        Check if the current player has no more moves possible
+
+        :return: True if the current player has no more moves possible, False otherwise
+        :rtype: bool
+        """
+        valid_moves = []
+
+        pieces = self.Board.white_pawns | self.Board.white_queens if self.current_player.color == "white" else self.Board.black_pawns | self.Board.black_queens
+
+        legal_moves = self.Board.legal_moves(self.current_player.color)
+
+        return legal_moves == []
+
+    def no_more_pieces(self):
+        """
+        Check if the opponent has no more pieces
+
+        :return: True if the opponent has no more pieces, False otherwise
+        :rtype: bool
+        """
+        if self.current_player.color == "white":
+            return self.Board.white_pawns == 0 and self.Board.white_queens == 0
+        elif self.current_player.color == "black":
+            return self.Board.black_pawns == 0 and self.Board.black_queens == 0
+        
+    def threefold_repetition(self):
+        """
+        Check if the same position has been repeated 3 times.
+
+        :return: True if the same position has been repeated 3 times, False otherwise.
+        :rtype: bool
+        """
+        current_state = (
+            self.Board.white_pawns,
+            self.Board.white_queens,
+            self.Board.black_pawns,
+            self.Board.black_queens
+        )
+
+        #creer liste board_states si inexistante
+        if not hasattr(self, "board_states"):
+            self.board_states = []  
+
+        self.board_states.append(current_state)
+        count = self.board_states.count(current_state)
+        return count >= 3
+    
+    def twenty_five_move_rule(self):
+        """
+        Check if there has been 25 moves without capture or pawn movement.
+
+        :return: True if there has been 25 moves without capture or pawn movement, False otherwise.
+        :rtype: bool
+        """
+        current_state = (
+            self.Board.white_pawns,
+            self.Board.black_pawns,
+            self.Board.white_queens,
+            self.Board.black_queens
+        )
+
+        #creer liste boamove_history si inexistante
+        if not hasattr(self, "move_history"):
+            self.move_history = []  
+
+        self.move_history.append(current_state)
+
+        if len(self.move_history) > 26:
+            self.move_history.pop(0)
+
+        if len(self.move_history) == 26:
+            for i in range(1, len(self.move_history)):
+
+                if (
+                    #verif pions bougent pas
+                    (self.move_history[i][0] != self.move_history[i - 1][0] or 
+                     self.move_history[i][1] != self.move_history[i - 1][1]
+                     )and(
+                    #verif pas de capture
+                     self.Board.bit_count(self.move_history[i][0]) != self.Board.bit_count(self.move_history[i - 1][0]) or
+                     self.Board.bit_count(self.move_history[i][1]) != self.Board.bit_count(self.move_history[i - 1][1]) or
+                     self.Board.bit_count(self.move_history[i][2]) != self.Board.bit_count(self.move_history[i - 1][2]) or
+                     self.Board.bit_count(self.move_history[i][3]) != self.Board.bit_count(self.move_history[i - 1][3]))
+                ):
+                    return False
+
+            return True
+
+        return False
+    
+    def insufficient_material_rule_1(self):
+        """
+        Check if there are 3 pieces (with at least one queen) against 1 queen,
+        and both players have played 16 more moves.
+
+        :return: True if the condition is met, False otherwise
+        :rtype: bool
+        """
+        if self.current_player.color == "white":
+            if (
+                (self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 3) or 
+                (self.Board.bit_count(self.Board.black_pawns) == 1 and self.Board.bit_count(self.Board.black_queens) == 2) or 
+                (self.Board.bit_count(self.Board.black_pawns) == 2 and self.Board.bit_count(self.Board.black_queens) == 1)
+                ) and (
+                self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 1
+                ):
+                
+                self.count_insufficient_material_rule_1 += 1
+
+            if self.count_insufficient_material_rule_1 >= 16:
+                return True
+            
+        elif self.current_player.color == "black":
+            if (
+                (self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 3) or 
+                (self.Board.bit_count(self.Board.white_pawns) == 1 and self.Board.bit_count(self.Board.white_queens) == 2) or 
+                (self.Board.bit_count(self.Board.white_pawns) == 2 and self.Board.bit_count(self.Board.white_queens) == 1)
+                ) and (
+                self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 1
+                ):
+                
+                self.count_insufficient_material_rule_1 += 1
+                
+            if self.count_insufficient_material_rule_1 >= 16:
+                return True
+            
+        return False
+    
+    def insufficient_material_rule_2(self):
+        """
+        Check if there are 2 queens against 1 queen, or 1 queen against 1 queen
+
+        :return: True if the condition is met, False otherwise
+        :rtype: bool
+        """
+        if self.current_player.color == "white":
+            if (
+                (self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 2) or 
+                (self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 1)
+                ) and (
+                self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 1
+                ):
+                return True
+            
+        elif self.current_player.color == "black":
+            if (
+                (self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 2) or 
+                (self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 1)
+                ) and (
+                self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 1
+                ):
+                return True
+            
+        return False
+    
+    def no_more_time(self):
+        """
+        Check if the timer has ended
+
+        :return: True if the timer has ended, False otherwise
+        :rtype: bool
+        """
+        if self.blitz == True:
+            if self.Player1.timer <= 0:
+                return 1
+            elif self.Player2.timer <= 0:
+                return 2
+        return 0

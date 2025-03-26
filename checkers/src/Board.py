@@ -1,4 +1,6 @@
 from .bitboard import Bitboard
+import copy
+
 
 class Board:
     def __init__(self, size=8):
@@ -18,6 +20,20 @@ class Board:
         white_pawns = Bitboard.initialize_pawns(self.size, "white")
         black_pawns = Bitboard.initialize_pawns(self.size, "black")
         return white_pawns, black_pawns, white_queens, black_queens
+    
+    def copy(self):
+        """
+        Creates a copy of the current board.
+        
+        :return: A new instance of Board with the same attributes.
+        :rtype: Board
+        """
+        new_board = Board(self.size)
+        new_board.white_pawns = self.white_pawns
+        new_board.black_pawns = self.black_pawns
+        new_board.white_queens = self.white_queens
+        new_board.black_queens = self.black_queens
+        return new_board
 
     def bitboard_to_grid(self, bitboard: int, symbol: str) -> list:
         """
@@ -81,65 +97,7 @@ class Board:
             print(f"{number} " + " ".join(row))  # Display with row numbers
         print()
 
-    def is_legal_move(self, player: str, from_pos: int, to_pos: int) -> bool:
-        """
-        Checks if a move is legal:
-        - The starting position must contain a piece of the player.
-        - The target position must be empty.
-        - The move must be forward (pawns cannot move backwards).
-        - The move must be diagonal.
-
-
-        :param player: The player (J1 or J2) which make the move
-        :type player: str
-
-        :param from_pos: position where the piece come from. The given position need to be the bit number not the manoury notation.
-        :type from_pos: int
-
-        :param to_pos: position where the piece need to go. The given position need to be the bit number not the manoury notation.
-        :type to_pos: int
-
-        :return: True if the move is legal, false otherwise
-        :rtype: bool
-        """
-
-        # Verify that the positions are within the board
-        if(from_pos < 0 or from_pos >= self.size*self.size or to_pos < 0 or to_pos >= self.size*self.size):
-            return False
-
-        row_from = from_pos // self.size
-        col_from = from_pos % self.size
-        row_to = to_pos // self.size
-        col_to = to_pos % self.size
-
-        # Verify that the source position contains a valid piece
-        if player == "white":
-            if Bitboard.is_empty(self.white_pawns, from_pos):  # No white pawn at from_pos
-                return False
-            if row_to <= row_from:  # White pawns must move downward
-                return False
-        elif player == "black":
-            if Bitboard.is_empty(self.black_pawns, from_pos):  # No black pawn at from_pos
-                return False
-            if row_to >= row_from:  # Black pawns must move upward
-                return False
-        else:
-            return False  # Invalid player
-
-        # Ensure the destination is empty
-        full_board = Bitboard.merge_bitboards(self.white_pawns, self.black_pawns)
-        full_board = Bitboard.merge_bitboards(full_board, self.white_queens)
-        full_board = Bitboard.merge_bitboards(full_board, self.black_queens)
-        if (not Bitboard.is_empty(full_board, to_pos)):
-            return False  # The target position is occupied
-
-        # Ensure the move is diagonal (column difference must be 1)
-        if abs(col_to - col_from) != 1:
-            return False
-
-        return True
-
-    def promote_pawn(self, player: str, pos: int):
+    def promote_pawn(self, player: str, pos: int, silent=False):
         """
         Promotes a pawn to a queen if it reaches the last row.
 
@@ -157,17 +115,36 @@ class Board:
         if player == "white" and row == self.size - 1:  # White reaches last row
             self.white_pawns = Bitboard.remove_piece(self.white_pawns, pos)
             self.white_queens = Bitboard.add_piece(self.white_queens, pos)
-            print(f"White pawn at position {pos} is promoted to a queen!")
+            if not silent:
+                print(f"White pawn at position {pos} is promoted to a queen!")
             return True
         elif player == "black" and row == 0:  # Black reaches first row
             self.black_pawns = Bitboard.remove_piece(self.black_pawns, pos)
             self.black_queens = Bitboard.add_piece(self.black_queens, pos)
-            print(f"Black pawn at position {pos} is promoted to a queen!")
+            if not silent:
+                print(f"Black pawn at position {pos} is promoted to a queen!")
             return True
         
         return False
 
-    def make_move(self, player: str, from_pos: int, to_pos: int):
+
+    def multiple_move(self, player:str, moves: list, capture: list):
+        """
+        Makes a sequence of moves for a player.
+
+        :param player: The player (J1 or J2) which make the move
+        :type player: str
+
+        :param moves: List of tuples containing the starting and ending positions of each move
+        :type moves: list
+        """
+        for i in range(len(moves) - 1):
+                self.make_move(player, moves[i], moves[i+1], capture[i])
+        self.promote_pawn(player, moves[-1])
+
+        
+
+    def make_move(self, player: str, from_pos: int, to_pos: int, capture_piece: int):
         """
         Moves a piece from one position to another if the move is legal.
 
@@ -180,19 +157,257 @@ class Board:
         :param to_pos: position where the piece need to go. The given position need to be the bit number not the manoury notation.
         :type to_pos: int
         """
-        #TODO: ra rajouter dans la classe GAME (player)
-        #if not self.is_legal_move(player, from_pos, to_pos):
-        #    print("Illegal move")
-        #    return
-
-        if from_pos == None or to_pos == None :
-            return 
-
+    
         if player == "white":
-            self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
-            self.promote_pawn("white", to_pos) #if true, call the function to promote the pawn
-        elif player == "black":
-            self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
-            self.promote_pawn("black", to_pos) #if true, call the function to promote the pawn
+            print("White player's turn")
+            if not Bitboard.is_empty(self.white_pawns, from_pos):
+                self.white_pawns = Bitboard.move_piece(self.white_pawns, from_pos, to_pos)
+            else:
+                self.white_queens = Bitboard.move_piece(self.white_queens, from_pos, to_pos)
+            self.black_pawns = Bitboard.remove_piece(self.black_pawns, capture_piece)
+            self.black_queens = Bitboard.remove_piece(self.black_queens, capture_piece)
         else:
-            print("Invalid player")
+            if not Bitboard.is_empty(self.black_pawns, from_pos):
+                self.black_pawns = Bitboard.move_piece(self.black_pawns, from_pos, to_pos)
+            else:
+                self.black_queens = Bitboard.move_piece(self.black_queens, from_pos, to_pos)
+            self.white_pawns = Bitboard.remove_piece(self.white_pawns, capture_piece)
+            self.white_queens = Bitboard.remove_piece(self.white_queens, capture_piece)
+            
+
+    def manoury_to_bit_position(self, manoury_number: int):
+        """
+        Converts a Manoury number (1 to (size*size)/2) to position in the bitboard (0 to size*size - 1).
+
+        :param manoury_number: number between 1 to (size*size)/2
+        :type manoury_number: int
+
+        :return: Corresponding position in the bitboard.
+        :rtype: int
+        """
+        if manoury_number < 1 or manoury_number > (self.size*self.size) / 2:
+            print("The Manoury number must be between 1 and", (self.size*self.size) // 2)
+            return
+        
+        # dynamic mapping calculation
+        manoury_to_bit = {}
+        current_manoury = 1
+        total_cells = self.size * self.size  # Total cells in bitboard
+        
+        for row in range(self.size):  # Route of lines
+            for col in range(self.size):  # Column traversal
+                bit_position = total_cells - 1 - (row * self.size + col)  # Position in the bitboard
+                if (row + col) % 2 == 1:  # Black box only
+                    if current_manoury <= 50:
+                        manoury_to_bit[current_manoury] = bit_position
+                        current_manoury += 1
+
+        return manoury_to_bit[manoury_number]
+
+    def bit_position_to_manoury(self, bit_position: int) -> int:
+        """
+        Converts a bitboard position (0 to size*size - 1) to a Manoury notation (1 to (size*size)/2).
+
+        :param bit_position: Position in the bitboard.
+        :type bit_position: int
+
+        :return: Corresponding Manoury notation number.
+        :rtype: int
+        """
+        total_cells = self.size * self.size  # Total cells in bitboard
+        bit_to_manoury = {}
+        current_manoury = 1
+
+        for row in range(self.size):  # Iterate over rows
+            for col in range(self.size):  # Iterate over columns
+                current_bit_position = total_cells - 1 - (row * self.size + col)  # Compute bit position
+                if (row + col) % 2 == 1:  # Only black squares
+                    if current_manoury <= (total_cells // 2):
+                        bit_to_manoury[current_bit_position] = current_manoury
+                        current_manoury += 1
+
+        return bit_to_manoury.get(bit_position, None)
+    
+    
+    def generate_directions(self, is_queen: bool, color:str, capture: bool) -> dict:
+        """
+        Generates the possible directions for a piece (pawn or queen) according to the color and the type of move.
+
+        :param is_queen: True if the piece is a queen, False if it is a pawn
+        :type is_queen: bool
+        :param color: "white" or "black"
+        :type color: str
+        :param capture: True if the move is a capture, False if it is a simple move
+        :type capture: bool
+        :return: Dictionary containing the possible directions for each diagonal
+        :rtype: dict[str, list[int]]
+        """
+        if is_queen or capture:
+            directions = {
+                "NE": self.size - 1,
+                "NW": self.size + 1,
+                "SE": -self.size - 1,
+                "SW": -self.size + 1
+            }
+        elif color == "white":
+            directions = {
+                "NE": self.size - 1,
+                "NW": self.size + 1
+            }
+        else:
+            directions = {
+                "SE": -self.size - 1,
+                "SW": -self.size + 1
+            }
+
+        if is_queen:
+            return {dir_name: [shift * i for i in range(1, self.size)] for dir_name, shift in directions.items()}
+        else:
+            return {dir_name: [shift] for dir_name, shift in directions.items()}
+        
+    def legal_moves(self, player: str) -> list:
+        """
+        Generates all legal moves for a player.
+
+        :param player: "white" ou "black"
+        :type player: str
+        :return: List of tuples (legal move, captured pieces (0 if no capture))
+        :rtype: list
+        """
+        if player == "white":
+            own_pawns = self.white_pawns
+            own_queens = self.white_queens
+            enemy_pieces = Bitboard.merge_bitboards(self.black_pawns, self.black_queens)
+        else:
+            own_pawns = self.black_pawns
+            own_queens = self.black_queens
+            enemy_pieces = Bitboard.merge_bitboards(self.white_pawns, self.white_queens)
+        all_pieces = Bitboard.merge_bitboards(Bitboard.merge_bitboards(self.white_pawns, self.black_pawns),
+                                            Bitboard.merge_bitboards(self.white_queens, self.black_queens))
+
+        # Search for capture sequences
+        capture_sequences = self.find_capture_sequences(player, False, own_pawns, own_queens, enemy_pieces, all_pieces) + self.find_capture_sequences(player, True, own_queens, own_pawns, enemy_pieces, all_pieces)
+        if capture_sequences:
+            return capture_sequences
+        
+        # If no capture is possible, search for simple moves
+        simple_moves = self.find_simple_moves(player, False, own_pawns, all_pieces) + self.find_simple_moves(player, True, own_queens, all_pieces)
+        return simple_moves if simple_moves else []
+
+    def find_simple_moves(self, player: str, is_queen: bool, own_pieces, all_pieces) -> list:
+        """Find all possible simple moves for a player. (without capture)
+
+        :param player: "white" or "black"
+        :type player: str
+        :param is_queen: True if we want to find moves for a queen, False if we want to find moves for a pawn
+        :type is_queen: bool
+        :param own_pieces: Current player's pieces bitboard (pawns or queens)
+        :type own_pieces: int
+        :param all_pieces: Bitboard containing all pieces on the board
+        :type all_pieces: int
+        :return: List of legal moves containing the starting and ending positions
+        :rtype: list
+        """        
+        legal_moves = []
+        directions = self.generate_directions(is_queen, player, False)
+        
+        empty_neighbors = Bitboard.empty_neighbors_in_each_direction(own_pieces, directions, self.size, all_pieces)
+        for direction, board in empty_neighbors.items():
+            if board == 0:
+                continue
+            to_pos = Bitboard.get_list_position(board, self.size)
+            for pos in to_pos:
+                if is_queen:
+                    from_pos = pos
+                    while True:
+                        from_pos -= directions[direction][0]
+                        if Bitboard.is_empty(own_pieces, from_pos) and Bitboard.is_empty(all_pieces, from_pos):
+                            continue
+                        if not Bitboard.is_empty(own_pieces, from_pos):
+                            legal_moves.append(([from_pos, pos], [0]))
+                        break
+                else: # Find the starting position of the pawn
+                    from_pos = pos - directions[direction][0]
+                    legal_moves.append(([from_pos, pos], [0]))
+        return legal_moves
+
+    def find_capture_sequences(self, player: str, is_queen: bool, own_pieces, ally_pieces, enemy_pieces, all_pieces) -> list:
+        """
+        Search for all possible capture sequences for a player.
+
+        :param player: "white" or "black"
+        :type player: str
+        :param is_queen: True if the piece is a queen, False if it is a pawn
+        :type is_queen: bool
+        :param own_pieces: Current player's pieces bitboard (pawns or queens)
+        :type own_pieces: int
+        :param ally_pieces: The other player's pieces bitboard (pawns or queens)
+        :type ally_pieces: int
+        :param enemy_pieces: The opponent's pieces bitboard (pawns and queens)
+        :type enemy_pieces: int
+        :param all_pieces: Bitboard containing all pieces on the board
+        :type all_pieces: int
+        :return: List of tuples (capture sequence, captured pieces)
+        :rtype: list
+        """
+        directions = self.generate_directions(is_queen, player, True)
+        if is_queen and own_pieces == 0:
+            return []
+        
+        capture_sequences = []
+        
+        def explore_captures(current_pos, path, captured_positions, pieces):
+            """
+            Recursive function to explore all capture sequences.
+            """
+            new_ally_pieces = Bitboard.remove_piece(ally_pieces, path[0])
+            new_all_pieces = Bitboard.remove_piece(all_pieces, path[0])
+            enemy_neighbors = Bitboard.enemy_neighbors_in_each_direction(1 << current_pos, directions, enemy_pieces, new_ally_pieces)
+            for direction, enemy_board in enemy_neighbors.items():
+                if enemy_board == 0:
+                    continue
+                enemy_positions = Bitboard.get_list_position(enemy_board, self.size)
+                for enemy_pos in enemy_positions:
+                    new_directions = {direction: directions[direction]}
+                    if  enemy_pos + directions[direction][0] < 0:
+                        continue
+                    if not Bitboard.is_empty(new_all_pieces, enemy_pos + directions[direction][0]): # verify there's no piece behind the enemy
+                        break
+                    free_path = True 
+                    copy_enemy_pos = enemy_pos
+                    while copy_enemy_pos - directions[direction][0]!= current_pos:  # verify there's no other piece between the enemy and the current piece
+                        if not Bitboard.is_empty(all_pieces, copy_enemy_pos - directions[direction][0]):
+                            free_path = False
+                            break
+                        copy_enemy_pos -= directions[direction][0]
+                    if not free_path:
+                        continue
+                    empty_neighbors = Bitboard.empty_neighbors_in_each_direction(1 << enemy_pos, new_directions, self.size, new_all_pieces)
+                    empty_pos = Bitboard.get_list_position(empty_neighbors[direction], self.size)
+                    for to_pos in empty_pos:
+                        if 0 <= to_pos < self.size * self.size and Bitboard.is_empty(new_all_pieces, to_pos) and enemy_pos not in captured_positions:
+                            new_path = path + [to_pos]
+                            new_captured_positions = captured_positions + [enemy_pos]
+                            capture_sequences.append((new_path, new_captured_positions))
+                            explore_captures(to_pos, new_path, new_captured_positions, pieces)
+        initial_positions = Bitboard.get_list_position(own_pieces, self.size)
+        for pos in initial_positions:
+            explore_captures(pos, [pos], [], own_pieces)
+        max_length = max(len(seq[0]) for seq in capture_sequences) if capture_sequences else 0
+        max_capture_sequences = [seq for seq in capture_sequences if len(seq[0]) == max_length]
+        return max_capture_sequences
+    
+    def reset_board(self):
+        """
+        Resets the board to its initial state.
+        """
+        self.white_pawns, self.black_pawns, self.white_queens, self.black_queens = self.initialize_board()
+
+    def bit_count(self, bitboard: int) -> int:
+        """
+        Counts the number of set bits in the bitboard."
+
+        :return: Number of set bits
+        :rtype: int
+        """
+        return bin(bitboard).count("1")

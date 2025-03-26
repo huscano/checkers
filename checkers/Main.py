@@ -5,23 +5,31 @@ from src.GameConsole import GameConsole
 from src.Config import Config
 from src.Game import Game
 from src.AIPlayer import AIPlayer
+from src.MainMenu import MainMenu
+
 
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
 
 def main():
     """Main function for the program."""
+    
     try:
         args = parse_args()
     except SystemExit:  # If there is an error in the arguments
         print_help()
         sys.exit(EXIT_FAILURE)
     
-    # Verify the order of the arguments
-    # Should be: [OPTIONS] [FILENAME]
+    # Check that the filename is the only argument used
     if args.filename:
-        if len(sys.argv) > 2 and sys.argv[-1] != args.filename:
-            print("Error: The filename must be the last argument.", file=sys.stderr)
+        if len(sys.argv) > 2:
+            print("Error: The filename must not be accompanied by any other arguments.", file=sys.stderr)
+            print_help()
+            sys.exit(EXIT_FAILURE)
+    # Same for the contest mode
+    if args.contest:
+        if len(sys.argv) > 3:
+            print("Error: The contest mode must not be accompanied by any other arguments.", file=sys.stderr)
             print_help()
             sys.exit(EXIT_FAILURE)
     
@@ -33,20 +41,14 @@ def main():
         print_version()
         sys.exit(EXIT_SUCCESS)    
 
+    # Load the default params from .chekersrc
+    Config.load_config()    
     setup_config(args)
-    if args.filename:
-        if(Config.verbose):
-            print("Verbose: Load game from file:", args.filename)
-        if not os.path.exists(args.filename):
-            print("Error: File not found.", file=sys.stderr)
-            print_help()
-            sys.exit(EXIT_FAILURE)    
-        game = GameConsole.load_game(args.filename, GameConsole)
-        if game is None:
-            sys.exit(EXIT_FAILURE)
-    else:
-        game = create_game(args)
-    game.print_game_state()
+
+    game = create_game(args)
+    if game is None:
+        print_help()
+        sys.exit(EXIT_FAILURE)
     if args.ai:
         ai_option(args, game)
     game.run()
@@ -104,17 +106,41 @@ def setup_config(args: argparse.Namespace):
     if args.debug:
         Config.set_debug(True)
         print("Debug mode activated")
-    
+
+
 def create_game(args: argparse.Namespace):
     """Create a game with the given arguments."""
-    print(args)
+    if args.filename:
+        if(Config.verbose):
+            print("Verbose: Load game from file:", args.filename)
+        if not os.path.exists(args.filename):
+            print("Error: File not found.", file=sys.stderr)
+            return None    
+        game = GameConsole.load_game(args.filename, GameConsole)
+        if game is None:
+            return None
+        return game
+    elif args.contest:
+        if(Config.verbose):
+            print("Verbose: Contest mode activated from file:", args.contest)
+        if not os.path.exists(args.contest):
+            print("Error: File not found.", file=sys.stderr)
+            return None
+        game = GameConsole.load_game(args.contest, GameConsole)
+        if game is None:
+            return None
+        game.contest = True
+        return game
+    
     # Default values
-    size = 8
-    blitz = False
-    time = 30
-    contest = False
+    size = Config.size
+    blitz = Config.blitz
+    time = Config.time
     ai = False
-    ai_color = "W"
+    ai_color = Config.ai_color
+
+    if ai_color is not None:
+        ai = True
 
     if args.size:
         size = args.size
@@ -133,11 +159,6 @@ def create_game(args: argparse.Namespace):
     if args.time and not args.blitz:
             print("Error: -t/--time can only be used with -b/--blitz", file=sys.stderr)
     
-    if args.contest:
-        #TODO: Contest mode
-        print("Contest mode is in development")
-        print("Contest:", args.contest)
-    
     if args.ai:
         if(Config.verbose):
             print("Verbose: AI mode activated")
@@ -148,6 +169,9 @@ def create_game(args: argparse.Namespace):
         ai = True
         ai_color = args.ai
 
+    if args.gui:
+        return MainMenu()
+    
     return GameConsole(size, blitz, time, ai, ai_color)
 
 
@@ -182,6 +206,11 @@ def parse_args():
     # Filename
     parser.add_argument("filename", nargs="?", type=str, help="Load a game from a save file")
 
+    # GUI Mode
+    parser.add_argument("-g", "--gui", action="store_true", help="Launch game in gui mode.")
+
+
+
     # Dictionary to map short options to long options
     alias_map = {
         "-h": "--help",
@@ -193,8 +222,8 @@ def parse_args():
         "-t": "--time",
         "-c": "--contest",
         "-a": "--ai",
+        "-g": "--gui",
     }
-
     # replace short options by long options
     normalized_args = []
     for arg in sys.argv[1:]:
@@ -233,6 +262,8 @@ Options :
   --ai-depth DEPTH          In Development - Search depth for the algorithm                                        #ISH57
   --ai-heuristic HEURISTIC  In Development - Choose heuristic (simple, advanced, aggressive, defensive, etc...)    #ISH58
   --ai-time TIME            In Development - Time limit for the algorithm                                          #ISH60
+  -g, --gui                 Launch game in GUI mode
+
 
 FILENAME :
   Load a game from a save file
