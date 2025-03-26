@@ -85,6 +85,15 @@ def test_process_command_history(mock_input, capfd):
     assert "1. W 12-16" in out
     assert "2. B 23-19" in out
 
+@patch('builtins.input', side_effect=[])
+def test_process_command_legal_moves(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.process_command("legal_moves")
+    
+    out, err = capfd.readouterr()
+    assert "Legal moves:" in out
+    assert "[[34, 30], [33, 29], [32, 28], [31, 27], [35, 30], [34, 29], [33, 28], [32, 27], [31, 26]]" in out
+
 @patch('builtins.input', side_effect=['test_history.txt'])
 def test_process_command_save_historical(mock_input):
     console = GameConsole(10, False, None, False, "black")
