@@ -5,6 +5,7 @@ from checkers.src.File import File
 from checkers.tests.test_board import board
 from checkers.tests.test_game import game
 
+
 def test_save_default_game():
     game = Game(8, False, None, False, None)
     mock_file = mock_open()
@@ -145,7 +146,9 @@ def test_load_invalid_file(capsys):
     assert game is None
     captured = capsys.readouterr()
     index = 3
-    assert f"Error: Timers must be greater than 0 at lines {index+1} and {index+2,}." in captured.err
+    assert f"Error: Timers must be greater than 0 at lines {index+1} and {index+2}." in captured.err
+
+
 
     game = Game.load_game("tests/Tests_save/invalid_save/notInt_timer.txt", Game)
     assert game is None
@@ -172,21 +175,20 @@ def test_load_invalid_board(capsys):
     captured = capsys.readouterr()
     board_start = 4
     board_end = 11
-    assert f"Error: Invalid character in board at lines {board_start}-{board_end}." in captured.err
+    assert f"Error: Invalid character in board at lines {board_start} - {board_end}." in captured.err
 
     game = Game.load_game("tests/Tests_save/invalid_save/board_size.txt", Game)
     assert game is None
     captured = capsys.readouterr()
     board_start = 4
     board_end = 12
-    assert f"Error: Invalid board size (9x9) at lines {board_start}-{board_end}." in captured.err
-
+    assert f"Error: Invalid board size 9 x 9 at lines {board_start} - {board_end}." in captured.err
     game = Game.load_game("tests/Tests_save/invalid_save/inconsistent_board_row.txt", Game)
     assert game is None
     captured = capsys.readouterr()
     board_start = 4
     board_end = 11
-    assert f"Error: Inconsistent board row sizes at lines {board_start}-{board_end}." in captured.err
+    assert f"Error: Inconsistent board row sizes at lines {board_start} - {board_end}." in captured.err
 
 
 
