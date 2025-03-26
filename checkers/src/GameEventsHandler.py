@@ -1,4 +1,6 @@
 import os
+import gi
+gi.require_version('Gtk', '3.0')
 from gi.repository import Gtk
 from .GUITools import GUITools
 
@@ -10,8 +12,10 @@ class GameEventsHandler:
         game = GUITools.load_game_from_file(self, self.__class__)
         if game:
             self.hide()
-            self.delete_window()
+            self.destroy()
+            Gtk.main_quit()
             game.run()
+
         else:
             self.board_display.display_error_popup("An error occurred while loading the game.")
 
@@ -44,9 +48,6 @@ class GameEventsHandler:
 
     def on_help(self, widget: Gtk.Widget):
         GUITools.help_game(self)
-
-    def on_settings(self, widget: Gtk.Widget):
-        pass  # TODO: implement settings
 
     def on_quit_game(self, widget=None):
         if self.blitz:

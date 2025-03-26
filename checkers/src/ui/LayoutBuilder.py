@@ -38,10 +38,6 @@ class LayoutBuilder:
         help_content_item.connect("activate", gui.on_help)
         help_menu.append(help_content_item)
 
-        settings_item = Gtk.MenuItem(label="Settings")
-        settings_item.connect("activate", gui.on_settings)
-        help_menu.append(settings_item)
-
         # === Game Menu ===
         gui.game_menu = Gtk.Menu()
         game_item = Gtk.MenuItem(label="Game")

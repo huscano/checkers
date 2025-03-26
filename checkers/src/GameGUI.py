@@ -2,8 +2,8 @@ import gi
 import os
 from .Game import Game
 from .GameEventsHandler import GameEventsHandler
-from ui.BoardDisplay import BoardDisplay
-from ui.LayoutBuilder import LayoutBuilder
+from .ui.BoardDisplay import BoardDisplay
+from .ui.LayoutBuilder import LayoutBuilder
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
@@ -81,7 +81,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         self.mainHBox.set_vexpand(True)
 
         self.dataVBox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
-        self.dataVBox.set_size_request(200, 400)
+        self.dataVBox.set_size_request(300, 500)
         self.dataVBox.set_hexpand(True)
         self.dataVBox.set_vexpand(True)
 
@@ -136,6 +136,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         if self.blitz:
             self.current_player.start_timer()
         self.show_all()
+        Gtk.main() # Start the main loop
 
 
     def clear_data(self):
