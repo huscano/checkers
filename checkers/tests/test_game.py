@@ -231,28 +231,43 @@ def test_no_more_time_player2():
     game.Player2.timer = 0
     assert game.no_more_time() == 2
 
+def test_load_historical_file_not_exist(game_ai_white, capfd):
+    with patch("builtins.open", mock_open()), \
+         patch("os.path.exists", return_value=False):
+        
+        result = game_ai_white.load_historical("nonexistent_file")
+
+    assert result is False
+
+    out, _ = capfd.readouterr()
+    assert "Error: File saves/nonexistent_file.txt does not exist." in out
+
+
+def test_load_historical_empty_file(game_ai_white):
+    with patch("builtins.open", mock_open(read_data="")), \
+         patch("os.path.exists", return_value=True):
+        
+        result = game_ai_white.load_historical("empty_file")
+
+    assert result is True
+    assert game_ai_white.historical == []
+    assert len(game_ai_white.game_states) == 1  
+
+
 def test_load_historical_success(game_ai_white):
     mock_data = """# Historical game
 1. W 11-15 B 24-20
 2. W 15-19 B 27-24
 3. W 19-23 B 31-27
 """
-
     with patch("builtins.open", mock_open(read_data=mock_data)), \
          patch("os.path.exists", return_value=True):
         
         result = game_ai_white.load_historical("test_game")
     
     assert result is True
-    assert len(game_ai_white.game_states) > 1 
+    assert len(game_ai_white.game_states) > 1
     assert game_ai_white.current_historical_position == 0  
-
-def test_load_historical_file_not_found(game_ai_white):
-    with patch("os.path.exists", return_value=False):
-        result = game_ai_white.load_historical("non_existent_game")
-    
-    assert result is False
-    assert game_ai_white.historical == [] 
 
 def test_previous_move(game_ai_white):
     game_ai_white.game_states = ["state1", "state2", "state3"]
