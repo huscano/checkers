@@ -97,18 +97,19 @@ class Config:
                         cls.set_language(value)
     @classmethod
     def set_language(cls, lang_code=None):
-        print(f"Setting language to: {lang_code}")  # Debug print
-        
+        """
+        Set the language for the game.
+        """        
         if lang_code is None or lang_code =='en':
             cls._ = lambda x: x        
             return
-
-        lang_dir = os.path.join(os.path.dirname(__file__), '..', 'lang')
-        localedir = os.path.join(lang_dir, lang_code, 'LC_MESSAGES')
-
-        translator = gettext.translation("checkers", localedir=localedir, languages=[lang_code], fallback=True)
-
-        translator.install()
-        cls._ = translator.gettext
         
+        base_dir = os.path.abspath(os.path.dirname(__file__))
+        
+        lang_dir = os.path.join(base_dir, '..', 'lang')
+        
+        translator = gettext.translation("checkers", lang_dir, languages=[lang_code])
+        translator.install()
+
+        cls._ = translator.gettext
 

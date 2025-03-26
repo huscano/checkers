@@ -5,3 +5,6 @@ msgstr ""
 
 msgid "english default"
 msgstr "défaut français"
+
+msgid "test default"
+msgstr "test fr"
