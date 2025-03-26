@@ -136,6 +136,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         if self.blitz:
             self.current_player.start_timer()
         self.show_all()
+        Gtk.main() # Start the main loop
 
 
     def clear_data(self):

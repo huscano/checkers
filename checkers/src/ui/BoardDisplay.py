@@ -176,7 +176,7 @@ class BoardDisplay:
                 return
             row, col = pos
             if not self.gui.board_display.does_belong_to_current_player(row, col):
-                self.clear_data()
+                self.gui.clear_data()
                 return
 
             self.gui.board_display.highlight_cell(row, col)

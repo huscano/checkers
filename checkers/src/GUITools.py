@@ -45,7 +45,7 @@ class GUITools:
         if response == Gtk.ResponseType.OK:
             filename = dialog.get_filename()
             game = Game.load_game(filename, gameClass)
-            game.refresh_display()
+            game.board_display.refresh_display()
             dialog.destroy()
             return game
         else:
