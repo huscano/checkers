@@ -4,11 +4,12 @@ from .Board import Board
 
 
 
+
 class AIPlayer(Player):
     def __init__(self, color, timer):
         super().__init__(color, timer)
         self.mode = self.minimax
-        self.depth = 3
+        self.depth = 3     #ISH57
         self.heuristic = "simple"
         self.time = 5
         self.is_ai = True
@@ -54,34 +55,36 @@ class AIPlayer(Player):
 
 
     #ISH54
-    def minimax(self, board, depth, maximizing_player):   
-        if depth == 0 or board.is_game_over():
-            return self.evaluate_board(board)
+    def minimax(self, game, depth, maximizing_player):
+        from .Game import Game   
+        if depth == 0 or game.check_end_game():
+            return self.evaluate_board(game.board)
         
         if maximizing_player:
             max_eval = float('-inf')
-            for move in board.get_all_possible_moves(self.color):
-                board.make_move(self.color, move[0], move[1])
-                eval = self.minimax(board, depth - 1, False)
-                board.undo_move(move)                             
+            for move, _ in game.Board.legal_moves(self.color):
+                game.player_move(move[0], move[-1])
+                eval = self.minimax(game, depth - 1, False)
+                game.undo()
                 max_eval = max(max_eval, eval)
             return max_eval
         else:
             min_eval = float('inf')
-            for move in board.get_all_possible_moves(self.opponent_color()):
-                board.make_move(move)
-                eval = self.minimax(board, depth - 1, True)
-                board.undo_move(move)
+            for move, _ in game.Board.legal_moves(game.current_player.color):
+                game.player_move(move[0], move[-1])
+                eval = self.minimax(game, depth - 1, True)
+                game.undo()
                 min_eval = min(min_eval, eval)
             return min_eval
 
-    def get_best_move(self, board, depth):
+    def get_best_move(self, game, depth):
+        from .Game import Game
         best_move = None
         best_value = float('-inf')
-        for move in board.get_all_possible_moves(self.color):
-            board.make_move(move)
-            move_value = self.minimax(board, depth - 1, False)
-            board.undo_move(move)
+        for move, _ in game.Board.legal_moves(self.color):
+            game.player_move(move[0], move[-1])
+            move_value = self.minimax(game, depth - 1, False)
+            game.undo()
             if move_value > best_value:
                 best_value = move_value
                 best_move = move
@@ -91,16 +94,17 @@ class AIPlayer(Player):
 
 
     #ISH55
-    def alphabeta(self, board, depth, alpha, beta, maximizing_player):
-        if depth == 0 or board.is_game_over():
-            return self.evaluate_board(board)
+    def alphabeta(self, game, depth, alpha, beta, maximizing_player):
+        from .Game import Game
+        if depth == 0 or game.check_end_game():
+            return self.evaluate_board(game.Board)
         
         if maximizing_player:
             max_eval = float('-inf')
-            for move in board.get_all_possible_moves(self.color):
-                board.make_move(self.color, move[0], move[1])
-                eval = self.alphabeta(board, depth - 1, alpha, beta, False)
-                board.undo_move(move)
+            for move, _ in game.Board.legal_moves(self.color):
+                game.player_move(move[0], move[-1])
+                eval = self.alphabeta(game, depth - 1, alpha, beta, False)
+                game.undo()
                 max_eval = max(max_eval, eval)
                 alpha = max(alpha, eval)
                 if beta <= alpha:
@@ -108,25 +112,26 @@ class AIPlayer(Player):
             return max_eval
         else:
             min_eval = float('inf')
-            for move in board.get_all_possible_moves(self.opponent_color()):
-                board.make_move(move)
-                eval = self.alphabeta(board, depth - 1, alpha, beta, True)
-                board.undo_move(move)
+            for move, _ in game.Board.legal_moves(self.opponent_color()):
+                game.player_move(move[0], move[-1])
+                eval = self.alphabeta(game, depth - 1, alpha, beta, True)
+                game.undo()
                 min_eval = min(min_eval, eval)
                 beta = min(beta, eval)
                 if beta <= alpha:
                     break
             return min_eval
 
-    def get_best_move_with_alphabeta(self, board, depth):
+    def get_best_move_with_alphabeta(self, game, depth):
+        from .Game import Game
         best_move = None
         best_value = float('-inf')
         alpha = float('-inf')
         beta = float('inf')
-        for move in board.get_all_possible_moves(self.color):
-            board.make_move(move)
-            move_value = self.alphabeta(board, depth - 1, alpha, beta, False)
-            board.undo_move(move)
+        for move, _ in game.Board.legal_moves(self.color):
+            game.player_move(move[0], move[-1])
+            move_value = self.alphabeta(game, depth - 1, alpha, beta, False)
+            game.undo()
             if move_value > best_value:
                 best_value = move_value
                 best_move = move
