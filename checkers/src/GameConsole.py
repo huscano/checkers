@@ -21,18 +21,6 @@ class GameConsole(Game):
         while True:
 
             print(f"\n{self.current_player.color.upper()}, It's your turn to play\n")
-            
-            #is_capture = self.Board.display_all_valid_moves(self.current_player.color, silent=True)
-
-            # if is_capture != 0 :
-            #     print("\n🛑 Capture required !")
-            #     print("💡 You have two choices :")
-            #     print("   - 📍 Enter the final finish position of a chained capture. \n      ex : Piece in 27 : \n            Possible captures  : [27, 18, 9, 2]  -> 27-02")
-            #     print("   - 🔁 Enter each capture one by one starting with the first one. \n     ex : Piece in 27 : \n            Possible capture  : [27, 18, 9, 2] \n            first 27-18\n            then 18-09\n            ...\n            until the last one 09-02")
-            #     print("   ⚠️ Attention : If an additional capture is possible after the first, you should continue.\n")
-
-            # # Afficher les coups et prises possibles
-            #self.Board.display_all_valid_moves(self.current_player.color)
 
             command = input("Enter your command: ")
             self.process_command(command)
@@ -155,7 +143,7 @@ class GameConsole(Game):
             else:
                 print("Draw refused")
 
-        if command == "legal_moves" and not self.replaymode:
+        elif command == "legal_moves" and not self.replaymode:
             legal_moves = self.Board.legal_moves(self.current_player.color)
             manoury_legal_moves = []
             for move, _ in legal_moves:
@@ -166,7 +154,7 @@ class GameConsole(Game):
             print("Legal moves:")
             print(manoury_legal_moves)
 
-        if command == "replay" and not self.replaymode:
+        elif command == "replay" and not self.replaymode:
             print("\nYou are going to replay an old game")
             filename = input("Enter the name of the file: \n")
             if self.load_historical(filename):
@@ -177,13 +165,13 @@ class GameConsole(Game):
             else:
                 print("Failed to load historical file.")
 
-        if command == "next" and self.replaymode:
+        elif command == "next" and self.replaymode:
             self.next()
 
-        if command == "previous" and self.replaymode:
+        elif command == "previous" and self.replaymode:
             self.previous()
 
-        if command == "restartfrom" and self.replaymode:
+        elif command == "restartfrom" and self.replaymode:
             print("The game is restarting from this position")
             self.replaymode = False
             self.redo_stack.clear()
