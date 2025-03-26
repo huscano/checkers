@@ -49,9 +49,6 @@ class GameEventsHandler:
     def on_help(self, widget: Gtk.Widget):
         GUITools.help_game(self)
 
-    def on_settings(self, widget: Gtk.Widget):
-        pass  # TODO: implement settings
-
     def on_quit_game(self, widget=None):
         if self.blitz:
             self.current_player.end_timer()

@@ -11,7 +11,7 @@ class MainMenu(Gtk.Window):
     def __init__(self):
         Gtk.Window.__init__(self, title="Checkers Game")
         self.set_border_width(10)
-        self.set_default_size(500, 400)
+        self.set_default_size(800, 700)
         self.set_position(Gtk.WindowPosition.CENTER)
 
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -81,8 +81,7 @@ class MainMenu(Gtk.Window):
         GUITools.help_game(self)
 
     def on_settings_clicked(self, widget):
-        print("Settings clicked")
-        # Here you would show the settings window
+        GUITools.settings_game(self)
 
     def on_quit_clicked(self, widget: Gtk.Widget):
         self.delete_window()

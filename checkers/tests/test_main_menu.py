@@ -1,11 +1,13 @@
 import gi
 from gi.repository import Gtk
 from unittest.mock import patch, MagicMock
+
 gi.require_version("Gtk", "3.0")
 
 from checkers.src.MainMenu import MainMenu
 from checkers.src.Config import Config
 from checkers.src.GameGUI import GameGUI
+from checkers.src.GUITools import GUITools
 
 
 def test_mainmenu_buttons_exist():
@@ -82,3 +84,27 @@ def test_on_help_clicked_shows_help(mock_message_dialog):
     # Check that the dialog was run and destroyed
     instance.run.assert_called_once()
     instance.destroy.assert_called_once()
+
+    @patch("src.GUITools.Gtk.Dialog.run", return_value=Gtk.ResponseType.OK)
+    @patch("src.GUITools.Gtk.ComboBoxText.get_active_text")
+    def test_settings_game(self, mock_get_active_text, mock_dialog_run):
+        # Mock the return values for the combo boxes
+        mock_get_active_text.side_effect = ["8", "True", "20", "W"]
+
+        # Create a mock parent window
+        parent_window = MagicMock()
+
+        # Call the settings_game function
+        GUITools.settings_game(parent_window)
+
+        # Check if the Config values were updated correctly
+        self.assertEqual(Config.size, 8)
+        self.assertTrue(Config.blitz)
+        self.assertEqual(Config.time, 20)
+        self.assertEqual(Config.ai_color, "W")
+
+        # Ensure the dialog was run
+        mock_dialog_run.assert_called_once()
+
+        # Ensure the combo boxes were queried for their active text
+        self.assertEqual(mock_get_active_text.call_count, 4)

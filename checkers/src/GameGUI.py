@@ -81,7 +81,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         self.mainHBox.set_vexpand(True)
 
         self.dataVBox = Gtk.Box(spacing=1, orientation=Gtk.Orientation.VERTICAL)
-        self.dataVBox.set_size_request(200, 400)
+        self.dataVBox.set_size_request(300, 500)
         self.dataVBox.set_hexpand(True)
         self.dataVBox.set_vexpand(True)
 

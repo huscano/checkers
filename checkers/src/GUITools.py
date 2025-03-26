@@ -19,7 +19,7 @@ class GUITools:
             Config.ai_color is not None,
             Config.ai_color
         )
-        #parent_window.destroy()
+        parent_window.destroy() # Close the parent window
         game.run()
 
     def load_game_from_file(parent_window, gameClass):
@@ -79,4 +79,98 @@ class GUITools:
 
         help_dialog.destroy()
         
+    def settings_game(parent_window):
+        dialog = Gtk.Dialog(
+            title="Game Settings",
+            transient_for=parent_window,
+            flags=0,
+            buttons=(
+                Gtk.STOCK_CANCEL,
+                Gtk.ResponseType.CANCEL,
+                Gtk.STOCK_OK,
+                Gtk.ResponseType.OK,
+            ),
+        )
     
+        dialog.set_default_size(400, 300)  # Increase the size of the settings window
+    
+        box = dialog.get_content_area()
+    
+        # Size setting
+        size_label = Gtk.Label(label="Board Size:")
+        size_combo = Gtk.ComboBoxText()
+        for size in [8, 10, 12]:
+            size_combo.append_text(str(size))
+        size_combo.set_active_id(str(Config.size))
+        box.add(size_label)
+        box.add(size_combo)
+    
+        # Blitz setting
+        blitz_label = Gtk.Label(label="Blitz Mode:")
+        blitz_combo = Gtk.ComboBoxText()
+        blitz_combo.append_text("True")
+        blitz_combo.append_text("False")
+        blitz_combo.set_active_id(str(Config.blitz))
+        box.add(blitz_label)
+        box.add(blitz_combo)
+    
+        # Time setting
+        time_label = Gtk.Label(label="Time (minutes):")
+        time_combo = Gtk.ComboBoxText()
+        for time in [10, 20, 30]:
+            time_combo.append_text(str(time))
+        time_combo.set_active_id(str(Config.time))
+        box.add(time_label)
+        box.add(time_combo)
+    
+        # AI Color setting
+        ai_color_label = Gtk.Label(label="AI Color (W/B/None):")
+        ai_color_combo = Gtk.ComboBoxText()
+        for color in ["W", "B", "None"]:
+            ai_color_combo.append_text(color)
+        ai_color_combo.set_active_id(Config.ai_color if Config.ai_color else "None")
+        box.add(ai_color_label)
+        box.add(ai_color_combo)
+    
+        box.show_all()
+    
+        response = dialog.run()
+        if response == Gtk.ResponseType.OK:
+            try:
+                size_text = size_combo.get_active_text()
+                if size_text is None:
+                    raise ValueError("Board size must be selected")
+                size = int(size_text)
+                Config.size = size
+    
+                blitz_text = blitz_combo.get_active_text()
+                if blitz_text is None:
+                    raise ValueError("Blitz mode must be selected")
+                blitz = blitz_text.lower() == "true"
+                Config.blitz = blitz
+    
+                time_text = time_combo.get_active_text()
+                if time_text is None:
+                    raise ValueError("Time must be selected")
+                time = int(time_text)
+                Config.time = time
+    
+                ai_color = ai_color_combo.get_active_text()
+                if ai_color in ["W", "B", "None"]:
+                    Config.ai_color = None if ai_color == "None" else ai_color
+                else:
+                    raise ValueError("Invalid AI color")
+    
+            except ValueError as e:
+                error_dialog = Gtk.MessageDialog(
+                    transient_for=parent_window,
+                    flags=0,
+                    message_type=Gtk.MessageType.ERROR,
+                    buttons=Gtk.ButtonsType.CLOSE,
+                    text="Invalid Input",
+                )
+                error_dialog.format_secondary_text(str(e))
+                error_dialog.run()
+                error_dialog.destroy()
+    
+        dialog.destroy()
