@@ -20,34 +20,38 @@ class GameConsole(Game):
         while True:
 
             print(f"\n{self.current_player.color.upper()}, It's your turn to play\n")
-            
+
+            # 1) Si c'est un AIPlayer, on génère son coup et on simule la commande
             if isinstance(self.current_player, AIPlayer):
+                best_move = self.current_player.get_best_move(self.Board, self.current_player.depth)
+                if best_move is None:
+                    # Aucune coup légal => on peut vérifier la fin de partie
+                    if self.check_end_game():
+                        self.handle_end_game("No more moves for AI.")
+                    return  # ou break, selon votre logique
+                else:
+                    # best_move => ex: ((from_pos, to_pos, ...), (cap1, cap2, ...))
+                    move_seq, capture_seq = best_move
 
-                best_move = self.current_player.get_best_move(self, self.current_player.depth)
+                    # On construit le "xx-yy" en ne prenant que le premier et dernier de move_seq
+                    # s'il y a plusieurs sauts, votre code process_command ne le gère peut-être pas ?
+                    # Soit on gère le multi-saut autrement, soit on ne prend que [0] et [-1].
+                    from_bit = move_seq[0]
+                    to_bit   = move_seq[-1]
+                    from_manoury = self.Board.bit_position_to_manoury(from_bit)
+                    to_manoury   = self.Board.bit_position_to_manoury(to_bit)
 
-                # best_move[0] = [from_pos, to_pos, ...] | best_move[1] = [liste des pièces capturées]
-                # Selon comment vous avez codé, il peut n'y avoir qu'un seul saut ou plusieurs sauts
-                move_sequence, capture_sequence = best_move  # Par exemple
-                self.Board.multiple_move(self.current_player.color, move_sequence, capture_sequence)
+                    # Format comme "12-08" (toujours 2 chiffres par sécurité)
+                    command = f"{from_manoury:02d}-{to_manoury:02d}"
 
-                # On enregistre dans l’historique (exactement comme dans player_move)
-                # Vous pouvez reprendre la logique existante : moves_into_turns, switch_player, etc.
-                self.moves_into_turns(move_sequence[0], move_sequence[-1])
-                self.switch_player()
+                    # On appelle process_command, comme si l’IA l’avait tapé
+                    self.process_command(command)
 
-                # Vérifier la fin de partie
-                if self.check_end_game():
-                    self.handle_end_game("End of game.")
-                    return
-
-                # On continue, c’est maintenant au tour de l’autre joueur (humain)
-                # => On passe à la suite de la boucle, qui demandera l'entrée utilisateur
             else:
-                # joueur humain => on fait le bloc habituel :
+                # 2) Sinon, c'est un joueur humain : on continue avec le code habituel
                 print(f"\n{self.current_player.color.upper()}, It's your turn to play\n")
-
-            command = input("Enter your command: ")
-            self.process_command(command)
+                command = input("Enter your command: ")
+                self.process_command(command)
 
 #interaction user
     def process_command(self, command):

@@ -1,6 +1,6 @@
 from .Player import Player
 from .Board import Board
-
+from .GameConsole import GameConsole
 
 
 
@@ -29,12 +29,50 @@ class AIPlayer(Player):
     #aggressive: Priorité aux prises et à la mobilité.
     #defensive: Favorise la protection des pions.
     def evaluate_board_simple(self, board):
-        # Implementer Heuristic
-        pass
+        """
+        Évalue le plateau en fonction de la différence de pièces entre l'IA et l'adversaire.
+        Hsimple = Wp * (pj - pa) + Wd * (dj - da)
+        """
+        Wp = 1 
+        Wd = 3  
+
+        #materiel
+        pj = board.count_pieces(self.color, piece_type="pawn")
+        dj = board.count_pieces(self.color, piece_type="king")
+        opponent_color = "white" if self.color == "black" else "black"
+        pa = board.count_pieces(opponent_color, piece_type="pawn")
+        da = board.count_pieces(opponent_color, piece_type="king")
+
+        Hsimple = Wp * (pj - pa) + Wd * (dj - da)
+        return Hsimple
 
     def evaluate_board_advanced(self, board):
-        # Implementer Heuristic
-        pass
+        """
+        Évalue le plateau en combinant matériel, contrôle du plateau et mobilité.
+        Hadvanced = Wp * (pj - pa) + Wd * (dj - da) + Wc * (cj - ca) + Wm * (mj - ma)
+        """
+        Wp = 1   
+        Wd = 3   
+        Wc = 0.5 
+        Wm = 0.5 
+
+        #materiel
+        pj = board.count_pieces(self.color, piece_type="pawn")
+        dj = board.count_pieces(self.color, piece_type="king")
+        opponent_color = "white" if self.color == "black" else "black"
+        pa = board.count_pieces(opponent_color, piece_type="pawn")
+        da = board.count_pieces(opponent_color, piece_type="king")
+
+        #control
+        cj = board.control_score(self.color)
+        ca = board.control_score(opponent_color)
+
+        #mobilité
+        mj = len(board.legal_moves(self.color))
+        ma = len(board.legal_moves(opponent_color))
+
+        Hadvanced = Wp * (pj - pa) + Wd * (dj - da) + Wc * (cj - ca) + Wm * (mj - ma)
+        return Hadvanced
 
     def evaluate_board_aggressive(self, board):
         # Implementer Heuristic
@@ -56,7 +94,6 @@ class AIPlayer(Player):
 
     #ISH54
     def minimax(self, game, depth, maximizing_player):
-        from .Game import Game   
         if depth == 0 or game.check_end_game():
             return self.evaluate_board(game.board)
         
@@ -78,7 +115,6 @@ class AIPlayer(Player):
             return min_eval
 
     def get_best_move(self, game, depth):
-        from .Game import Game
         best_move = None
         best_value = float('-inf')
         for move, _ in game.Board.legal_moves(self.color):
@@ -95,9 +131,8 @@ class AIPlayer(Player):
 
     #ISH55
     def alphabeta(self, game, depth, alpha, beta, maximizing_player):
-        from .Game import Game
         if depth == 0 or game.check_end_game():
-            return self.evaluate_board(game.Board)
+            return self.evaluate_board(game.board)
         
         if maximizing_player:
             max_eval = float('-inf')
@@ -112,7 +147,7 @@ class AIPlayer(Player):
             return max_eval
         else:
             min_eval = float('inf')
-            for move, _ in game.Board.legal_moves(self.opponent_color()):
+            for move, _ in game.Board.legal_moves(game.current_player.color):
                 game.player_move(move[0], move[-1])
                 eval = self.alphabeta(game, depth - 1, alpha, beta, True)
                 game.undo()
@@ -123,7 +158,6 @@ class AIPlayer(Player):
             return min_eval
 
     def get_best_move_with_alphabeta(self, game, depth):
-        from .Game import Game
         best_move = None
         best_value = float('-inf')
         alpha = float('-inf')

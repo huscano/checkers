@@ -410,3 +410,48 @@ class Board:
         :rtype: int
         """
         return bin(bitboard).count("1")
+    
+    def control_score(self, color):
+        """
+        Calcule le score de contrôle du plateau pour une couleur donnée.
+        Le score est la somme des valeurs des cases occupées par les pièces de cette couleur.
+        La taille du plateau est prise en compte dynamiquement.
+
+        :param color: Couleur des pièces (white ou black)
+        :type color: str
+        :return: Score de contrôle du plateau
+        :rtype
+        """
+        board_values = [[min(i + 1, self.size - i, j + 1, self.size - j) for j in range(self.size)] for i in range(self.size)]
+
+        score = 0
+        for row in range(self.size):
+            for col in range(self.size):
+                piece = self.get_piece_at(row, col)
+                if piece and piece.color == color:
+                    score += board_values[row][col]
+        return score
+    
+    def get_piece_at(self, row, col):
+        """
+        Retourne la pièce située à la position (row, col) ou None si la case est vide.
+
+        :param row: Ligne de la case
+        :type row: int
+        :param col: Colonne de la case
+        :type col: int
+        :return: Dictionnaire représentant la pièce (couleur et type) ou None
+        :rtype: dict | None
+        """
+        position = (self.size * row + col)
+
+        if self.white_pawns & (1 << position):
+            return {"color": "white", "type": "pawn"}
+        elif self.white_queens & (1 << position):
+            return {"color": "white", "type": "queen"}
+        elif self.black_pawns & (1 << position):
+            return {"color": "black", "type": "pawn"}
+        elif self.black_queens & (1 << position):
+            return {"color": "black", "type": "queen"}
+
+        return None
