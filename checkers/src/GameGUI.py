@@ -2,8 +2,8 @@ import gi
 import os
 from .Game import Game
 from .GameEventsHandler import GameEventsHandler
-from ui.BoardDisplay import BoardDisplay
-from ui.LayoutBuilder import LayoutBuilder
+from .ui.BoardDisplay import BoardDisplay
+from .ui.LayoutBuilder import LayoutBuilder
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
