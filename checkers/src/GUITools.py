@@ -138,28 +138,20 @@ class GUITools:
         if response == Gtk.ResponseType.OK:
             try:
                 size_text = size_combo.get_active_text()
-                if size_text is None:
-                    raise ValueError("Board size must be selected")
                 size = int(size_text)
                 Config.size = size
     
                 blitz_text = blitz_combo.get_active_text()
-                if blitz_text is None:
-                    raise ValueError("Blitz mode must be selected")
                 blitz = blitz_text.lower() == "true"
                 Config.blitz = blitz
     
                 time_text = time_combo.get_active_text()
-                if time_text is None:
-                    raise ValueError("Time must be selected")
                 time = int(time_text)
                 Config.time = time
     
                 ai_color = ai_color_combo.get_active_text()
                 if ai_color in ["W", "B", "None"]:
                     Config.ai_color = None if ai_color == "None" else ai_color
-                else:
-                    raise ValueError("Invalid AI color")
     
             except ValueError as e:
                 error_dialog = Gtk.MessageDialog(
