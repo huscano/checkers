@@ -573,7 +573,7 @@ class GameGUI(Gtk.Window, Game):
         """
         Handles the 'Help' event
         """
-        GUITools
+        GUITools.help_game(self)
 
     def on_settings(self, widget: Gtk.Widget):
         """
