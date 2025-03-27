@@ -1,3 +1,4 @@
+import gettext
 from .Player import Player
 
 class AIPlayer(Player):
@@ -7,5 +8,5 @@ class AIPlayer(Player):
         return
     
     def print_player_info(self):
-        print(f"AI Player {self.color} with timer: {self.timer}")
+        print(_("AI Player %s with timer: %s") % (self.color, self.timer))
         return

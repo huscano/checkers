@@ -37,19 +37,18 @@ class Player:
         Start the timer of the player using a thread.
         """
         if Config.debug:
-            print(f"Starting timer for {self.color} with {int(self.timer)} minutes")
+            print(Config._("Starting timer for %s with %d minutes") % (self.color, int(self.timer)))
         if not self.running:
             self.timer_thread = threading.Thread(target=self.run_timer)
             self.running = True
             self.timer_thread.start()
             
-
     def run_timer(self):
         """
         Run the timer of the player.
         """
         if Config.debug:
-            print(f"Running timer for {self.color} with {int(self.timer)} minutes")
+            print(Config._("Running timer for %s with %d minutes") % (self.color, int(self.timer)))
 
         while self.timer > 0 and self.running and not self.forfeit:
             # On dort un peu, puis on actualise le timer
@@ -65,14 +64,14 @@ class Player:
                 self.on_time_up_callback(self)
         
         if Config.debug:
-            print(f"Timer ended for {self.color}")
+            print(Config._("Timer ended for %s") % self.color)
         
     def end_timer(self):
         """
         End the timer of the player.
         """
         if Config.debug:
-            print(f"Ending timer for {self.color}")
+            print(Config._("Ending timer for %s") % self.color)
         self.running = False
         if self.timer_thread:
             self.timer_thread.join()
@@ -81,7 +80,7 @@ class Player:
         """
         Print the information of the player.
         """        
-        print(f"Player {self.color} with timer: {self.timer}")
+        print(Config._("Player %s with timer: %s") % (self.color, self.timer))
 
     def print_timer(self):
         """
@@ -90,7 +89,7 @@ class Player:
         seconds = self.timer * 60
         minutes = seconds // 60
         seconds = seconds % 60
-        print(f"Time remaining for {self.color}: {int(minutes)} minutes {int(seconds)} seconds")
+        print(Config._("Time remaining for %s: %d minutes %d seconds") % (self.color, int(minutes), int(seconds)))
 
     def copy(self):
         new_player = Player(self.color, self.timer)

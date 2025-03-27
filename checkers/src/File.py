@@ -2,6 +2,7 @@ import os
 import sys
 
 from .AIPlayer import AIPlayer
+from .Config import Config
 
 class File:
     HEADER = "# Save File"
@@ -112,13 +113,13 @@ class File:
         :rtype: bool
         """
         if len(lines) < 12:
-            print("Error: File is too short.", file = sys.stderr)
+            print(Config._("Error: File is too short."), file = sys.stderr)
             return False
         if lines[0] != File.HEADER:
-            print("Error: Save File must start with '# Save File'.", file = sys.stderr)
+            print(Config._("Error: Save File must start with '# Save File'."), file = sys.stderr)
             return False
         if lines[1].split(" ")[0] not in File.VALID_COLORS:
-            print("Error: Invalid current player color in line 2.", file = sys.stderr)
+            print(Config._("Error: Invalid current player color in line 2."), file = sys.stderr)
             return False
         
         index = 2
@@ -127,19 +128,19 @@ class File:
                 try:
                     timer1, timer2 = float(lines[index + 1].split(" ")[0]), float(lines[index + 2].split(" ")[0])
                 except ValueError:
-                    print(f"Error: Timers must be integers or float at lines {index+2} and {index+3}.", file = sys.stderr)
+                    print(Config._("Error: Timers must be integers or float at lines %s and %s.") % (str(index+2), str(index+3)), file = sys.stderr)
                     return False
                 if timer1 <= 0 or timer2 <= 0:
-                    print(f"Error: Timers must be greater than 0 at lines {index+2} and {index+3,}.", file = sys.stderr)
+                    print(Config._("Error: Timers must be greater than 0 at lines %s and %s.") % (str(index+2), str(index+3)), file = sys.stderr)
                     return False
                 index += 3
             elif lines[index] == File.AI_MODE:
                 if lines[index + 1].split(" ")[0] not in File.VALID_AI_COLORS:
-                    print(f"Error: Invalid AI color at line {index+2}.", file = sys.stderr)
+                    print(Config._("Error: Invalid AI color at line %s.") % (str(index+2)), file = sys.stderr)
                     return False
                 index += 2
             else:
-                print(f"Error: Unexpected section/line at line {index+1}.", file = sys.stderr)
+                print(Config._("Error: Unexpected section/line at line %s.") % (str(index+1)), file = sys.stderr)
                 return False
         
         board_start = index + 1
@@ -147,13 +148,13 @@ class File:
         board = lines[board_start:board_end]
         
         if len(board) not in File.VALID_SIZES:
-            print(f"Error: Invalid board size ({len(board)}x{len(board)}) at lines {board_start+1}-{board_end}.", file = sys.stderr)
+            print(Config._("Error: Invalid board size %s x %s at lines %s - %s.") % (str(len(board)), str(len(board)), str(board_start+1), str(board_end)), file = sys.stderr)
             return False
         if any(len(row.split(" ")) != len(board) for row in board):
-            print(f"Error: Inconsistent board row sizes at lines {board_start+1}-{board_end}.", file = sys.stderr)
+            print(Config._("Error: Inconsistent board row sizes at lines %s - %s.") % (str(board_start+1), str(board_end)), file = sys.stderr)
             return False
         if any(any(cell not in File.VALID_BOARD_CHARS for cell in row.split(" ")) for row in board):
-           print(f"Error: Invalid character in board at lines {board_start+1}-{board_end}.", file = sys.stderr)
+           print(Config._("Error: Invalid character in board at lines %s - %s.") % (str(board_start+1), str(board_end)), file = sys.stderr)
            return False
         return True
     
@@ -211,15 +212,15 @@ class File:
         :rtype: bool
         """
         if len(lines) < 3:
-            print("Error: File is too short.", file = sys.stderr)
+            print(Config._("Error: File is too short."), file = sys.stderr)
             return False
         if lines[0] != File.HEADER_HISTORY:
-            print("Error: Save File must start with '# Save File History'.", file = sys.stderr)
+            print(Config._("Error: Save File must start with '# Save File'."), file = sys.stderr)
             return False
         if lines[1] != "# Historical":
             print("Error: Historical data must start with '# Historical'.", file = sys.stderr)
             return False
         if any(len(line.split(" ")) != 5 for line in lines[2:]):
-            print("Error: Invalid move format in historical data.", file = sys.stderr)
+            print(Config._("Error: Invalid move format in historical data."), file = sys.stderr)
             return False
         return True

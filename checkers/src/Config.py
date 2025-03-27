@@ -1,9 +1,12 @@
 import os
+import gettext
 
 class Config:
     verbose = False
     debug = False
 
+    _ = lambda x: x
+    
     # Default parameters (without .checkersrc file)
     size = 8
     blitz = False
@@ -15,6 +18,8 @@ class Config:
     ai_time = 5
     ai_level = "medium"
     contest = None
+
+    test = "untest"
 
     @classmethod
     def set_verbose(cls, value: bool):
@@ -85,3 +90,28 @@ class Config:
                     cls.ai_time = int(value)
                 elif key == "ai-level":
                     cls.ai_level = value
+                elif key == "lang":
+                    if value not in ["en", "fr"]:
+                        print("Language not recognized")
+                        return
+                    else:
+                        cls.default_lang = value
+                        cls.set_language(value)
+    @classmethod
+    def set_language(cls, lang_code=None):
+        """
+        Set the language for the game.
+        """        
+        if lang_code is None or lang_code =='en':
+            cls._ = lambda x: x        
+            return
+        
+        base_dir = os.path.abspath(os.path.dirname(__file__))
+        
+        lang_dir = os.path.join(base_dir, '..', 'lang')
+        
+        translator = gettext.translation("checkers", lang_dir, languages=[lang_code])
+        translator.install()
+
+        cls._ = translator.gettext
+

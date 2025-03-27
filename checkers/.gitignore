@@ -2,7 +2,6 @@
 #            Etc.            #
 # ========================== #
 
-
 # python virtual environments
 .venv*
 
@@ -18,11 +17,9 @@ private/
 temps/
 temp/
 
-
 # ========================== #
 #     Visual Studio Code     #
 # ========================== #
-
 
 # .vscode/ stuffs
 .vscode/*
@@ -38,11 +35,9 @@ temp/
 # Built Visual Studio Code Extensions
 *.vsix
 
-
 # ========================== #
 #           Python           #
-# ========================== # 
-
+# ========================== #
 
 # Byte-compiled / optimized / DLL files
 __pycache__/
@@ -96,10 +91,6 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 cover/
-
-# Translations
-*.mo
-*.pot
 
 # Django stuff:
 *.log

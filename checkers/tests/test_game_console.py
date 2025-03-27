@@ -19,22 +19,22 @@ def test_process_command_help(capfd):
     # Capture la sortie du terminal
     out, err = capfd.readouterr()
     assert "Help:" in out
-    assert "q  - Quit the game" in out
-    assert "h - Display this help message" in out
-    assert "xx-xx - Play a move" in out
-    assert"  s - Save the game" in out
-    assert "history - Display the historical" in out
-    assert "sh - Save the historical" in out
-    assert "undo - Undo the last move" in out
-    assert "redo - Redo the last move" in out
-    assert "resign - Resign the game" in out
-    assert "restart - Restart the game" in out
-    assert "draw - Offer a draw" in out
-    assert "legal_moves - Display the legal moves" in out
-    assert "replay - Replay an old game" in out
-    assert "next - Next move in replay mode" in out
-    assert "previous - Previous move in replay mode" in out
-    assert "restartfrom - Restart the game from the current position in replay mode" in out
+    assert "  q  - Quit the game" in out
+    assert "  h  - Display this help message" in out
+    assert "  xx-xx - Play a move" in out
+    assert "  s  - Save the game" in out
+    assert "  history - Display the historical" in out
+    assert "  sh - Save the historical" in out
+    assert "  undo - Undo the last move" in out
+    assert "  redo - Redo the last move" in out
+    assert "  resign - Resign the game" in out
+    assert "  restart - Restart the game" in out
+    assert "  draw - Offer a draw" in out
+    assert "  legal_moves - Display the legal moves" in out
+    assert "  replay - Replay an old game" in out
+    assert "  next - Next move in replay mode" in out
+    assert "  previous - Previous move in replay mode" in out
+    assert "  restartfrom - Restart the game from the current position in replay mode" in out
 
 def test_process_command_unknown(capfd):
     console = GameConsole(10, False, None, False, "black")
@@ -157,7 +157,7 @@ def test_process_command_restart(mock_input, capfd):
         mock_display_board.assert_called_once()
     out, err = capfd.readouterr()
     assert "Player black loses by resignation, the game will restart" in out
-    assert "--> Game restarted" in out
+    assert "Game restarted" in out
 
 @patch('builtins.input', side_effect=['y'])
 def test_process_command_draw_accept(mock_input, capfd):
