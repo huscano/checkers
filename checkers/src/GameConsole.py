@@ -143,7 +143,7 @@ class GameConsole(Game):
             else:
                 print(Config._("Draw refused"))
 
-        if command == "legal_moves" and not self.replaymode:
+        elif command == "legal_moves" and not self.replaymode:
             legal_moves = self.Board.legal_moves(self.current_player.color)
             manoury_legal_moves = []
             for move, _ in legal_moves:
@@ -165,10 +165,10 @@ class GameConsole(Game):
             else:
                 print(Config._("Failed to load historical file."))
 
-        if command == "next" and self.replaymode:
+        elif command == "next" and self.replaymode:
             self.next()
 
-        if command == "previous" and self.replaymode:
+        elif command == "previous" and self.replaymode:
             self.previous()
 
         if command == "restartfrom" and self.replaymode:

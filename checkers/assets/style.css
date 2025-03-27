@@ -1,0 +1,19 @@
+.white-cell {
+    background-color: #ececec;
+}
+
+.black-cell {
+    background-color: #323232;
+}
+
+.selected-cell {
+    background-color: #FFD700;
+}
+
+.move-option {
+    background-color: #006400;
+}
+
+button:hover {
+    background-color: rgba(0, 0, 0, 0.1); /* Example replacement */
+}
