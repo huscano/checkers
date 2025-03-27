@@ -70,8 +70,8 @@ class Config:
                     else:
                         cls.time = int(value)
                 elif key == "ai_color":
-                    if value not in ["W","B","None"]:
-                        print("Ai color must be W, B or None")
+                    if value not in ["W","B","A","None"]:
+                        print("Ai color must be W, B, A or None")
                         return
                     else:
                         cls.ai_color = None if value == "None" else value

@@ -380,48 +380,48 @@ class Game:
         Check if the game is finished and display the result
 
         :return: True if the game is finished, False otherwise
-        :rtype: bool
+        :rtype: draw, white or black
         """    
         if self.no_more_pieces():
             cur_color_player = self.current_player.color
-            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n")
-            return True
+            #self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n")
+            return cur_color_player
     
         elif self.no_more_moves():
             cur_color_player = self.current_player.color
-            self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n")
-            return True        
+            #self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n")
+            return cur_color_player      
         
-        elif self.threefold_repetition():
-            cur_color_player = self.current_player.color
-            self.handle_end_game(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
-            return True
+        ##elif self.threefold_repetition():
+         #   cur_color_player = self.current_player.color
+          #  self.handle_end_game(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
+           # return cur_color_player
         
-        elif self.twenty_five_move_rule():
-            self.handle_end_game(f"\nDraw by fifty-move rule\n")
-            return True
+        #elif self.twenty_five_move_rule():
+         #   self.handle_end_game(f"\nDraw by fifty-move rule\n")
+          #  return "draw"
         
         elif self.insufficient_material_rule_1():
-            self.handle_end_game(f"\nDraw by insufficient material first rule\n")
-            return True
+           # self.handle_end_game(f"\nDraw by insufficient material first rule\n")
+            return "draw"
         
         elif self.insufficient_material_rule_2():
-            self.handle_end_game(f"\nDraw by insufficient material second rule\n")
-            return True
+            #self.handle_end_game(f"\nDraw by insufficient material second rule\n")
+            return "draw"
         
         #ONLY BLITZ MODE
         elif self.no_more_time() == 1:
             cur_color_player = self.Player1.color
             print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
-            return True
+            return cur_color_player
         
         elif self.no_more_time() == 2:
             cur_color_player = self.Player2.color
             print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
-            return True
+            return cur_color_player
         
         else:
-            return False
+            return None
         
     def no_more_moves(self):
         """

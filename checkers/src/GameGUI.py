@@ -2,6 +2,7 @@ from typing import Optional, Tuple
 import gi
 import os
 from .Game import Game
+from .AIPlayer import AIPlayer
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
@@ -131,6 +132,7 @@ class GameGUI(Gtk.Window, Game):
         self.add(self.mainHBox)
         self.current_piece = None 
         self.show_all()
+        GLib.idle_add(self.play_ai_turns)
 
     def run(self):
         """
@@ -140,6 +142,30 @@ class GameGUI(Gtk.Window, Game):
             self.current_player.start_timer()
         Gtk.main()
         
+    def play_ai_turns(self):
+        """
+        Continuously checks if the current player is an AI and makes it play.
+        """
+        if isinstance(self.current_player, AIPlayer):  # Vérifie si le joueur actuel est une IA
+            print(f"AI ({self.current_player.color}) is thinking...")
+            best_move = self.current_player.mode(self)  # Méthode pour obtenir le meilleur coup
+            if best_move:
+                from_pos, to_pos = best_move[0], best_move[-1]
+                self.player_move(from_pos, to_pos)
+                self.refresh_display()
+                end = self.check_end_game()
+                if end:
+                    self.handle_end_game(end)
+                    return False
+
+            else:
+                self.handle_end_game(f"Player {self.current_player.color} don't have any moves")
+                return False
+            
+        if self.ai_mode and isinstance(self.current_player, AIPlayer):
+            GLib.timeout_add(2000, self.play_ai_turns)  # Attendre 500 ms avant le prochain tour
+    
+        return False
 
     def display_grid(self):
         """
@@ -257,8 +283,9 @@ class GameGUI(Gtk.Window, Game):
             
             self.refresh_display()
             self.clear_data()  
-
             self.check_end_game()
+
+            self.play_ai_turns()
 
 
     def clear_data(self):

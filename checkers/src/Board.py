@@ -97,7 +97,7 @@ class Board:
             print(f"{number} " + " ".join(row))  # Display with row numbers
         print()
 
-    def promote_pawn(self, player: str, pos: int, silent=False):
+    def promote_pawn(self, player: str, pos: int, silent=True):
         """
         Promotes a pawn to a queen if it reaches the last row.
 
@@ -384,6 +384,8 @@ class Board:
                     empty_neighbors = Bitboard.empty_neighbors_in_each_direction(1 << enemy_pos, new_directions, self.size, new_all_pieces)
                     empty_pos = Bitboard.get_list_position(empty_neighbors[direction], self.size)
                     for to_pos in empty_pos:
+                        if not self.path_clear_between_positions(enemy_pos, to_pos, new_all_pieces, directions[direction][0]):
+                            continue
                         if 0 <= to_pos < self.size * self.size and Bitboard.is_empty(new_all_pieces, to_pos) and enemy_pos not in captured_positions:
                             new_path = path + [to_pos]
                             new_captured_positions = captured_positions + [enemy_pos]
@@ -396,6 +398,33 @@ class Board:
         max_capture_sequences = [seq for seq in capture_sequences if len(seq[0]) == max_length]
         return max_capture_sequences
     
+    def path_clear_between_positions(self, from_pos: int, to_pos: int, all_pieces: int, direction: int) -> bool:
+        """
+        Verifies if the path between two positions is clear of pieces.
+
+        :param from_pos: Starting position
+        :type from_pos: int
+        :param to_pos: Ending position
+        :type to_pos: int
+        :param all_pieces: Bitboard containing all pieces on the board
+        :type all_pieces: int
+        :return: True if the path is clear, False otherwise
+        :rtype: bool
+        """
+        # Verify there's no allied piece between the captured piece and the final position
+        path_clear = True
+        step = direction
+        intermediate_pos = from_pos + step
+        while intermediate_pos != to_pos:
+            if not Bitboard.is_empty(all_pieces, intermediate_pos):
+                path_clear = False
+                break
+            intermediate_pos += step
+        if not path_clear:
+            return False
+        return True
+
+
     def reset_board(self):
         """
         Resets the board to its initial state.
@@ -428,7 +457,7 @@ class Board:
         for row in range(self.size):
             for col in range(self.size):
                 piece = self.get_piece_at(row, col)
-                if piece and piece.color == color:
+                if piece and piece["color"] == color:
                     score += board_values[row][col]
         return score
     

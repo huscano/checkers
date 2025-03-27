@@ -1,3 +1,4 @@
+import random
 from .bitboard import Bitboard
 from .Player import Player
 from .Board import Board
@@ -5,9 +6,10 @@ from .Board import Board
 class AIPlayer(Player):
     def __init__(self, color, timer):
         super().__init__(color, timer)
-        self.mode = self.minimax
+        self.opponent_color = lambda: "white" if self.color == "black" else "black"
+        self.mode = self.get_best_move
         self.depth = 3     #ISH57
-        self.heuristic = self.evaluate_board_simple
+        self.heuristic = self.evaluate_board_advanced
         self.time = 5
         self.is_ai = True
         return
@@ -22,48 +24,76 @@ class AIPlayer(Player):
     #advanced: Combine matériel + contrôle du plateau + mobilité.
     #aggressive: Priorité aux prises et à la mobilité.
     #defensive: Favorise la protection des pions.
-    def evaluate_board_simple(self, board: Board):
+    def evaluate_board_simple(self, game):
+        from .Game import Game
         """
         Évalue le plateau en fonction de la différence de pièces entre l'IA et l'adversaire.
         Hsimple = Wp * (pj - pa) + Wd * (dj - da)
         """
+        end_game = game.check_end_game()
+        if end_game == "draw":
+            return 0
+        elif end_game == self.color:
+            return -1000
+        elif end_game == "white" if self.color == "black" else "black":
+            return 1000
+        
         Wp = 1 
         Wd = 3  
 
         #materiel
-        pj = Bitboard.count_bits(board.white_pawns)
-        dj = Bitboard.count_bits(board.white_queens)
-        opponent_color = "white" if self.color == "black" else "black"
-        pa = Bitboard.count_bits(board.black_pawns)
-        da = Bitboard.count_bits(board.black_queens)
+        
+        if self.color == "black":
+            pj = Bitboard.count_bits(game.Board.black_pawns)
+            dj = Bitboard.count_bits(game.Board.black_queens)
+            pa = Bitboard.count_bits(game.Board.white_pawns)
+            da = Bitboard.count_bits(game.Board.white_queens)
+        else:
+            pj = Bitboard.count_bits(game.Board.white_pawns)
+            dj = Bitboard.count_bits(game.Board.white_queens)
+            pa = Bitboard.count_bits(game.Board.black_pawns)
+            da = Bitboard.count_bits(game.Board.black_queens)
 
         Hsimple = Wp * (pj - pa) + Wd * (dj - da)
         return Hsimple
 
-    def evaluate_board_advanced(self, board):
+    def evaluate_board_advanced(self, game):
+        from .Game import Game
         """
         Évalue le plateau en combinant matériel, contrôle du plateau et mobilité.
         Hadvanced = Wp * (pj - pa) + Wd * (dj - da) + Wc * (cj - ca) + Wm * (mj - ma)
         """
+        end_game = game.check_end_game()
+        if end_game == "draw":
+            return 0
+        elif end_game == self.color:
+            return -1000
+        elif end_game == "white" if self.color == "black" else "black":
+            return 1000
+        
         Wp = 1   
         Wd = 3   
         Wc = 0.5 
         Wm = 0.5 
 
         #materiel
-        pj = board.count_pieces(self.color, piece_type="pawn")
-        dj = board.count_pieces(self.color, piece_type="king")
-        opponent_color = "white" if self.color == "black" else "black"
-        pa = board.count_pieces(opponent_color, piece_type="pawn")
-        da = board.count_pieces(opponent_color, piece_type="king")
-
+        if self.color == "black":
+            pj = Bitboard.count_bits(game.Board.black_pawns)
+            dj = Bitboard.count_bits(game.Board.black_queens)
+            pa = Bitboard.count_bits(game.Board.white_pawns)
+            da = Bitboard.count_bits(game.Board.white_queens)
+        else:
+            pj = Bitboard.count_bits(game.Board.white_pawns)
+            dj = Bitboard.count_bits(game.Board.white_queens)
+            pa = Bitboard.count_bits(game.Board.black_pawns)
+            da = Bitboard.count_bits(game.Board.black_queens)
         #control
-        cj = board.control_score(self.color)
-        ca = board.control_score(opponent_color)
+        cj = game.Board.control_score(self.color)
+        ca = game.Board.control_score(self.opponent_color())
 
         #mobilité
-        mj = len(board.legal_moves(self.color))
-        ma = len(board.legal_moves(opponent_color))
+        mj = len(game.Board.legal_moves(self.color))
+        ma = len(game.Board.legal_moves(self.opponent_color()))
 
         Hadvanced = Wp * (pj - pa) + Wd * (dj - da) + Wc * (cj - ca) + Wm * (mj - ma)
         return Hadvanced
@@ -89,8 +119,8 @@ class AIPlayer(Player):
     #ISH54
     def minimax(self, game, depth, maximizing_player):
         from .Game import Game   
-        if depth == 0 or game.check_end_game():
-            return self.heuristic(game.Board)
+        if depth == 0 or game.check_end_game() is not None:
+            return self.heuristic(game)
         
         if maximizing_player:
             max_eval = float('-inf')
@@ -102,24 +132,31 @@ class AIPlayer(Player):
             return max_eval
         else:
             min_eval = float('inf')
-            for move, _ in game.Board.legal_moves(game.current_player.color):
+            for move, _ in game.Board.legal_moves(self.opponent_color()):
                 game.player_move(move[0], move[-1])
                 eval = self.minimax(game, depth - 1, True)
                 game.undo()
                 min_eval = min(min_eval, eval)
             return min_eval
 
-    def get_best_move(self, game, depth):
+    def get_best_move(self, game):
         from .Game import Game
-        best_move = None
+        best_move = []
         best_value = float('-inf')
+        legal_moves = game.Board.legal_moves(self.color)
         for move, _ in game.Board.legal_moves(self.color):
             game.player_move(move[0], move[-1])
-            move_value = self.minimax(game, depth - 1, False)
+            move_value = self.minimax(game, self.depth - 1, False)
             game.undo()
             if move_value > best_value:
                 best_value = move_value
-                best_move = move
+                best_move = [move]
+            elif move_value == best_value:
+                best_move.append(move)
+
+        if best_move:
+            return random.choice(best_move)
+            
         return best_move
 
     
@@ -128,8 +165,8 @@ class AIPlayer(Player):
     #ISH55
     def alphabeta(self, game, depth, alpha, beta, maximizing_player):
         from .Game import Game
-        if depth == 0 or game.check_end_game():
-            return self.evaluate_board(game.Board)
+        if depth == 0 or game.check_end_game() is not None:
+            return self.heuristic(game)
         
         if maximizing_player:
             max_eval = float('-inf')
@@ -154,7 +191,7 @@ class AIPlayer(Player):
                     break
             return min_eval
 
-    def get_best_move_with_alphabeta(self, game, depth):
+    def get_best_move_with_alphabeta(self, game):
         from .Game import Game
         best_move = None
         best_value = float('-inf')
@@ -162,7 +199,7 @@ class AIPlayer(Player):
         beta = float('inf')
         for move, _ in game.Board.legal_moves(self.color):
             game.player_move(move[0], move[-1])
-            move_value = self.alphabeta(game, depth - 1, alpha, beta, False)
+            move_value = self.alphabeta(game, self.depth - 1, alpha, beta, False)
             game.undo()
             if move_value > best_value:
                 best_value = move_value
@@ -174,7 +211,7 @@ class AIPlayer(Player):
 
     def set_ai_mode(self, mode: str):
         if mode == "ab":
-            self.mode = self.alphabeta
+            self.mode = self.get_best_move_with_alphabeta
         elif mode == "mcts":
             #TODO
             return

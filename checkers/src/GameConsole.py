@@ -23,8 +23,9 @@ class GameConsole(Game):
 
             # 1) Si c'est un AIPlayer, on génère son coup et on simule la commande
             if isinstance(self.current_player, AIPlayer):
-                best_move = self.current_player.get_best_move(self, self.current_player.depth)
-                if best_move is []:
+                best_move = self.current_player.mode(self)
+                print(f"AIPlayer {self.current_player.color} is playing {best_move}")
+                if best_move is [] or best_move is None:
                     # Aucune coup légal => on peut vérifier la fin de partie
                     if self.check_end_game():
                         self.handle_end_game("No more moves for AI.")
@@ -101,7 +102,8 @@ class GameConsole(Game):
                 self.Board.display_board()
                 if self.blitz:
                     self.current_player.print_timer()
-                if self.check_end_game():
+                if self.check_end_game() is not None:
+                    print(f"\nPlayer {cur_color_player} wins, the game is going to end\n")
                     exit()
                     
         elif command == "s":
