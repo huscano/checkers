@@ -3,13 +3,14 @@ import gi
 from .GameGUI import GameGUI
 from .GUITools import GUITools
 import webbrowser
+from .Config import Config
 
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 
 class MainMenu(Gtk.Window):
     def __init__(self):
-        Gtk.Window.__init__(self, title="Checkers Game")
+        Gtk.Window.__init__(self, title=Config._("Checkers Game"))
         self.set_border_width(10)
         self.set_default_size(800, 700)
         self.set_position(Gtk.WindowPosition.CENTER)
@@ -17,23 +18,23 @@ class MainMenu(Gtk.Window):
         vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
         self.add(vbox)
 
-        new_game_button = Gtk.Button(label="New Game")
+        new_game_button = Gtk.Button(label=Config._("New Game"))
         new_game_button.connect("clicked", self.on_new_game_clicked)
         vbox.pack_start(new_game_button, True, True, 0)
 
-        load_game_button = Gtk.Button(label="Load Game")
+        load_game_button = Gtk.Button(label=Config._("Load Game"))
         load_game_button.connect("clicked", self.on_load_game_clicked)
         vbox.pack_start(load_game_button, True, True, 0)
 
-        help_button = Gtk.Button(label="Help")
+        help_button = Gtk.Button(label=Config._("Help"))
         help_button.connect("clicked", self.on_help_clicked)
         vbox.pack_start(help_button, True, True, 0)
 
-        settings_button = Gtk.Button(label="Settings")
+        settings_button = Gtk.Button(label=Config._("Settings"))
         settings_button.connect("clicked", self.on_settings_clicked)
         vbox.pack_start(settings_button, True, True, 0)
 
-        quit_button = Gtk.Button(label="Quit")
+        quit_button = Gtk.Button(label=Config._("Quit"))
         self.connect("destroy", Gtk.main_quit)
         quit_button.connect("clicked", self.on_quit_clicked)
         vbox.pack_start(quit_button, True, True, 0)
@@ -71,9 +72,9 @@ class MainMenu(Gtk.Window):
                 flags=0,
                 message_type=Gtk.MessageType.ERROR,
                 buttons=Gtk.ButtonsType.CLOSE,
-                text="Failed to load game",
+                text=Config._("Failed to load game"),
             )
-            error_dialog.format_secondary_text("The selected file could not be loaded.")
+            error_dialog.format_secondary_text(Config._("The selected file could not be loaded."))
             error_dialog.run()
             error_dialog.destroy()
 

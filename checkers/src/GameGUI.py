@@ -4,6 +4,7 @@ from .Game import Game
 from .GameEventsHandler import GameEventsHandler
 from .ui.BoardDisplay import BoardDisplay
 from .ui.LayoutBuilder import LayoutBuilder
+from .Config import Config
 
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
@@ -50,7 +51,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
     def _init_game(self):
         Game.__init__(self, self.size, self.blitz, self.timer, self.ai_mode, self.ai_color)
-        Gtk.Window.__init__(self, title="Checkers Game")
+        Gtk.Window.__init__(self, title=Config._("Checkers Game"))
         self.set_position(Gtk.WindowPosition.CENTER)
         self.disable_click_on_grid = True
         self.move_data = {"from_row": None, "from_col": None}
@@ -59,15 +60,13 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
     def _init_labels(self):
         self.label_player_turn = Gtk.Label()
-        self.label_player_turn.set_markup(
-            f"<b>Player Turn : </b>  {self.current_player.color}"
-        )
+        self.label_player_turn.set_markup(Config._("<b> Player Turn : </b> %s") % self.current_player.color)
         self.label_player_turn.set_xalign(0.1)
         self.label_player_turn.set_yalign(0.1)
         self.label_player_turn.set_hexpand(True)
 
         self.label_history = Gtk.Label()
-        self.label_history.set_markup(f"<b>Game History : </b> \n")
+        self.label_history.set_markup(Config._("<b>Game History : </b>"))
         self.label_history.set_xalign(0.1)
         self.label_history.set_yalign(0.1)
         self.label_history.set_hexpand(True)
@@ -106,8 +105,8 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         self.blitzHboxWhite = Gtk.Box(spacing=1)
         self.blitzHboxBlack = Gtk.Box(spacing=1)
 
-        self.label_blitz_white = Gtk.Label(label="White time :")
-        self.label_blitz_black = Gtk.Label(label="Black time : ")
+        self.label_blitz_white = Gtk.Label(label=Config._("White time : "))
+        self.label_blitz_black = Gtk.Label(label=Config._("Black time : "))
 
         self.blitzHboxWhite.pack_start(self.chronoImgWhite, False, False, 0)
         self.blitzHboxWhite.pack_start(self.label_blitz_white, False, False, 0)
@@ -172,7 +171,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         string_history = ""
         for move in self.historical:
             string_history += move + "\n"
-        self.label_history.set_markup(f"<b>Game History : </b> \n {string_history}")
+        self.label_history.set_markup(Config._("<b>Game History : </b> \n%s") % string_history)
         self.label_history.show_all()
 
 
@@ -201,7 +200,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
             child.destroy()
         self.dataVBox.pack_start(self.label_end_game, True, True, 0)
         self.label_end_game.set_markup(
-            f'<b><span font="40">GAME OVER</span> \n{message}</b>'
+            Config._("<b>Game Over !</b>\n%s") % message
         )
         self.label_end_game.show_all()
 
@@ -215,12 +214,12 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
         if self.current_player.color == "white":
             self.label_blitz_white.set_text(
-                "White time : " + str(int(minutes)) + " : " + str(int(seconds))
+                Config._("White time : %s") % str(int(minutes)) + " : " + str(int(seconds))
             )
 
         if self.current_player.color == "black":
             self.label_blitz_black.set_text(
-                "Black time : " + str(int(minutes)) + " : " + str(int(seconds))
+                Config._("Black time : %s") % str(int(minutes)) + " : " + str(int(seconds))
             )
 
         return True

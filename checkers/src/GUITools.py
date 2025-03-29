@@ -24,7 +24,7 @@ class GUITools:
 
     def load_game_from_file(parent_window, gameClass):
         dialog = Gtk.FileChooserDialog(
-            title="Select a save file",
+            title=Config._("Select a game file"),
             parent=parent_window,
             action=Gtk.FileChooserAction.OPEN,
             buttons=(
@@ -53,14 +53,14 @@ class GUITools:
             return None
         
     def help_game(parent_window):
-        help_text = (
+        help_text = (Config._(
             "How to play Checkers:\n\n"
             "1. Click on a square to select a piece.\n"
             "2. Click on the square where you want to move the piece.\n"
             "3. To capture an opponent's piece, jump over it to an empty square.\n"
             "4. The game ends when one player has no pieces left or cannot make a move etc..\n"
             "5. Queens can move and capture in both directions.\n"
-            "6. You can find the official rules at the link below.\n"
+            "6. You can find the official rules at the link below.\n")
         )
 
         help_dialog = Gtk.MessageDialog(
@@ -71,7 +71,7 @@ class GUITools:
             text="Help",
         )
         help_dialog.format_secondary_text(help_text)
-        help_dialog.add_button("Open Rules", Gtk.ResponseType.OK)
+        help_dialog.add_button(Config._("Open rules"), Gtk.ResponseType.OK)
 
         response = help_dialog.run()
         if response == Gtk.ResponseType.OK:
@@ -81,7 +81,7 @@ class GUITools:
         
     def settings_game(parent_window):
         dialog = Gtk.Dialog(
-            title="Game Settings",
+            title=Config._("Game Settings"),
             transient_for=parent_window,
             flags=0,
             buttons=(
@@ -97,7 +97,7 @@ class GUITools:
         box = dialog.get_content_area()
 
         # Size setting
-        size_label = Gtk.Label(label="Board Size:")
+        size_label = Gtk.Label(label=Config._("Board Size:"))
         size_combo = Gtk.ComboBoxText()
         for size in [8, 10, 12]:
             size_combo.append_text(str(size))
@@ -106,16 +106,16 @@ class GUITools:
         box.add(size_combo)
 
         # Blitz setting
-        blitz_label = Gtk.Label(label="Blitz Mode:")
+        blitz_label = Gtk.Label(label=Config._("Blitz Mode:"))
         blitz_combo = Gtk.ComboBoxText()
-        blitz_combo.append_text("True")
-        blitz_combo.append_text("False")
+        blitz_combo.append_text(Config._("True"))
+        blitz_combo.append_text(Config._("False"))
         blitz_combo.set_active_id(str(Config.blitz))
         box.add(blitz_label)
         box.add(blitz_combo)
 
         # Time setting
-        time_label = Gtk.Label(label="Time (minutes):")
+        time_label = Gtk.Label(label=Config._("Time (minutes):"))
         time_combo = Gtk.ComboBoxText()
         for time in [10, 20, 30]:
             time_combo.append_text(str(time))
@@ -124,7 +124,7 @@ class GUITools:
         box.add(time_combo)
 
         # AI Color setting
-        ai_color_label = Gtk.Label(label="AI Color (W/B/A/None):")
+        ai_color_label = Gtk.Label(label=Config._("AI Color (W/B/A/None):"))
         ai_color_combo = Gtk.ComboBoxText()
         for color in ["W", "B","A", "None"]:
             ai_color_combo.append_text(color)
@@ -146,7 +146,7 @@ class GUITools:
                 blitz_text = blitz_combo.get_active_text()
                 if blitz_text is None:
                     blitz_text = str(Config.blitz)
-                blitz = blitz_text.lower() == "true"
+                blitz = blitz_text.lower() == "true" | "vrai"
                 Config.blitz = blitz
 
                 time_text = time_combo.get_active_text()
@@ -161,7 +161,7 @@ class GUITools:
                 if ai_color in ["W", "B","A", "None"]:
                     Config.ai_color = None if ai_color == "None" else ai_color
                 else:
-                    raise ValueError("Invalid AI color")
+                    raise ValueError(Config._("Invalid AI color"))
 
             except ValueError as e:
                 error_dialog = Gtk.MessageDialog(
@@ -169,7 +169,7 @@ class GUITools:
                     flags=0,
                     message_type=Gtk.MessageType.ERROR,
                     buttons=Gtk.ButtonsType.CLOSE,
-                    text="Invalid Input",
+                    text=Config._("Invalid input"),
                 )
                 error_dialog.format_secondary_text(str(e))
                 error_dialog.run()

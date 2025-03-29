@@ -254,3 +254,149 @@ msgstr "Joueur %s avec timer : %s"
 
 msgid "Time remaining for %s: %d minutes %d seconds"
 msgstr "Temps restant pour %s : %d minutes %d secondes"
+
+msgid "<b> Player Turn : </b> %s"
+msgstr "<b> Au tour du joueur : </b> %s"
+
+msgid "File"
+msgstr "Fichier"
+
+msgid "New Game"
+msgstr "Nouvelle partie"
+
+msgid "Load Game"
+msgstr "Chager partie"
+
+msgid "Save Game"
+msgstr "Sauvegarder"
+
+msgid "Quit"
+msgstr "Quitter"
+
+msgid "Help"
+msgstr "Aide"
+
+msgid "Game"
+msgstr "Partie"
+
+msgid "Undo"
+msgstr "Reculer"
+
+msgid "Redo"
+msgstr "Avancer"
+
+msgid "Hint"
+msgstr "Conseil"
+
+msgid "Draw"
+msgstr "Match nul"
+
+msgid "Resign"
+msgstr "Abandonner"
+
+msgid "About"
+msgstr "A propos"
+
+msgid "Checkers Game"
+msgstr "Jeu de dames"
+
+msgid "<b>Game History : </b>"
+msgstr "<b>Historique de la partie : </b>"
+
+msgid "White time : "
+msgstr "Temps joueur blanc : "
+
+msgid "Black time : "
+msgstr "Temps joueur noir : "
+
+msgid "<b>Game History : </b> \n%s"
+msgstr "<b>Historique de la partie : </b> \n%s"
+
+msgid "<b>Game Over !</b>\n%s"
+msgstr "<b>Fin de partie !</b>\n%s"
+
+msgid "White time : %s"
+msgstr "Temps joueur blanc : %s"
+
+msgid "Black time : %s"
+msgstr "Temps joueur noire : %s"
+
+msgid "An error occurred while loading the game."
+msgstr "Une erreur est survenue lors dui chargement de la partie"
+
+msgid "Player %s do you want to resign ?"
+msgstr "Joueur %s voulez vous abandonner ?"
+
+msgid "Player %s loose by resignation"
+msgstr "Le joueur %s perd par abandon"
+
+msgid "Player %s propose a draw"
+msgstr "Le joueur %s propose un match nul"
+
+msgid "Player %s do you accept the draw ?"
+msgstr "Joueur %s voulez vous accepter le match nul ?"
+
+msgid "Confirm Undo"
+msgstr "Reculer ?"
+
+msgid "Are you sure you want to undo your last move ?"
+msgstr "Etes vous sur de vouloir annuler votre dernier coup ?"
+
+msgid "Confirm Redo"
+msgstr "Avancer ?"
+
+msgid "Are you sure you want to redo your last move ?"
+msgstr "Etes vous sur de vouloir rejouer votre dernier coup ?"
+
+msgid "Select a game file"
+msgstr "Selectionner un fichier de partie"
+
+msgid "How to play Checkers:\n\n"
+            "1. Click on a square to select a piece.\n"
+            "2. Click on the square where you want to move the piece.\n"
+            "3. To capture an opponent's piece, jump over it to an empty square.\n"
+            "4. The game ends when one player has no pieces left or cannot make a move etc..\n"
+            "5. Queens can move and capture in both directions.\n"
+            "6. You can find the official rules at the link below.\n"
+
+msgstr "Comment jouer au Jeu de Dames :\n\n1. Cliquez sur une case pour sélectionner une pièce.\n2. Cliquez sur la case où vous souhaitez déplacer la pièce.\n3. Pour capturer une pièce adverse, sautez par-dessus jusqu'à une case vide.\n4. La partie se termine lorsqu'un joueur n'a plus de pièces ou ne peut plus jouer, etc.\n5. Les dames peuvent se déplacer et capturer dans les deux directions.\n6. Vous pouvez trouver les règles officielles au lien ci-dessous.\n"
+
+msgid "Open rules"
+msgstr "Ouvrir les regles"
+
+msgid "Game Settings"
+msgstr "Paramétres de la partie"
+
+msgid "Board Size:"
+msgstr "Taille du plateau:"
+
+msgid "Blitz Mode:"
+msgstr "Mode Blits (temps limite):"
+
+msgid "True"
+msgstr "Vrai"
+
+msgid "False"
+msgstr "Faux"
+
+msgid "Time (minutes):"
+msgstr "Temps (minutes):"
+
+msgid "AI Color (W/B/A/None):"
+msgstr "Couleur IA (W/B/A/None):"
+
+msgid "Invalid AI color"
+msgstr "Couleur IA invalide"
+
+msgid "Invalid input"
+msgstr "Entree invalide"
+
+
+msgid "Failed to load game"
+msgstr "Echec du chargement de la partie"
+
+msgid "The selected file could not be loaded."
+msgstr "Le fichier selectionner ne peut pas etre charge"
+
+msgid "Settings"
+msgstr "Parametres"

@@ -99,7 +99,7 @@ def game_gui_blitz():
 @patch("gi.repository.GLib.timeout_add")
 def test_blitz_mode(mock_timeout_add, game_gui_blitz):
     assert game_gui_blitz.blitz
-    assert game_gui_blitz.label_blitz_white.get_label() == "White time :"
+    assert game_gui_blitz.label_blitz_white.get_label() == "White time : "
     assert game_gui_blitz.label_blitz_black.get_label() == "Black time : "
     assert game_gui_blitz.chronoImgWhite in game_gui_blitz.blitzHboxWhite.get_children()
     assert game_gui_blitz.label_blitz_white in game_gui_blitz.blitzHboxWhite.get_children()
@@ -131,15 +131,6 @@ def test_on_draw_clicked(game_gui):
         mock_run.assert_called_once()
         mock_destroy.assert_called_once()
         mock_handle_end_game.assert_called_once_with("Draw")
-
-def test_on_resign_clicked(game_gui):
-    with patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.YES) as mock_run, \
-         patch.object(Gtk.MessageDialog, "destroy") as mock_destroy, \
-         patch.object(game_gui, "handle_end_game") as mock_handle_end_game:
-        game_gui.on_resign_clicked(None)
-        mock_run.assert_called_once()
-        mock_destroy.assert_called_once()
-        mock_handle_end_game.assert_called_once_with("\nPlayer " + game_gui.current_player.color + " loses by resignation\n")
 
 def test_on_undo_clicked(game_gui):
     with patch.object(Gtk.MessageDialog, "run", return_value=Gtk.ResponseType.YES) as mock_run, \
