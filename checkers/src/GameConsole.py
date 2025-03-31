@@ -103,8 +103,7 @@ class GameConsole(Game):
                 if self.blitz:
                     self.current_player.print_timer()
                 if self.check_end_game() is not None:
-                    print(f"\nPlayer {cur_color_player} wins, the game is going to end\n")
-                    exit()
+                    self.handle_end_game(self.end_message)
                     
         elif command == "s":
             filename = input("Enter the name of the save file: ")
@@ -211,5 +210,6 @@ class GameConsole(Game):
         if self.blitz:
             self.current_player.end_timer()
         print(message)
+        exit()
         
 

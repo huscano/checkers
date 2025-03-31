@@ -147,23 +147,26 @@ class GameGUI(Gtk.Window, Game):
         Continuously checks if the current player is an AI and makes it play.
         """
         if isinstance(self.current_player, AIPlayer):  # Vérifie si le joueur actuel est une IA
-            print(f"AI ({self.current_player.color}) is thinking...")
-            best_move = self.current_player.mode(self)  # Méthode pour obtenir le meilleur coup
-            if best_move:
-                from_pos, to_pos = best_move[0], best_move[-1]
+            game = self
+            ai = game.current_player
+            
+            move = ai.get_best_move(game)
+            if move:
+                from_pos, to_pos = move[0], move[-1]
                 self.player_move(from_pos, to_pos)
                 self.refresh_display()
                 end = self.check_end_game()
                 if end:
-                    self.handle_end_game(end)
+                    self.handle_end_game(self.end_message)
                     return False
 
             else:
-                self.handle_end_game(f"Player {self.current_player.color} don't have any moves")
+                self.check_end_game()
+                self.handle_end_game()
                 return False
             
         if self.ai_mode and isinstance(self.current_player, AIPlayer):
-            GLib.timeout_add(2000, self.play_ai_turns)  # Attendre 500 ms avant le prochain tour
+            GLib.timeout_add(1000, self.play_ai_turns)  # Attendre 500 ms avant le prochain tour
     
         return False
 
@@ -579,7 +582,7 @@ class GameGUI(Gtk.Window, Game):
         pass
 
     def handle_end_game(self, message: str):
-        self.disable_click_on_grid = True
+        self.disable_click_on_grid = False
         self.game_menu.set_sensitive(False)
 
         for child in self.dataVBox.get_children():

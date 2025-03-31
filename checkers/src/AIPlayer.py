@@ -6,10 +6,9 @@ from .Board import Board
 class AIPlayer(Player):
     def __init__(self, color, timer):
         super().__init__(color, timer)
-        self.opponent_color = lambda: "white" if self.color == "black" else "black"
         self.mode = self.get_best_move
         self.depth = 3     #ISH57
-        self.heuristic = self.evaluate_board_advanced
+        self.heuristic = self.evaluate_board_simple
         self.time = 5
         self.is_ai = True
         return
@@ -34,27 +33,25 @@ class AIPlayer(Player):
         if end_game == "draw":
             return 0
         elif end_game == self.color:
-            return -1000
-        elif end_game == "white" if self.color == "black" else "black":
             return 1000
+        elif end_game == self.opponent_color():
+            return -1000
         
-        Wp = 1 
-        Wd = 3  
-
-        #materiel
-        
+        Wp = 1  # Poids des pions
+        Wd = 3  # Poids des dames
+        board = game.Board
         if self.color == "black":
-            pj = Bitboard.count_bits(game.Board.black_pawns)
-            dj = Bitboard.count_bits(game.Board.black_queens)
-            pa = Bitboard.count_bits(game.Board.white_pawns)
-            da = Bitboard.count_bits(game.Board.white_queens)
+            my_pawns = Bitboard.count_bits(board.black_pawns)
+            my_queens = Bitboard.count_bits(board.black_queens)
+            opponent_pawns = Bitboard.count_bits(board.white_pawns)
+            opponent_queens = Bitboard.count_bits(board.white_queens)
         else:
-            pj = Bitboard.count_bits(game.Board.white_pawns)
-            dj = Bitboard.count_bits(game.Board.white_queens)
-            pa = Bitboard.count_bits(game.Board.black_pawns)
-            da = Bitboard.count_bits(game.Board.black_queens)
+            my_pawns = Bitboard.count_bits(board.white_pawns)
+            my_queens = Bitboard.count_bits(board.white_queens)
+            opponent_pawns = Bitboard.count_bits(board.black_pawns)
+            opponent_queens = Bitboard.count_bits(board.black_queens)
 
-        Hsimple = Wp * (pj - pa) + Wd * (dj - da)
+        Hsimple = Wp * (my_pawns - opponent_pawns) + Wd * (my_queens - opponent_queens)
         return Hsimple
 
     def evaluate_board_advanced(self, game):
@@ -67,9 +64,9 @@ class AIPlayer(Player):
         if end_game == "draw":
             return 0
         elif end_game == self.color:
-            return -1000
-        elif end_game == "white" if self.color == "black" else "black":
             return 1000
+        elif end_game == self.opponent_color():
+            return -1000
         
         Wp = 1   
         Wd = 3   
@@ -154,6 +151,8 @@ class AIPlayer(Player):
             elif move_value == best_value:
                 best_move.append(move)
 
+        # If there are multiple best moves, choose one randomly
+        # to add some variability to the AI's playstyle
         if best_move:
             return random.choice(best_move)
             

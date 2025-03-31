@@ -294,7 +294,10 @@ class Game:
             "current_player": self.current_player,
             "Board": self.Board.copy(),
             "historical": self.historical.copy(),
-            "game_state": self.game_state.copy()
+            "game_state": self.game_state.copy(),
+            "board_states": self.board_states.copy() if hasattr(self, "board_states") else [],
+            "move_history": self.move_history.copy() if hasattr(self, "move_history") else [],
+            "unsificient_material_rule_1": self.count_insufficient_material_rule_1 if hasattr(self, "count_insufficient_material_rule_1") else 0,
         }
     
     def restore_state(self, state):
@@ -302,6 +305,9 @@ class Game:
         self.Board = state["Board"]
         self.historical = state["historical"]
         self.game_state = state["game_state"]
+        self.board_states = state["board_states"]
+        self.move_history = state["move_history"]
+        self.count_insufficient_material_rule_1 = state["unsificient_material_rule_1"]
 
     def undo(self):
         if not self.undo_stack:
@@ -381,38 +387,36 @@ class Game:
 
         :return: True if the game is finished, False otherwise
         :rtype: draw, white or black
-        """    
+        """
+        self.end_message = ""
         if self.no_more_pieces():
-            cur_color_player = self.current_player.color
-            #self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more pieces\n")
-            return cur_color_player
+            self.end_message = f"\nPlayer {self.current_player.opponent_color()} win\n"
+            return self.current_player.opponent_color()
     
         elif self.no_more_moves():
-            cur_color_player = self.current_player.color
-            #self.handle_end_game(f"\nPlayer {cur_color_player} Loose because he has no more moves possible\n")
-            return cur_color_player      
+            self.end_message = f"\nPlayer {self.current_player.opponent_color()} win because {self.current_player.color} has no more moves possible\n"
+            return self.current_player.opponent_color()      
         
-        ##elif self.threefold_repetition():
-         #   cur_color_player = self.current_player.color
-          #  self.handle_end_game(f"\nPlayer {cur_color_player} Loose by threefold repetition rule\n")
-           # return cur_color_player
+        elif self.threefold_repetition():
+            self.end_message = f"\nDraw by threefold repetition rule\n"
+            return "draw"
         
-        #elif self.twenty_five_move_rule():
-         #   self.handle_end_game(f"\nDraw by fifty-move rule\n")
-          #  return "draw"
+        elif self.twenty_five_move_rule():
+            self.end_message = f"\nDraw by fifty-move rule\n"
+            return "draw"
         
         elif self.insufficient_material_rule_1():
-           # self.handle_end_game(f"\nDraw by insufficient material first rule\n")
+            self.end_message = f"\nDraw by insufficient material first rule\n"
             return "draw"
         
         elif self.insufficient_material_rule_2():
-            #self.handle_end_game(f"\nDraw by insufficient material second rule\n")
+            self.end_message = f"\nDraw by insufficient material second rule\n"
             return "draw"
         
         #ONLY BLITZ MODE
         elif self.no_more_time() == 1:
             cur_color_player = self.Player1.color
-            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
+            self.end_message = f"\nPlayer {cur_color_player} Loose because the timer ended\n"
             return cur_color_player
         
         elif self.no_more_time() == 2:

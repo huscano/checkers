@@ -371,7 +371,7 @@ class Board:
                     if  enemy_pos + directions[direction][0] < 0:
                         continue
                     if not Bitboard.is_empty(new_all_pieces, enemy_pos + directions[direction][0]): # verify there's no piece behind the enemy
-                        break
+                        continue
                     free_path = True 
                     copy_enemy_pos = enemy_pos
                     while copy_enemy_pos - directions[direction][0]!= current_pos:  # verify there's no other piece between the enemy and the current piece
