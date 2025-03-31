@@ -77,6 +77,8 @@ class Game:
 
         self.count_insufficient_material_rule_1 = 0
 
+        self.current_historical_position = 0
+
     def on_player_time_up(self, player):
         """
         Méthode appelée dès qu'un joueur n'a plus de temps.
@@ -89,7 +91,7 @@ class Game:
             self.Player1.end_timer()
 
         # On appelle handle_end_game avec un message
-        self.handle_end_game(f"\nPlayer {player.color} a perdu, son temps est écoulé.\n")
+        self.handle_end_game(Config._("Player %s Loose because the timer ended") % player.color)
 
 
     def player_move(self, from_pos: int, to_pos: int) -> bool:
@@ -115,7 +117,7 @@ class Game:
                 self.switch_player()
                 return True
 
-        self.handle_error("Invalid move")
+        self.handle_error(Config._("Invalid move"))
         return False
 
     def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
@@ -274,7 +276,7 @@ class Game:
         manoury_to = self.Board.bit_position_to_manoury(to_pos)
     
         if manoury_from == -1 or manoury_to == -1:
-            print("Invalid move: Manoury conversion failed.")
+            print(Config._("Invalid move: Manoury conversion failed."))
             return False
     
         # Format the move
@@ -311,7 +313,7 @@ class Game:
 
     def undo(self):
         if not self.undo_stack:
-            print("No moves to undo")
+            print(Config._("No moves to undo"))
             return False
 
         # Save the current state to the redo stack
@@ -324,7 +326,7 @@ class Game:
     
     def redo(self):
         if not self.redo_stack:
-            print("No moves to redo")
+            print(Config._("No moves to redo"))
             return False
 
         # Save the current state to the undo stack
@@ -390,38 +392,38 @@ class Game:
         """
         self.end_message = ""
         if self.no_more_pieces():
-            self.end_message = f"\nPlayer {self.current_player.opponent_color()} win\n"
+            self.end_message = Config._("\nPlayer %s win\n" % self.current_player.opponent_color())
             return self.current_player.opponent_color()
     
         elif self.no_more_moves():
-            self.end_message = f"\nPlayer {self.current_player.opponent_color()} win because {self.current_player.color} has no more moves possible\n"
-            return self.current_player.opponent_color()      
+            self.end_message = Config._("\nPlayer %s win\n" % self.current_player.opponent_color())
+            return self.current_player.opponent_color()
         
         elif self.threefold_repetition():
-            self.end_message = f"\nDraw by threefold repetition rule\n"
+            self.end_message = Config._("\nDraw by threefold repetition rule\n")
             return "draw"
         
         elif self.twenty_five_move_rule():
-            self.end_message = f"\nDraw by fifty-move rule\n"
+            self.end_message = Config._("\nDraw by fifty-move rule\n")
             return "draw"
         
         elif self.insufficient_material_rule_1():
-            self.end_message = f"\nDraw by insufficient material first rule\n"
+            self.end_message = Config._("\nDraw by insufficient material first rule\n")
             return "draw"
         
         elif self.insufficient_material_rule_2():
-            self.end_message = f"\nDraw by insufficient material second rule\n"
+            self.end_message = Config._("\nDraw by insufficient material second rule\n")
             return "draw"
         
         #ONLY BLITZ MODE
         elif self.no_more_time() == 1:
             cur_color_player = self.Player1.color
-            self.end_message = f"\nPlayer {cur_color_player} Loose because the timer ended\n"
+            self.handle_end_game(Config._("Player %s Loose because the timer ended") % cur_color_player)
             return cur_color_player
         
         elif self.no_more_time() == 2:
             cur_color_player = self.Player2.color
-            print(f"\nPlayer {cur_color_player} Loose because the timer ended\n")
+            self.handle_end_game(Config._("Player %s Loose because the timer ended") % cur_color_player)
             return cur_color_player
         
         else:
@@ -597,3 +599,76 @@ class Game:
             elif self.Player2.timer <= 0:
                 return 2
         return 0
+
+
+    def load_historical(self, filename: str) -> bool:
+        """
+        Load a historical file and store the game states for navigation.
+
+        :param filename: The name of the historical file to load.
+        :type filename: str
+
+        :return: True if the historical file was loaded successfully, False otherwise.
+        :rtype: bool
+        """
+        filename = "saves/" + filename + ".txt"
+        if not os.path.exists(filename):
+            print(Config._("Error: File %s does not exist.") % filename)
+            return False
+        
+        with open(filename, "r") as file:
+            lines = file.readlines()
+
+        historical_moves = []
+        for line in lines:
+            if line.startswith("#") or not line.strip():
+                continue  
+            parts = line.split(".")
+            if len(parts) > 1:
+                moves = parts[1].strip()
+                historical_moves.append(moves)
+
+        self.historical = []
+        self.game_states = []
+        self.game_states.append(self.save_state())
+
+        for turn in historical_moves:
+            moves = turn.split(" ")
+            for i in range(len(moves)):
+                if moves[i] in ["W", "B"] and i + 1 < len(moves): 
+                    color = moves[i]
+                    positions = moves[i + 1] 
+                    from_pos, to_pos = map(int, positions.split("-"))
+                    self.player_move(self.Board.manoury_to_bit_position(from_pos),
+                                     self.Board.manoury_to_bit_position(to_pos))
+                    self.game_states.append(self.save_state())
+
+        self.current_historical_position = 0
+
+        return True
+
+    def previous(self):
+        """
+        Display the previous game state.
+
+        :return: None
+        """
+        if self.current_historical_position > 0:
+            self.current_historical_position -= 1
+            self.restore_state(self.game_states[self.current_historical_position])
+            self.Board.display_board()
+        else:
+            print(Config._("Already at the first move."))
+
+    def next(self):
+        """
+        Display the next game state.
+
+        :return: None
+        """
+        if self.current_historical_position < len(self.game_states) - 1:
+            self.current_historical_position += 1
+            self.restore_state(self.game_states[self.current_historical_position])
+            self.Board.display_board()
+        else:
+            print(Config._("Already at the last move."))

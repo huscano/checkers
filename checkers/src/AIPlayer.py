@@ -1,7 +1,9 @@
 import random
 from .bitboard import Bitboard
+import gettext
 from .Player import Player
 from .Board import Board
+from .Config import Config
 
 class AIPlayer(Player):
     def __init__(self, color, timer):
@@ -14,7 +16,7 @@ class AIPlayer(Player):
         return
     
     def print_player_info(self):
-        print(f"AI Player {self.color} with timer: {self.timer}")
+        print(Config._("AI Player %s with timer: %s") % (self.color, self.timer))
         return
     
     #ISH53/58/59
@@ -226,4 +228,5 @@ class AIPlayer(Player):
             self.heuristic = self.evaluate_board_defensive
         if heuristic == "endgame":
             self.heuristic = self.evaluate_board_endgame
+        
         

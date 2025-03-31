@@ -19,17 +19,22 @@ def test_process_command_help(capfd):
     # Capture la sortie du terminal
     out, err = capfd.readouterr()
     assert "Help:" in out
-    assert "q  - Quit the game" in out
-    assert "h - Display this help message" in out
-    assert "xx-xx - Play a move" in out
-    assert"  s - Save the game" in out
-    assert "history - Display the historical" in out
-    assert "sh - Save the historical" in out
-    assert "undo - Undo the last move" in out
-    assert "redo - Redo the last move" in out
-    assert "resign - Resign the game" in out
-    assert "restart - Restart the game" in out
-    assert "draw - Offer a draw" in out
+    assert "  q  - Quit the game" in out
+    assert "  h  - Display this help message" in out
+    assert "  xx-xx - Play a move" in out
+    assert "  s  - Save the game" in out
+    assert "  history - Display the historical" in out
+    assert "  sh - Save the historical" in out
+    assert "  undo - Undo the last move" in out
+    assert "  redo - Redo the last move" in out
+    assert "  resign - Resign the game" in out
+    assert "  restart - Restart the game" in out
+    assert "  draw - Offer a draw" in out
+    assert "  legal_moves - Display the legal moves" in out
+    assert "  replay - Replay an old game" in out
+    assert "  next - Next move in replay mode" in out
+    assert "  previous - Previous move in replay mode" in out
+    assert "  restartfrom - Restart the game from the current position in replay mode" in out
 
 def test_process_command_unknown(capfd):
     console = GameConsole(10, False, None, False, "black")
@@ -79,6 +84,15 @@ def test_process_command_history(mock_input, capfd):
     assert "Game History:" in out
     assert "1. W 12-16" in out
     assert "2. B 23-19" in out
+
+@patch('builtins.input', side_effect=[])
+def test_process_command_legal_moves(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.process_command("legal_moves")
+    
+    out, err = capfd.readouterr()
+    assert "Legal moves:" in out
+    assert "[[34, 30], [33, 29], [32, 28], [31, 27], [35, 30], [34, 29], [33, 28], [32, 27], [31, 26]]" in out
 
 @patch('builtins.input', side_effect=['test_history.txt'])
 def test_process_command_save_historical(mock_input):
@@ -143,7 +157,7 @@ def test_process_command_restart(mock_input, capfd):
         mock_display_board.assert_called_once()
     out, err = capfd.readouterr()
     assert "Player black loses by resignation, the game will restart" in out
-    assert "--> Game restarted" in out
+    assert "Game restarted" in out
 
 @patch('builtins.input', side_effect=['y'])
 def test_process_command_draw_accept(mock_input, capfd):
@@ -167,3 +181,53 @@ def test_process_command_draw_reject(mock_input, capfd):
     out, err = capfd.readouterr()
     assert "Player black offers a draw" in out
     assert "Draw refused" in out
+
+@patch('builtins.input', side_effect=['test_historical.txt'])
+def test_process_command_replay_success(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'load_historical', return_value=True) as mock_load_historical, \
+         patch.object(console.Board, 'reset_board') as mock_reset_board, \
+         patch.object(console.Board, 'display_board') as mock_display_board:
+        console.process_command("replay")
+        mock_load_historical.assert_called_once_with('test_historical.txt')
+        mock_reset_board.assert_called_once()
+        mock_display_board.assert_called_once()
+    out, err = capfd.readouterr()
+    assert "You are going to replay an old game" in out
+    assert "Historical file loaded successfully." in out
+
+@patch('builtins.input', side_effect=['test_historical.txt'])
+def test_process_command_replay_failure(mock_input, capfd):
+    console = GameConsole(10, False, None, False, "black")
+    with patch.object(console, 'load_historical', return_value=False) as mock_load_historical:
+        console.process_command("replay")
+        mock_load_historical.assert_called_once_with('test_historical.txt')
+    out, err = capfd.readouterr()
+    assert "You are going to replay an old game" in out
+    assert "Failed to load historical file." in out
+
+def test_process_command_next_in_replaymode(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.replaymode = True
+    with patch.object(console, 'next') as mock_next:
+        console.process_command("next")
+        mock_next.assert_called_once()
+
+def test_process_command_previous_in_replaymode(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.replaymode = True
+    with patch.object(console, 'previous') as mock_previous:
+        console.process_command("previous")
+        mock_previous.assert_called_once()
+
+def test_process_command_restartfrom_in_replaymode(capfd):
+    console = GameConsole(10, False, None, False, "black")
+    console.replaymode = True
+    with patch.object(console.Board, 'display_board') as mock_display_board:
+        console.process_command("restartfrom")
+        assert not console.replaymode
+        assert len(console.redo_stack) == 0
+        assert len(console.undo_stack) == 0
+        mock_display_board.assert_called_once()
+    out, err = capfd.readouterr()
+    assert "The game is restarting from this position" in out

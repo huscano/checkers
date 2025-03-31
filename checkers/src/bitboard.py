@@ -43,12 +43,12 @@ class Bitboard:
                     
                     if color == "white" and row < rows_to_fill:  # White Pawns placement
                         if(Config.verbose):
-                            print(f"Verbose: white paws placed: row: {row}, col: {col}, bit_position: {bit_position}")
+                            print(Config._("Verbose: white paws placed: row: %s, col: %s, bit_position: %s") % (str(row), str(col), str(bit_position)))
                         pawns |= (1 << bit_position)
                     
                     elif color == "black" and row >= size - rows_to_fill:  # Black Pawns placement
                         if(Config.verbose):
-                            print(f"Verbose: black paws placed: row: {row}, col: {col}, bit_position: {bit_position}")
+                            print(Config._("Verbose: black paws placed: row: %s, col: %s, bit_position: %s") % (str(row), str(col), str(bit_position)))
                         pawns |= (1 << bit_position)
 
         return pawns
@@ -134,7 +134,7 @@ class Bitboard:
         :rtype: int
         """
         if(Config.debug):
-            print(f"Debug: Moving piece from {from_pos} to {to_pos}")
+            print(Config._("Debug: Moving piece from %s to %s") % (str(from_pos), str(to_pos)))
         
         bitboard = Bitboard.remove_piece(bitboard, from_pos)
         bitboard = Bitboard.add_piece(bitboard, to_pos)
@@ -179,7 +179,7 @@ class Bitboard:
         :rtype: dict[str, int]
         """
         if(Config.debug):
-            print(f"Debug: Empty neighbors in each direction")
+            print(Config._("Debug: Empty neighbors in each direction"))
         empty_neighbors = {direction: 0 for direction in directions}
         for direction, shift in directions.items():
             for s in shift:
