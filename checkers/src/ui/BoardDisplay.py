@@ -86,6 +86,8 @@ class BoardDisplay:
     def highlight_cell(self, row: int, col: int):
         """
         Highlight a cell and show possible moves.
+        :param row: row of the cell
+        :param col: column of the cell
         """
         self.gui.current_piece.get_style_context().add_class("selected-cell")
 
@@ -113,6 +115,7 @@ class BoardDisplay:
     def display_error_popup(self, message: str):
         """
         Shows a popup window with an error message.
+        :param message: the error message to display
         """
         dialog = Gtk.MessageDialog(
             transient_for=self.gui,
@@ -128,6 +131,9 @@ class BoardDisplay:
     def does_belong_to_current_player(self, row: int, col: int) -> bool:
         """
         Checks if the piece at the given position belongs to the current player.
+        :param row: row of the piece
+        :param col: column of the piece
+        :return: True if the piece belongs to the current player, False otherwise
         """
         bit_position = self.grid_numerotation_to_bit(row, col)
         if self.gui.current_player.color == "white":
@@ -139,12 +145,17 @@ class BoardDisplay:
     def grid_numerotation_to_bit(self, row: int, col: int) -> int:
         """
         Converts (row, col) to Manoury notation bit index.
+        :param row: row of the cell
+        :param col: column of the cell
+        :return: the bit index according to Manoury notation
         """
         return (self.gui.Board.size * self.gui.Board.size - 1) - ((row * self.gui.Board.size) + col)
 
     def bit_to_grid_numerotation(self, bit: int) -> Tuple[int, int]:
         """
         Converts a bit index to (row, col) according to Manoury notation.
+        :param bit: the bit index according to Manoury notation
+        :return: (row, col) of the cell
         """
         row = (self.gui.Board.size * self.gui.Board.size - 1 - bit) // self.gui.Board.size
         col = (self.gui.Board.size * self.gui.Board.size - 1 - bit) % self.gui.Board.size
@@ -153,6 +164,8 @@ class BoardDisplay:
     def get_widget_position(self, widget: Gtk.Widget) -> Optional[Tuple[int, int]]:
         """
         Finds the (row, col) position of a widget in the grid.
+        :param widget: the widget to find
+        :return: the (row, col) position of the widget
         """
         for row in range(self.gui.Board.size):
             for col in range(self.gui.Board.size):
@@ -164,6 +177,8 @@ class BoardDisplay:
     def on_cell_clicked(self, widget: Gtk.Widget, event: Gdk.EventButton):
         """
         Handles a cell click.
+        :param widget: the widget clicked
+        :param event: the event of the click (unusued)
         """
         if self.gui.disable_click_on_grid:
             return
