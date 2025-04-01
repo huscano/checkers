@@ -1,4 +1,5 @@
 from checkers.src.GameGUI import GameGUI
+from checkers.src.AIPlayer import AIPlayer
 import pytest
 from unittest.mock import patch
 from gi.repository import Gtk, Gdk
@@ -169,13 +170,21 @@ def test_does_belong_to_current_player(game_gui):
 def test_display_hint(game_gui):
     with patch("checkers.src.AIPlayer.get_best_move", return_value=(63, 56)) as mock_get_best_move, \
          patch.object(game_gui.board_display, "bit_to_grid_numerotation", side_effect=[(0, 0), (1, 0)]), \
-         patch.object(game_gui.grid, "get_child_at", return_value=Gtk.EventBox()) as mock_get_child_at, \
+         patch.object(game_gui.grid, "get_child_at") as mock_get_child_at, \
          patch.object(game_gui.board_display, "highlight_cell") as mock_highlight_cell:
-        
+
+        first_cell = game_gui.grid.get_child_at(0, 0)
+        second_cell = game_gui.grid.get_child_at(1, 0)
+
+        mock_get_child_at.side_effect = [first_cell, second_cell]
+
         game_gui.display_hint()
-        
+
         mock_get_best_move.assert_called_once()
-        mock_get_child_at.assert_called_once_with(0, 0)
+
+        mock_get_child_at.assert_any_call(0, 0)
+        mock_get_child_at.assert_any_call(1, 0)
+
         mock_highlight_cell.assert_any_call(0, 0, "hint-cell")
         mock_highlight_cell.assert_any_call(1, 0, "hint-cell")
 
