@@ -266,5 +266,5 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
         self.current_piece = self.grid.get_child_at(from_col, from_row)
 
-        self.board_display.highlight_cell(from_row, from_col, "hint-cell")
-        self.board_display.highlight_cell(to_row, to_col, "hint-cell")
+        #self.board_display.highlight_hint(from_row, from_col)
+        self.board_display. highlight_hint(to_row, to_col)

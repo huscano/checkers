@@ -83,13 +83,13 @@ class BoardDisplay:
         self.gui.label_player_turn.set_markup(Config._("<b> Player Turn : </b> %s") % self.gui.current_player.color)
         self.gui.show_all()
 
-    def highlight_cell(self, row: int, col: int, highlight_type: str = "selected-cell"):
+    def highlight_cell(self, row: int, col: int):
         """
         Highlight a cell and show possible moves.
         :param row: row of the cell
         :param col: column of the cell
         """
-        self.gui.current_piece.get_style_context().add_class(highlight_type)
+        self.gui.current_piece.get_style_context().add_class("selected-cell")
 
         legal_moves = self.gui.Board.legal_moves(self.gui.current_player.color)
         display_moves = []
@@ -255,3 +255,15 @@ class BoardDisplay:
             GLib.timeout_add(1000, self.play_ai_turns)
     
         return False
+    
+    def highlight_hint(self, row: int, col: int):
+        """
+        Highlights a hint cell.
+        :param row: row of the hint cell
+        :param col: column of the hint cell        
+        """
+        self.gui.remove_highlight()
+        self.gui.current_piece.get_style_context().add_class("selected-cell")
+        cell = self.gui.grid.get_child_at(col, row)
+        cell.get_style_context().add_class("hint-cell")
+
