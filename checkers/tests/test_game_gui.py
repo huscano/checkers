@@ -160,3 +160,27 @@ def test_on_about_clicked(game_gui):
         game_gui.on_about_clicked(None)
         mock_run.assert_called_once()
         mock_destroy.assert_called_once()
+
+def test_does_belong_to_current_player(game_gui):
+    with patch.object(game_gui.Board, "white_pawns", return_value=1 << 63), \
+         patch.object(game_gui.Board, "white_queens", return_value=0):
+        assert game_gui.board_display.does_belong_to_current_player(0, 0) is True
+
+def test_display_hint(game_gui):
+    with patch("checkers.src.AIPlayer.get_best_move", return_value=(63, 56)) as mock_get_best_move, \
+         patch.object(game_gui.board_display, "bit_to_grid_numerotation", side_effect=[(0, 0), (1, 0)]), \
+         patch.object(game_gui.grid, "get_child_at", return_value=Gtk.EventBox()) as mock_get_child_at, \
+         patch.object(game_gui.board_display, "highlight_cell") as mock_highlight_cell:
+        
+        game_gui.display_hint()
+        
+        mock_get_best_move.assert_called_once()
+        mock_get_child_at.assert_called_once_with(0, 0)
+        mock_highlight_cell.assert_any_call(0, 0, "hint-cell")
+        mock_highlight_cell.assert_any_call(1, 0, "hint-cell")
+
+
+def test_get_widget_position(game_gui):
+    mock_widget = Gtk.EventBox()
+    with patch.object(game_gui.grid, "get_child_at", return_value=mock_widget):
+        assert game_gui.board_display.get_widget_position(mock_widget) is not None
