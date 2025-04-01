@@ -146,7 +146,7 @@ class GUITools:
                 blitz_text = blitz_combo.get_active_text()
                 if blitz_text is None:
                     blitz_text = str(Config.blitz)
-                blitz = blitz_text.lower() == "true" | "vrai"
+                blitz = blitz_text.lower() in ["true", "vrai"]
                 Config.blitz = blitz
 
                 time_text = time_combo.get_active_text()

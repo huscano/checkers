@@ -8,7 +8,7 @@ from checkers.src import __version__
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))) # Add the parent directory to the path
 from src.Config import Config
-from checkers.Main import create_game, setup_config # type: ignore
+from checkers.Main import create_game, setup_config, ai_option # type: ignore
 from argparse import Namespace
 
 @pytest.fixture(autouse=True)
@@ -258,3 +258,33 @@ ai-level = extreme
     # Verify that loading the malformed configuration raises an error
     with pytest.raises(ValueError):
         Config.load_config(str(config_file))
+
+
+def test_ai_option():
+    args = Namespace(size=None, blitz=False, time=None, contest=None, ai="W", filename=None, verbose=False, debug=False, gui=False)
+    game = create_game(args)
+    args_ai = Namespace(ai="W", ai_mode=None, ai_depth=3, ai_heuristic="simple", ai_time=5)
+    ai_option(args_ai, game)
+    assert game.Player1.mode == game.Player1.get_best_move
+    assert game.Player1.depth == 3
+    assert game.Player1.heuristic == game.Player1.evaluate_board_simple
+    assert game.Player1.time == 5
+
+    args = Namespace(size=None, blitz=False, time=None, contest=None, ai="B", filename=None, verbose=False, debug=False, gui=False)
+    game = create_game(args)
+    args_ai = Namespace(ai="B", ai_mode="ab", ai_depth=3, ai_heuristic="advanced", ai_time=5)
+    ai_option(args_ai, game)
+    assert game.Player2.mode == game.Player2.get_best_move_with_alphabeta
+    assert game.Player2.depth == 3
+    assert game.Player2.heuristic == game.Player2.evaluate_board_advanced
+    assert game.Player2.time == 5
+
+    args = Namespace(size=None, blitz=False, time=None, contest=None, ai="A", filename=None, verbose=False, debug=False, gui=False)
+    game = create_game(args)
+    args_ai = Namespace(ai="A", ai_mode="ab", ai_depth=8, ai_heuristic="aggressive", ai_time=2)
+    ai_option(args_ai, game)
+    assert game.Player2.mode == game.Player2.get_best_move_with_alphabeta
+    assert game.Player2.depth == 8
+    assert game.Player2.heuristic == game.Player2.evaluate_board_aggressive
+    assert game.Player2.time == 2
+    

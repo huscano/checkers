@@ -26,11 +26,15 @@ class AIPlayer(Player):
     #aggressive: Priorité aux prises et à la mobilité.
     #defensive: Favorise la protection des pions.
     def evaluate_board_simple(self, game):
-        from .Game import Game
-        """
-        Évalue le plateau en fonction de la différence de pièces entre l'IA et l'adversaire.
+        """Evaluate the board using a simple heuristic based on material.
         Hsimple = Wp * (pj - pa) + Wd * (dj - da)
-        """
+
+        :param game: the game object
+        :type game: Game
+        :return: the heuristic value of the board
+        :rtype: int
+        """        
+        from .Game import Game
         end_game = game.check_end_game()
         if end_game == "draw":
             return 0
@@ -57,11 +61,15 @@ class AIPlayer(Player):
         return Hsimple
 
     def evaluate_board_advanced(self, game):
-        from .Game import Game
-        """
-        Évalue le plateau en combinant matériel, contrôle du plateau et mobilité.
+        """Evaluate the board using an advanced heuristic based on material, control, and mobility.
         Hadvanced = Wp * (pj - pa) + Wd * (dj - da) + Wc * (cj - ca) + Wm * (mj - ma)
-        """
+
+        :param game: the game object
+        :type game: Game
+        :return: the heuristic value of the board
+        :rtype: int
+        """        
+        from .Game import Game
         end_game = game.check_end_game()
         if end_game == "draw":
             return 0
@@ -113,10 +121,18 @@ class AIPlayer(Player):
         pass
     
 
-
-
-    #ISH54
     def minimax(self, game, depth, maximizing_player):
+        """The minimax algorithm 
+
+        :param game: the game object
+        :type game: Game
+        :param depth: the depth of the search
+        :type depth: int
+        :param maximizing_player: True if the current player is the maximizing player, False otherwise
+        :type maximizing_player: bool
+        :return: the best value if the current player is the maximizing player, or the worst value if the current player is the minimizing player
+        :rtype: int
+        """        
         from .Game import Game   
         if depth == 0 or game.check_end_game() is not None:
             return self.heuristic(game)
@@ -139,10 +155,16 @@ class AIPlayer(Player):
             return min_eval
 
     def get_best_move(self, game):
+        """Get the best move using the minimax algorithm
+        
+        :param game: the game object
+        :type game: Game
+        :return: the best move recommended by the algorithm
+        :rtype: list
+        """
         from .Game import Game
         best_move = []
         best_value = float('-inf')
-        legal_moves = game.Board.legal_moves(self.color)
         for move, _ in game.Board.legal_moves(self.color):
             game.player_move(move[0], move[-1])
             move_value = self.minimax(game, self.depth - 1, False)
@@ -160,11 +182,21 @@ class AIPlayer(Player):
             
         return best_move
 
-    
-
-
-    #ISH55
     def alphabeta(self, game, depth, alpha, beta, maximizing_player):
+        """The alpha-beta pruning algorithm
+        :param game: the game object
+        :type game: Game
+        :param depth: the depth of the search
+        :type depth: int
+        :param alpha: the best value that the maximizer currently can guarantee at that level or above
+        :type alpha: int
+        :param beta: the best value that the minimizer currently can guarantee at that level or above
+        :type beta: int
+        :param maximizing_player: True if the current player is the maximizing player, False otherwise
+        :type maximizing_player: bool
+        :return: the best value if the current player is the maximizing player, or the worst value if the current player is the minimizing player
+        :rtype: int
+        """
         from .Game import Game
         if depth == 0 or game.check_end_game() is not None:
             return self.heuristic(game)
@@ -193,8 +225,14 @@ class AIPlayer(Player):
             return min_eval
 
     def get_best_move_with_alphabeta(self, game):
+        """Get the best move using the alpha-beta pruning algorithm
+        :param game: the game object
+        :type game: Game
+        :return: the best move recommended by the algorithm
+        :rtype: list
+        """
         from .Game import Game
-        best_move = None
+        best_move = []
         best_value = float('-inf')
         alpha = float('-inf')
         beta = float('inf')
@@ -204,13 +242,21 @@ class AIPlayer(Player):
             game.undo()
             if move_value > best_value:
                 best_value = move_value
-                best_move = move
+                best_move = [move]
+            elif move_value == best_value:
+                best_move.append(move)
+            
+        # If there are multiple best moves, choose one randomly
+        # to add some variability to the AI's playstyle
+        if best_move:
+            return random.choice(best_move)
         return best_move
     
-
-
-
     def set_ai_mode(self, mode: str):
+        """Set the AI mode for the player.
+        :param mode: the AI mode to set
+        :type mode: str
+        """
         if mode == "ab":
             self.mode = self.get_best_move_with_alphabeta
         elif mode == "mcts":
@@ -218,6 +264,10 @@ class AIPlayer(Player):
             return
 
     def set_heuristic(self, heuristic: str):
+        """Set the heuristic for the AI player.
+        :param heuristic: the heuristic to set
+        :type heuristic: str
+        """
         if heuristic == "simple":
             self.heuristic = self.evaluate_board_simple
         if heuristic == "advanced":

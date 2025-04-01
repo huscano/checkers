@@ -392,27 +392,27 @@ class Game:
         """
         self.end_message = ""
         if self.no_more_pieces():
-            self.end_message = Config._("\nPlayer %s win\n" % self.current_player.opponent_color())
+            self.end_message = Config._("Player %s win") % self.current_player.opponent_color()
             return self.current_player.opponent_color()
     
         elif self.no_more_moves():
-            self.end_message = Config._("\nPlayer %s win\n" % self.current_player.opponent_color())
+            self.end_message = Config._("Player %s win") % self.current_player.opponent_color()
             return self.current_player.opponent_color()
         
         elif self.threefold_repetition():
-            self.end_message = Config._("\nDraw by threefold repetition rule\n")
+            self.end_message = Config._("Draw by threefold repetition rule")
             return "draw"
         
         elif self.twenty_five_move_rule():
-            self.end_message = Config._("\nDraw by fifty-move rule\n")
+            self.end_message = Config._("Draw by fifty-move rule")
             return "draw"
         
         elif self.insufficient_material_rule_1():
-            self.end_message = Config._("\nDraw by insufficient material first rule\n")
+            self.end_message = Config._("Draw by insufficient material first rule")
             return "draw"
         
         elif self.insufficient_material_rule_2():
-            self.end_message = Config._("\nDraw by insufficient material second rule\n")
+            self.end_message = Config._("Draw by insufficient material second rule")
             return "draw"
         
         #ONLY BLITZ MODE

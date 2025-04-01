@@ -55,8 +55,13 @@ def main():
     sys.exit(EXIT_SUCCESS)
 
 def ai_option(args: argparse.Namespace, game: Game):
-    
-    #ISH54/55/56
+    """Set up the AI options for the game.
+
+    :param args: arguments passed to the program
+    :type args: argparse.Namespace
+    :param game: game object
+    :type game: Game
+    """    
     if args.ai_mode:
         if args.ai == "W":
             game.Player1.set_ai_mode(args.ai_mode)
@@ -71,10 +76,10 @@ def ai_option(args: argparse.Namespace, game: Game):
         if args.ai == "W":
             game.Player1.depth = args.ai_depth
         elif args.ai == "B":
-            game.Player2.ai_depth = args.ai_depth
+            game.Player2.depth = args.ai_depth
         else:
-            game.Player1.ai_depth = args.ai_depth
-            game.Player2.ai_depth = args.ai_depth
+            game.Player1.depth = args.ai_depth
+            game.Player2.depth = args.ai_depth
 
     #ISH58/59
     if args.ai_heuristic:
