@@ -99,7 +99,6 @@ class BoardDisplay:
                     manoury_move = self.gui.Board.bit_position_to_manoury(move[i])
                     display_moves.append(manoury_move)
 
-        print(display_moves)
 
         for move in display_moves:
             if isinstance(move, tuple):
