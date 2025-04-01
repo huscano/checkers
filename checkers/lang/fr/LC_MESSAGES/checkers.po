@@ -400,3 +400,9 @@ msgstr "Le fichier selectionner ne peut pas etre charge"
 
 msgid "Settings"
 msgstr "Parametres"
+
+msgid "Player %s win"
+msgstr "Joueur %s a gagné"
+
+msgid "Draw by threefold repetition rule"
+msgstr "Match nul par règle de répétition triple"
