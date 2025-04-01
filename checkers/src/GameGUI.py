@@ -11,7 +11,6 @@ from gi.repository import Gtk, Gdk, GLib
 
 
 class GameGUI(Gtk.Window, Game, GameEventsHandler):
-
     def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
         self.size = size
         self.blitz = blitz_mode
@@ -223,3 +222,32 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
             )
 
         return True
+
+    def play_ai_turns(self):
+        """
+        Continuously checks if the current player is an AI and makes it play.
+        """
+        if isinstance(self.current_player, AIPlayer):
+            game = self
+            game.blitz = False
+            ai = game.current_player
+            
+            move = ai.get_best_move(game)
+            if move:
+                from_pos, to_pos = move[0], move[-1]
+                self.player_move(from_pos, to_pos)
+                self.refresh_display()
+                end = self.gui.check_end_game()
+                if end:
+                    self.gui.handle_end_game(self.gui.end_message)
+                    return False
+
+            else:
+                self.gui.check_end_game()
+                self.gui.handle_end_game(self.gui.end_message)
+                return False
+            
+        if self.gui.ai_mode and isinstance(self.gui.current_player, AIPlayer):
+            GLib.timeout_add(1000, self.play_ai_turns)
+    
+        return False

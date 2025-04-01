@@ -1,6 +1,6 @@
 from .Game import Game
 from .Config import Config
-from .bitboard import Bitboard
+from .AIPlayer import AIPlayer
 
 class GameConsole(Game):
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
@@ -19,11 +19,32 @@ class GameConsole(Game):
             self.current_player.start_timer()
 
         while True:
-
             print(Config._("%s's turn to play") % self.current_player.color)
+            if isinstance(self.current_player, AIPlayer):
+                best_move = self.current_player.mode(self)
+                print(Config._("AIPlayer %s is playing %s -> %s") % (self.current_player.color, best_move[0], best_move[-1]))
+                if best_move is [] or best_move is None:
+                    # Aucune coup légal => on peut vérifier la fin de partie
+                    if self.check_end_game():
+                        self.handle_end_game("No more moves for AI.")
+                    return  # ou break, selon votre logique
+                else:
+                    # On construit le "xx-yy" en ne prenant que le premier et dernier de move_seq
+                    # s'il y a plusieurs sauts, votre code process_command ne le gère peut-être pas ?
+                    # Soit on gère le multi-saut autrement, soit on ne prend que [0] et [-1].
+                    from_manoury = self.Board.bit_position_to_manoury(best_move[0])
+                    to_manoury   = self.Board.bit_position_to_manoury(best_move[-1])
 
-            command = input(Config._("Enter your command: "))
-            self.process_command(command)
+                    # Format comme "12-08" (toujours 2 chiffres par sécurité)
+                    command = f"{from_manoury:02d}-{to_manoury:02d}"
+
+                    # On appelle process_command, comme si l’IA l’avait tapé
+                    self.process_command(command)
+
+            else:
+                print(Config._("%s's turn to play") % self.current_player.color)
+                command = input(Config._("Enter your command: "))
+                self.process_command(command)
 
 #interaction user
     def process_command(self, command):
@@ -83,8 +104,8 @@ class GameConsole(Game):
                 self.Board.display_board()
                 if self.blitz:
                     self.current_player.print_timer()
-            if self.check_end_game():
-                self.handle_end_game()
+                if self.check_end_game() is not None:
+                    self.handle_end_game(self.end_message)
                     
         elif command == "s" and not self.replaymode:
             filename = input(Config._("Enter the name of the save file: "))
@@ -216,3 +237,5 @@ class GameConsole(Game):
             self.current_player.end_timer()
         print(message)
         exit()
+        
+

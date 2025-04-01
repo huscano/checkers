@@ -128,42 +128,42 @@ def test_undo_stack(game):
 def test_check_end_game_no_more_pieces(capfd):
     game = Game(10, False, None, False, "black")
     with patch.object(game, 'no_more_pieces', return_value=True):
-        assert game.check_end_game() is True
+        assert game.check_end_game() == "black"
 
 def test_check_end_game_no_more_moves(capfd):
     game = Game(10, False, None, False, "black")
     with patch.object(game, 'no_more_moves', return_value=True):
-        assert game.check_end_game() is True
+        assert game.check_end_game() == "black"
 
 def test_check_end_game_threefold_repetition(capfd):
     game = Game(10, False, None, False, "black")
     with patch.object(game, 'threefold_repetition', return_value=True):
-        assert game.check_end_game() is True
+        assert game.check_end_game() == "draw"
 
 def test_check_end_game_twenty_five_move_rule(capfd):
     game = Game(10, False, None, False, "black")
     with patch.object(game, 'twenty_five_move_rule', return_value=True):
-        assert game.check_end_game() is True
+        assert game.check_end_game() == "draw"
 
 def test_check_end_game_insufficient_material_rule_1(capfd):
     game = Game(10, False, None, False, "black")
     with patch.object(game, 'insufficient_material_rule_1', return_value=True):
-        assert game.check_end_game() is True
+        assert game.check_end_game() == "draw"
 
 def test_check_end_game_insufficient_material_rule_2(capfd):
     game = Game(10, False, None, False, "black")
     with patch.object(game, 'insufficient_material_rule_2', return_value=True):
-        assert game.check_end_game() is True
+        assert game.check_end_game() == "draw"
 
 def test_check_end_game_no_more_time_player1(capfd):
     game = Game(10, True, None, False, "black")
     with patch.object(game, 'no_more_time', return_value=1):
-        assert game.check_end_game() is True
+        assert game.check_end_game() == "white"
 
 def test_check_end_game_no_more_time_player2(capfd):
     game = Game(10, True, None, False, "black")
     with patch.object(game, 'no_more_time', return_value=2):
-        assert game.check_end_game() is True
+        assert game.check_end_game() == "black"
 
 
 def test_no_more_moves():

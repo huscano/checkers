@@ -261,3 +261,18 @@ class Bitboard:
                     positions.append(bit_position)
         return positions
     
+    def count_bits(bitboard: int) -> int:
+        """
+        Count the number of bits set to 1 in the given bitboard.
+
+        :param bitboard: the bitboard you want to count the bits
+        :type bitboard: int
+
+        :return: The number of bits set to 1 in the given bitboard.
+        :rtype: int
+        """
+        count = 0
+        while bitboard:
+            count += bitboard & 1
+            bitboard >>= 1
+        return count

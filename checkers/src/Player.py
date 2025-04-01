@@ -15,6 +15,8 @@ class Player:
         self.forfeit = False  # If the player forfeits the game
         self.running = False  # Flag to control the timer thread
         self.timer_thread = None  # Thread instance
+        self.is_ai = False  
+        self.opponent_color = lambda: "white" if self.color == "black" else "black"
 
         # -- On ajoute un callback que l'on pourra setter depuis Game
         self.on_time_up_callback = None
