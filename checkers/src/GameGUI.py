@@ -30,7 +30,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
             self.current_player.set_ai_depth(Config.ai_depth)         # AI depth
             
             print("AI heuristic :", self.current_player.heuristic.__name__)
-            print("AI mode :", self.current_player.ai_mode.__name__)
+            print("AI mode :", self.current_player.mode.__name__)
             print("AI depth : ", self.current_player.depth)
 
         self._load_css_style()
