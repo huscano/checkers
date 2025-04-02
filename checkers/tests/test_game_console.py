@@ -186,11 +186,9 @@ def test_process_command_draw_reject(mock_input, capfd):
 def test_process_command_replay_success(mock_input, capfd):
     console = GameConsole(10, False, None, False, "black")
     with patch.object(console, 'load_historical', return_value=True) as mock_load_historical, \
-         patch.object(console.Board, 'reset_board') as mock_reset_board, \
          patch.object(console.Board, 'display_board') as mock_display_board:
         console.process_command("replay")
         mock_load_historical.assert_called_once_with('test_historical.txt')
-        mock_reset_board.assert_called_once()
         mock_display_board.assert_called_once()
     out, err = capfd.readouterr()
     assert "You are going to replay an old game" in out

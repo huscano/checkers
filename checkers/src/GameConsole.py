@@ -19,8 +19,8 @@ class GameConsole(Game):
             self.current_player.start_timer()
 
         while True:
-            print(Config._("%s's turn to play") % self.current_player.color)
             if isinstance(self.current_player, AIPlayer):
+                print(Config._("%s's turn to play") % self.current_player.color)
                 best_move = self.current_player.mode(self)
                 print(Config._("AIPlayer %s is playing %s -> %s") % (self.current_player.color, best_move[0], best_move[-1]))
                 if best_move is [] or best_move is None:
@@ -181,7 +181,7 @@ class GameConsole(Game):
             if self.load_historical(filename):
                 print(Config._("\nHistorical file loaded successfully."))
                 self.replaymode = True
-                self.Board.reset_board()
+                #self.Board.reset_board()
                 self.Board.display_board() 
             else:
                 print(Config._("Failed to load historical file."))

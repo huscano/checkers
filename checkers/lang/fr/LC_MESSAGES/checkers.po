@@ -406,3 +406,6 @@ msgstr "Joueur %s a gagné"
 
 msgid "Draw by threefold repetition rule"
 msgstr "Match nul par règle de répétition triple"
+
+msgid "Save Game History"
+msgstr "Sauvegarder l'historique"

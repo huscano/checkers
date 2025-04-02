@@ -48,6 +48,33 @@ class GameEventsHandler:
             self.save_game(filename, save_historical=True)
         dialog.destroy()
 
+    def on_save_game_hist(self, widget: Gtk.Widget):
+        dialog = Gtk.FileChooserDialog(
+            title=Config._("Save Game History"),
+            parent=self,
+            action=Gtk.FileChooserAction.SAVE,
+            buttons=(
+                Gtk.STOCK_CANCEL,
+                Gtk.ResponseType.CANCEL,
+                Gtk.STOCK_SAVE,
+                Gtk.ResponseType.OK,
+            ),
+        )
+        dialog.set_do_overwrite_confirmation(True)
+        dialog.set_current_folder("saves")
+
+        filter_text = Gtk.FileFilter()
+        filter_text.set_name("Text files")
+        filter_text.add_mime_type("text/plain")
+        dialog.add_filter(filter_text)
+
+        response = dialog.run()
+        if response == Gtk.ResponseType.OK:
+            path = dialog.get_filename()
+            filename = os.path.splitext(os.path.basename(path))[0]
+            self.save_historical(filename)
+        dialog.destroy()
+
     def on_help(self, widget: Gtk.Widget):
         GUITools.help_game(self)
 
@@ -92,7 +119,8 @@ class GameEventsHandler:
             self.handle_end_game(Config._("Draw"))
 
     def on_hint_clicked(self, widget: Gtk.Widget):
-        pass  # TODO: implement hint
+        self.display_hint()
+        
 
     def on_about_clicked(self, widget: Gtk.Widget):
         dialog = Gtk.MessageDialog(

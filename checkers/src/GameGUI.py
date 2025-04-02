@@ -106,7 +106,13 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         self.grid.set_vexpand(True)
 
         self.dataVBox.pack_start(self.label_player_turn, True, True, 0)
-        self.dataVBox.pack_start(self.label_history, True, True, 0)
+
+        self.scrolled = Gtk.ScrolledWindow()
+        self.scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+
+        self.scrolled.add(self.label_history)
+
+        self.dataVBox.pack_start(self.scrolled, True, True, 0)
 
         self.mainHBox.pack_start(self.grid, True, True, 0)
         self.mainHBox.pack_start(self.dataVBox, True, True, 0)
@@ -172,6 +178,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
                 if cell:
                     cell.get_style_context().remove_class("move-option")
                     cell.get_style_context().remove_class("selected-cell")
+                    cell.get_style_context().remove_class("hint-cell")
 
     def handle_error(self, message: str):
         """
@@ -269,5 +276,20 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
         if self.gui.ai_mode and isinstance(self.gui.current_player, AIPlayer):
             GLib.timeout_add(1000, self.play_ai_turns)
-
+    
         return False
+    
+    def display_hint(self):
+        """
+        Displays a hint for the current player
+        """
+        ai = AIPlayer(self.current_player.color, None)
+        move = ai.get_best_move(self)
+        
+        from_row, from_col = self.board_display.bit_to_grid_numerotation(move[0])
+        to_row, to_col = self.board_display.bit_to_grid_numerotation(move[1])
+
+        self.current_piece = self.grid.get_child_at(from_col, from_row)
+
+        #self.board_display.highlight_hint(from_row, from_col)
+        self.board_display. highlight_hint(to_row, to_col)
