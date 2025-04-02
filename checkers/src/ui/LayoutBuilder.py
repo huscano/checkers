@@ -26,6 +26,10 @@ class LayoutBuilder:
         save_game_item.connect("activate", gui.on_save_game)
         file_menu.append(save_game_item)
 
+        save_game_hist_item = Gtk.MenuItem(label=Config._("Save Game History"))
+        save_game_hist_item.connect("activate", gui.on_save_game_hist)
+        file_menu.append(save_game_hist_item)
+
         quit_game_item = Gtk.MenuItem(label=Config._("Quit"))
         quit_game_item.connect("activate", gui.on_menu_quit)
         file_menu.append(quit_game_item)
