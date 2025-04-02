@@ -7,6 +7,7 @@ from .Config import Config
 
 class GameEventsHandler:
     def on_new_game(self, widget: Gtk.Widget):
+        GUITools.settings_game(self)
         GUITools.new_game(self, self.__class__)
 
     def on_load_game(self, widget: Gtk.Widget):
