@@ -7,8 +7,17 @@ from ..AIPlayer import AIPlayer
 class BoardDisplay:
     def __init__(self, gui):
         self.gui = gui
-        GLib.idle_add(self.play_ai_turns)
+        GLib.idle_add(self.check_and_start_ai)
 
+    def check_and_start_ai(self):
+        """
+        Verify if the current player is an AI and start the AI turn.
+        """
+        if isinstance(self.gui.current_player, AIPlayer):
+            GLib.timeout_add(100, self.play_ai_turns)  
+        return False 
+
+        
     def display_grid(self):
         """
         Displays the grid based on the game state
