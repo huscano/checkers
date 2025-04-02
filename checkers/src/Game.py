@@ -615,7 +615,7 @@ class Game:
         if not os.path.exists(filename):
             print(Config._("Error: File %s does not exist.") % filename)
             return False
-        
+
         with open(filename, "r") as file:
             lines = file.readlines()
 
@@ -630,7 +630,6 @@ class Game:
 
         self.historical = []
         self.game_states = []
-        self.game_states.append(self.save_state())
 
         for turn in historical_moves:
             moves = turn.split(" ")
@@ -643,7 +642,7 @@ class Game:
                                      self.Board.manoury_to_bit_position(to_pos))
                     self.game_states.append(self.save_state())
 
-        self.current_historical_position = 0
+        self.current_historical_position = len(self.game_states) -1
 
         return True
 

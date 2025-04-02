@@ -251,7 +251,7 @@ def test_load_historical_empty_file(game_ai_white):
 
     assert result is True
     assert game_ai_white.historical == []
-    assert len(game_ai_white.game_states) == 1  
+    assert len(game_ai_white.game_states) == 0 
 
 
 def test_load_historical_success(game_ai_white):
@@ -267,7 +267,7 @@ def test_load_historical_success(game_ai_white):
     
     assert result is True
     assert len(game_ai_white.game_states) > 1
-    assert game_ai_white.current_historical_position == 0  
+    assert game_ai_white.current_historical_position == 5
 
 def test_previous_move(game_ai_white):
     game_ai_white.game_states = ["state1", "state2", "state3"]
