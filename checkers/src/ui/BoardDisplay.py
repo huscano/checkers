@@ -228,7 +228,6 @@ class BoardDisplay:
         """
         if isinstance(self.gui.current_player, AIPlayer):
             game = self.gui
-            game.blitz = False
             ai = game.current_player
             
             move = ai.get_best_move(game)
