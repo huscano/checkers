@@ -26,8 +26,6 @@ class AIPlayer(Player):
     #ISH53/58/59
     #simple: Basé uniquement sur le matériel.
     #advanced: Combine matériel + contrôle du plateau + mobilité.
-    #aggressive: Priorité aux prises et à la mobilité.
-    #defensive: Favorise la protection des pions.
     def evaluate_board_simple(self, game):
         """Evaluate the board using a simple heuristic based on material.
         Hsimple = Wp * (pj - pa) + Wd * (dj - da)
