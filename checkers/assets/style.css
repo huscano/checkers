@@ -17,3 +17,7 @@
 button:hover {
     background-color: rgba(0, 0, 0, 0.1); /* Example replacement */
 }
+
+.hint-cell {
+    background-color: #85c1e9;
+}

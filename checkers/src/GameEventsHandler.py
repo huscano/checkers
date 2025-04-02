@@ -91,7 +91,8 @@ class GameEventsHandler:
             self.handle_end_game(Config._("Draw"))
 
     def on_hint_clicked(self, widget: Gtk.Widget):
-        pass  # TODO: implement hint
+        self.display_hint()
+        
 
     def on_about_clicked(self, widget: Gtk.Widget):
         dialog = Gtk.MessageDialog(

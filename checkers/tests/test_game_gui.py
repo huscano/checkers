@@ -1,4 +1,5 @@
 from checkers.src.GameGUI import GameGUI
+from checkers.src.AIPlayer import AIPlayer
 import pytest
 from unittest.mock import patch
 from gi.repository import Gtk, Gdk
@@ -160,3 +161,13 @@ def test_on_about_clicked(game_gui):
         game_gui.on_about_clicked(None)
         mock_run.assert_called_once()
         mock_destroy.assert_called_once()
+
+def test_does_belong_to_current_player(game_gui):
+    with patch.object(game_gui.Board, "white_pawns", return_value=1 << 63), \
+         patch.object(game_gui.Board, "white_queens", return_value=0):
+        assert game_gui.board_display.does_belong_to_current_player(0, 0) is True
+
+def test_get_widget_position(game_gui):
+    mock_widget = Gtk.EventBox()
+    with patch.object(game_gui.grid, "get_child_at", return_value=mock_widget):
+        assert game_gui.board_display.get_widget_position(mock_widget) is not None
