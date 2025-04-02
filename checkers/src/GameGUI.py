@@ -12,7 +12,9 @@ from gi.repository import Gtk, Gdk, GLib
 
 
 class GameGUI(Gtk.Window, Game, GameEventsHandler):
-    def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
+    def __init__(
+        self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str
+    ):
         self.size = size
         self.blitz = blitz_mode
         self.timer = timer
@@ -20,6 +22,17 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         self.ai_color = ai_color
 
         self._init_game()
+
+        # Apply the ai heuristic & ai_mode to the AI player if it is the current player
+        if isinstance(self.current_player, AIPlayer):
+            self.current_player.set_ai_heuristic(Config.ai_heuristic)    # Heuristic
+            self.current_player.set_ai_mode(Config.ai_mode)           # AI mode
+            self.current_player.set_ai_depth(Config.ai_depth)         # AI depth
+            
+            print("AI heuristic :", self.current_player.heuristic.__name__)
+            print("AI mode :", self.current_player.ai_mode.__name__)
+            print("AI depth : ", self.current_player.depth)
+
         self._load_css_style()
         self._load_images()
         self._init_labels()
@@ -37,7 +50,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         Gtk.StyleContext.add_provider_for_screen(
             Gdk.Screen.get_default(),
             css_provider,
-            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
+            Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION,
         )
 
     def _load_images(self):
@@ -50,7 +63,9 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
             self.chrono = os.path.join(base_path, "chrono.png")
 
     def _init_game(self):
-        Game.__init__(self, self.size, self.blitz, self.timer, self.ai_mode, self.ai_color)
+        Game.__init__(
+            self, self.size, self.blitz, self.timer, self.ai_mode, self.ai_color
+        )
         Gtk.Window.__init__(self, title=Config._("Checkers Game"))
         self.set_position(Gtk.WindowPosition.CENTER)
         self.disable_click_on_grid = True
@@ -60,7 +75,9 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
     def _init_labels(self):
         self.label_player_turn = Gtk.Label()
-        self.label_player_turn.set_markup(Config._("<b> Player Turn : </b> %s") % self.current_player.color)
+        self.label_player_turn.set_markup(
+            Config._("<b> Player Turn : </b> %s") % self.current_player.color
+        )
         self.label_player_turn.set_xalign(0.1)
         self.label_player_turn.set_yalign(0.1)
         self.label_player_turn.set_hexpand(True)
@@ -141,8 +158,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         if self.blitz:
             self.current_player.start_timer()
         self.show_all()
-        Gtk.main() # Start the main loop
-
+        Gtk.main()  # Start the main loop
 
     def clear_data(self):
         """
@@ -178,9 +194,10 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         string_history = ""
         for move in self.historical:
             string_history += move + "\n"
-        self.label_history.set_markup(Config._("<b>Game History : </b> \n%s") % string_history)
+        self.label_history.set_markup(
+            Config._("<b>Game History : </b> \n%s") % string_history
+        )
         self.label_history.show_all()
-
 
     def create_menu_container(self):
         """
@@ -194,7 +211,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         vbox_main.pack_start(menubar, False, False, 0)
         vbox_main.pack_start(self.mainHBox, True, True, 0)
 
-        self.add(vbox_main)    
+        self.add(vbox_main)
 
     def handle_end_game(self, message: str):
         """
@@ -206,9 +223,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         for child in self.dataVBox.get_children():
             child.destroy()
         self.dataVBox.pack_start(self.label_end_game, True, True, 0)
-        self.label_end_game.set_markup(
-            Config._("<b>Game Over !</b>\n%s") % message
-        )
+        self.label_end_game.set_markup(Config._("<b>Game Over !</b>\n%s") % message)
         self.label_end_game.show_all()
 
     def update_timer(self):
@@ -221,12 +236,16 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
         if self.current_player.color == "white":
             self.label_blitz_white.set_text(
-                Config._("White time : %s") % str(int(minutes)) + " : " + str(int(seconds))
+                Config._("White time : %s") % str(int(minutes))
+                + " : "
+                + str(int(seconds))
             )
 
         if self.current_player.color == "black":
             self.label_blitz_black.set_text(
-                Config._("Black time : %s") % str(int(minutes)) + " : " + str(int(seconds))
+                Config._("Black time : %s") % str(int(minutes))
+                + " : "
+                + str(int(seconds))
             )
 
         return True
@@ -239,7 +258,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
             game = self
             game.blitz = False
             ai = game.current_player
-            
+
             move = ai.get_best_move(game)
             if move:
                 from_pos, to_pos = move[0], move[-1]
@@ -254,7 +273,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
                 self.gui.check_end_game()
                 self.gui.handle_end_game(self.gui.end_message)
                 return False
-            
+
         if self.gui.ai_mode and isinstance(self.gui.current_player, AIPlayer):
             GLib.timeout_add(1000, self.play_ai_turns)
     

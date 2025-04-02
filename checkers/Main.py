@@ -84,12 +84,12 @@ def ai_option(args: argparse.Namespace, game: Game):
     #ISH58/59
     if args.ai_heuristic:
         if args.ai == "W":
-            game.Player1.set_heuristic(args.ai_heuristic)
+            game.Player1.set_ai_heuristic(args.ai_heuristic)
         elif args.ai == "B":
-            game.Player2.set_heuristic(args.ai_heuristic)
+            game.Player2.set_ai_heuristic(args.ai_heuristic)
         else:
-            game.Player1.set_heuristic(args.ai_heuristic)
-            game.Player2.set_heuristic(args.ai_heuristic)
+            game.Player1.set_ai_heuristic(args.ai_heuristic)
+            game.Player2.set_ai_heuristic(args.ai_heuristic)
 
     #ISH60
     if args.ai_time:

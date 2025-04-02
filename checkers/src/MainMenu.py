@@ -2,7 +2,6 @@ from gi.repository import Gtk
 import gi
 from .GameGUI import GameGUI
 from .GUITools import GUITools
-import webbrowser
 from .Config import Config
 
 gi.require_version("Gtk", "3.0")
