@@ -89,7 +89,13 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         self.grid.set_vexpand(True)
 
         self.dataVBox.pack_start(self.label_player_turn, True, True, 0)
-        self.dataVBox.pack_start(self.label_history, True, True, 0)
+
+        self.scrolled = Gtk.ScrolledWindow()
+        self.scrolled.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+
+        self.scrolled.add(self.label_history)
+
+        self.dataVBox.pack_start(self.scrolled, True, True, 0)
 
         self.mainHBox.pack_start(self.grid, True, True, 0)
         self.mainHBox.pack_start(self.dataVBox, True, True, 0)
