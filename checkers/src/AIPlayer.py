@@ -259,11 +259,12 @@ class AIPlayer(Player):
         """
         if mode == "ab":
             self.mode = self.get_best_move_with_alphabeta
+        elif mode == "minimax":
+            self.mode = self.get_best_move
         elif mode == "mcts":
-            #TODO
-            return
+            pass
 
-    def set_heuristic(self, heuristic: str):
+    def set_ai_heuristic(self, heuristic: str):
         """Set the heuristic for the AI player.
         :param heuristic: the heuristic to set
         :type heuristic: str
@@ -278,5 +279,12 @@ class AIPlayer(Player):
             self.heuristic = self.evaluate_board_defensive
         if heuristic == "endgame":
             self.heuristic = self.evaluate_board_endgame
+
+    def set_ai_depth(self, depth: int):
+        """Set the depth for the AI player.
+        :param depth: the depth to set
+        :type depth: int
+        """
+        self.depth = depth
         
         

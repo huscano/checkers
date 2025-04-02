@@ -14,7 +14,7 @@ class Config:
     ai_color = None
     ai_mode = "minimax"
     ai_depth = 3
-    ai_heuristic = "default"
+    ai_heuristic = "simple"
     ai_time = 5
     ai_level = "medium"
     contest = None

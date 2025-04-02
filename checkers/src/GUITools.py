@@ -1,9 +1,11 @@
-import gi 
+import gi
+
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from .Game import Game
 from .Config import Config
 import webbrowser
+
 
 class GUITools:
 
@@ -17,9 +19,9 @@ class GUITools:
             Config.blitz,
             Config.time,
             Config.ai_color is not None,
-            Config.ai_color
+            Config.ai_color,
         )
-        parent_window.destroy() # Close the parent window
+        parent_window.destroy()  # Close the parent window
         game.run()
 
     def load_game_from_file(parent_window, gameClass):
@@ -51,16 +53,16 @@ class GUITools:
         else:
             dialog.destroy()
             return None
-        
+
     def help_game(parent_window):
-        help_text = (Config._(
+        help_text = Config._(
             "How to play Checkers:\n\n"
             "1. Click on a square to select a piece.\n"
             "2. Click on the square where you want to move the piece.\n"
             "3. To capture an opponent's piece, jump over it to an empty square.\n"
             "4. The game ends when one player has no pieces left or cannot make a move etc..\n"
             "5. Queens can move and capture in both directions.\n"
-            "6. You can find the official rules at the link below.\n")
+            "6. You can find the official rules at the link below.\n"
         )
 
         help_dialog = Gtk.MessageDialog(
@@ -78,7 +80,7 @@ class GUITools:
             webbrowser.open("http://www.ffjd.fr/Web/index.php?page=reglesdujeu")
 
         help_dialog.destroy()
-        
+
     def settings_game(parent_window):
         dialog = Gtk.Dialog(
             title=Config._("Game Settings"),
@@ -99,8 +101,14 @@ class GUITools:
         # Size setting
         size_label = Gtk.Label(label=Config._("Board Size:"))
         size_combo = Gtk.ComboBoxText()
-        for size in [8, 10, 12]:
+        sizes = [8, 10, 12]
+        for size in sizes:
             size_combo.append_text(str(size))
+        if Config.size in sizes:
+            size_combo.set_active(sizes.index(Config.size))
+        else:
+            size_combo.set_active(0)  # fallback
+
         size_combo.set_active_id(str(Config.size))
         box.add(size_label)
         box.add(size_combo)
@@ -108,60 +116,149 @@ class GUITools:
         # Blitz setting
         blitz_label = Gtk.Label(label=Config._("Blitz Mode:"))
         blitz_combo = Gtk.ComboBoxText()
-        blitz_combo.append_text(Config._("True"))
-        blitz_combo.append_text(Config._("False"))
-        blitz_combo.set_active_id(str(Config.blitz))
+        blitz_combo.append_text("True")
+        blitz_combo.append_text("False")
+        blitz_combo.set_active(0 if Config.blitz else 1)
+
         box.add(blitz_label)
         box.add(blitz_combo)
 
         # Time setting
         time_label = Gtk.Label(label=Config._("Time (minutes):"))
         time_combo = Gtk.ComboBoxText()
-        for time in [10, 20, 30]:
-            time_combo.append_text(str(time))
-        time_combo.set_active_id(str(Config.time))
+        times = [10, 20, 30]
+        for t in times:
+            time_combo.append_text(str(t))
+        if Config.time in times:
+            time_combo.set_active(times.index(Config.time))
+        else:
+            time_combo.set_active(0)
+
         box.add(time_label)
         box.add(time_combo)
 
         # AI Color setting
         ai_color_label = Gtk.Label(label=Config._("AI Color (W/B/A/None):"))
         ai_color_combo = Gtk.ComboBoxText()
-        for color in ["W", "B","A", "None"]:
+
+        ai_colors = ["W", "B", "A", "None"]
+        for color in ai_colors:
             ai_color_combo.append_text(color)
+
+        default_color = Config.ai_color if Config.ai_color else "None"
+        if default_color in ai_colors:
+            ai_color_combo.set_active(ai_colors.index(default_color))
+        else:
+            ai_color_combo.set_active(3)  # "None"
+
         ai_color_combo.set_active_id(Config.ai_color if Config.ai_color else "None")
         box.add(ai_color_label)
         box.add(ai_color_combo)
 
+        # Heuristic setting
+        heuristic_label = Gtk.Label(label=Config._("AI Heuristic:"))
+        heuristic_combo = Gtk.ComboBoxText()
+
+        heuristics = ["simple", "advanced"]
+        for h in heuristics:
+            heuristic_combo.append_text(h)
+
+        default_heuristic = Config.ai_heuristic if Config.ai_heuristic else "simple"
+        if default_heuristic in heuristics:
+            heuristic_combo.set_active(heuristics.index(default_heuristic))
+        heuristic_combo.set_active_id(Config.ai_heuristic)
+
+        box.add(heuristic_label)
+        box.add(heuristic_combo)
+
+        # AI Mode setting
+        ai_mode_label = Gtk.Label(label=Config._("AI Mode:"))
+        ai_mode_combo = Gtk.ComboBoxText()
+
+        ai_modes = ["minimax", "alpha-beta"]
+        for mode in ai_modes:
+            ai_mode_combo.append_text(mode)
+
+        default_ai_mode = Config.ai_mode if Config.ai_mode else "minimax"
+        if default_ai_mode in ai_modes:
+            ai_mode_combo.set_active(ai_modes.index(default_ai_mode))
+        ai_mode_combo.set_active_id(Config.ai_mode)
+
+        box.add(ai_mode_label)
+        box.add(ai_mode_combo)
+
+        # AI Depth setting
+        ai_depth_label = Gtk.Label(label=Config._("AI Depth:"))
+        ai_depth_combo = Gtk.ComboBoxText()
+        ai_depths = [1, 2, 3, 4, 5, 6, 7]
+        for depth in ai_depths:
+            ai_depth_combo.append_text(str(depth))
+
+        default_ai_depth = Config.ai_depth if Config.ai_depth else 3
+        if default_ai_depth in ai_depths:
+            ai_depth_combo.set_active(ai_depths.index(default_ai_depth))
+        ai_depth_combo.set_active_id(str(Config.ai_depth))
+
+        box.add(ai_depth_label)
+        box.add(ai_depth_combo)
+
         box.show_all()
 
+        # Show the dialog and wait for a response
         response = dialog.run()
-        if response == Gtk.ResponseType.OK:
+        if response == Gtk.ResponseType.OK: # if the user clicked OK
+            # Get the selected values from the combo boxes
             try:
+                # Size
                 size_text = size_combo.get_active_text()
                 if size_text is None:
                     size_text = str(Config.size)
                 size = int(size_text)
                 Config.size = size
 
+                # Blitz
                 blitz_text = blitz_combo.get_active_text()
                 if blitz_text is None:
                     blitz_text = str(Config.blitz)
                 blitz = blitz_text.lower() in ["true", "vrai"]
                 Config.blitz = blitz
 
+                # Time
                 time_text = time_combo.get_active_text()
                 if time_text is None:
                     time_text = str(Config.time)
                 time = int(time_text)
                 Config.time = time
 
+                # AI Color
                 ai_color = ai_color_combo.get_active_text()
                 if ai_color is None:
                     ai_color = Config.ai_color if Config.ai_color else "None"
-                if ai_color in ["W", "B","A", "None"]:
+                if ai_color in ["W", "B", "A", "None"]:
                     Config.ai_color = None if ai_color == "None" else ai_color
                 else:
                     raise ValueError(Config._("Invalid AI color"))
+
+                # AI Heuristic
+                heuristic_choice = heuristic_combo.get_active_text()
+                if heuristic_choice in heuristics:
+                    Config.ai_heuristic = heuristic_choice
+                else:
+                    raise ValueError(Config._("Invalid heuristic"))
+
+                # AI Mode
+                ai_mode_choice = ai_mode_combo.get_active_text()
+                if ai_mode_choice in ai_modes:
+                    Config.ai_mode = ai_mode_choice
+                else:
+                    raise ValueError(Config._("Invalid AI mode"))
+        
+                # AI Depth
+                depth_text = ai_depth_combo.get_active_text()
+                if depth_text is None:
+                    depth_text = str(Config.ai_depth)
+                depth = int(depth_text)
+                Config.ai_depth = depth
 
             except ValueError as e:
                 error_dialog = Gtk.MessageDialog(
@@ -175,4 +272,4 @@ class GUITools:
                 error_dialog.run()
                 error_dialog.destroy()
 
-        dialog.destroy()
+        dialog.destroy()  # Close the settings dialog
