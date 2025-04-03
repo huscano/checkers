@@ -5,7 +5,7 @@ class LayoutBuilder:
     @staticmethod
     def create_menu(gui):
         """
-        Create the menu bar
+        Create a modern-style menu bar
         """
         menubar = Gtk.MenuBar()
 
@@ -14,73 +14,47 @@ class LayoutBuilder:
         file_item = Gtk.MenuItem(label=Config._("File"))
         file_item.set_submenu(file_menu)
 
-        new_game_item = Gtk.MenuItem(label=Config._("New Game"))
-        new_game_item.connect("activate", gui.on_new_game)
-        file_menu.append(new_game_item)
+        def icon_item(label, icon_name, callback, style_class="menu-button"):
+            item = Gtk.ImageMenuItem.new_with_label(Config._(label))
+            item.set_image(Gtk.Image.new_from_icon_name(icon_name, Gtk.IconSize.MENU))
+            item.connect("activate", callback)
+            item.get_style_context().add_class(style_class)
+            return item
 
-        load_game_item = Gtk.MenuItem(label=Config._("Load Game"))
-        load_game_item.connect("activate", gui.on_load_game)
-        file_menu.append(load_game_item)
-
-        save_game_item = Gtk.MenuItem(label=Config._("Save Game"))
-        save_game_item.connect("activate", gui.on_save_game)
-        file_menu.append(save_game_item)
-
-        save_game_hist_item = Gtk.MenuItem(label=Config._("Save Game History"))
-        save_game_hist_item.connect("activate", gui.on_save_game_hist)
-        file_menu.append(save_game_hist_item)
-
-        quit_game_item = Gtk.MenuItem(label=Config._("Quit"))
-        quit_game_item.connect("activate", gui.on_menu_quit)
-        file_menu.append(quit_game_item)
-
-        # === Help Menu ===
-        help_menu = Gtk.Menu()
-        help_item = Gtk.MenuItem(label=Config._("Help"))
-        help_item.set_submenu(help_menu)
-
-        help_content_item = Gtk.MenuItem(label=Config._("Help"))
-        help_content_item.connect("activate", gui.on_help)
-        help_menu.append(help_content_item)
+        file_menu.append(icon_item("New Game", "document-new", gui.on_new_game))
+        file_menu.append(icon_item("Load Game", "document-open", gui.on_load_game))
+        file_menu.append(icon_item("Save Game", "document-save", gui.on_save_game))
+        file_menu.append(icon_item("Save Game History", "document-save-as", gui.on_save_game_hist))
+        file_menu.append(Gtk.SeparatorMenuItem())
+        file_menu.append(icon_item("Quit", "application-exit", gui.on_menu_quit))
 
         # === Game Menu ===
         gui.game_menu = Gtk.Menu()
         game_item = Gtk.MenuItem(label=Config._("Game"))
         game_item.set_submenu(gui.game_menu)
 
-        undo_item = Gtk.MenuItem(label=Config._("Undo"))
-        undo_item.connect("activate", gui.on_undo_clicked)
-        gui.game_menu.append(undo_item)
+        gui.game_menu.append(icon_item("Undo", "edit-undo", gui.on_undo_clicked))
+        gui.game_menu.append(icon_item("Redo", "edit-redo", gui.on_redo_clicked))
+        gui.game_menu.append(icon_item("Hint", "dialog-information", gui.on_hint_clicked))
+        gui.game_menu.append(icon_item("Draw", "insert-image", gui.on_draw_clicked))
+        gui.game_menu.append(icon_item("Resign", "user-offline", gui.on_resign_clicked))
 
-        redo_item = Gtk.MenuItem(label=Config._("Redo"))
-        redo_item.connect("activate", gui.on_redo_clicked)
-        gui.game_menu.append(redo_item)
-
-        hint_item = Gtk.MenuItem(label=Config._("Hint"))
-        hint_item.connect("activate", gui.on_hint_clicked)
-        gui.game_menu.append(hint_item)
-
-        draw_item = Gtk.MenuItem(label=Config._("Draw"))
-        draw_item.connect("activate", gui.on_draw_clicked)
-        gui.game_menu.append(draw_item)
-
-        resign_item = Gtk.MenuItem(label=Config._("Resign"))
-        resign_item.connect("activate", gui.on_resign_clicked)
-        gui.game_menu.append(resign_item)
+        # === Help Menu ===
+        help_menu = Gtk.Menu()
+        help_item = Gtk.MenuItem(label=Config._("Help"))
+        help_item.set_submenu(help_menu)
+        help_menu.append(icon_item("Help", "help-contents", gui.on_help))
 
         # === About Menu ===
         about_menu = Gtk.Menu()
         about_item = Gtk.MenuItem(label=Config._("About"))
         about_item.set_submenu(about_menu)
+        about_menu.append(icon_item("About", "help-about", gui.on_about_clicked))
 
-        about_content_item = Gtk.MenuItem(label=Config._("About"))
-        about_content_item.connect("activate", gui.on_about_clicked)
-        about_menu.append(about_content_item)
-
-        # Assemble all menus
+        # === Assemble Menus ===
         menubar.append(file_item)
-        menubar.append(help_item)
         menubar.append(game_item)
+        menubar.append(help_item)
         menubar.append(about_item)
 
         return menubar
