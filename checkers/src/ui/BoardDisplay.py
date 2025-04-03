@@ -24,7 +24,7 @@ class BoardDisplay:
         """
         self.gui.disable_click_on_grid = False
         self.gui.game_menu.set_sensitive(True)
-        cell_size = 60
+        cell_size = 70  # un peu plus grand pour effet visuel
 
         for row in range(self.gui.Board.size):
             for col in range(self.gui.Board.size):
@@ -33,47 +33,72 @@ class BoardDisplay:
                 event_box.set_hexpand(True)
                 event_box.set_vexpand(True)
 
+                # Style checkerboard
+                style_context = event_box.get_style_context()
                 if (row + col) % 2 == 0:
-                    event_box.get_style_context().add_class("white-cell")
+                    style_context.add_class("white-cell")
                 else:
-                    event_box.get_style_context().add_class("black-cell")
+                    style_context.add_class("black-cell")
 
                 event_box.add_events(Gdk.EventMask.BUTTON_RELEASE_MASK)
                 event_box.connect("button-release-event", self.on_cell_clicked)
+
+                # Ajout d’un conteneur pour centrer les pièces
+                piece_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+                piece_box.set_halign(Gtk.Align.CENTER)
+                piece_box.set_valign(Gtk.Align.CENTER)
+                piece_box.set_name("piece-container")
+                event_box.add(piece_box)
+
                 self.gui.grid.attach(event_box, col, row, 1, 1)
 
         self.display_piece()
+
 
     def display_piece(self):
         """
         Displays pieces based on bitboards, each piece is shown as an image
         """
         board = self.gui.Board
-        bitboard_white_pawn = format(board.white_pawns, f"0{board.size*board.size}b")
-        bitboard_black_pawn = format(board.black_pawns, f"0{board.size*board.size}b")
-        bitboard_white_queen = format(board.white_queens, f"0{board.size*board.size}b")
-        bitboard_black_queen = format(board.black_queens, f"0{board.size*board.size}b")
+        size = board.size
+        bitboard_white_pawn = format(board.white_pawns, f"0{size * size}b")
+        bitboard_black_pawn = format(board.black_pawns, f"0{size * size}b")
+        bitboard_white_queen = format(board.white_queens, f"0{size * size}b")
+        bitboard_black_queen = format(board.black_queens, f"0{size * size}b")
 
-        for i in range(board.size * board.size):
-            row = i // board.size
-            col = i % board.size
-            child = self.gui.grid.get_child_at(col, row)
+        for i in range(size * size):
+            row = i // size
+            col = i % size
+            event_box = self.gui.grid.get_child_at(col, row)
+            piece_box = event_box.get_children()[0]  # Le Box dans EventBox
+
+            for child in piece_box.get_children():
+                piece_box.remove(child)
 
             if bitboard_white_pawn[i] == "1":
                 image = Gtk.Image.new_from_file(self.gui.white_pawn_img)
-                child.add(image)
+                image.set_pixel_size(40)
+                image.get_style_context().add_class("piece-image")
+                piece_box.add(image)
 
-            if bitboard_black_pawn[i] == "1":
+            elif bitboard_black_pawn[i] == "1":
                 image = Gtk.Image.new_from_file(self.gui.black_pawn_img)
-                child.add(image)
+                image.set_pixel_size(40)
+                image.get_style_context().add_class("piece-image")
+                piece_box.add(image)
 
-            if bitboard_white_queen[i] == "1":
+            elif bitboard_white_queen[i] == "1":
                 image = Gtk.Image.new_from_file(self.gui.white_queen_img)
-                child.add(image)
+                image.set_pixel_size(45)
+                image.get_style_context().add_class("piece-image queen")
+                piece_box.add(image)
 
-            if bitboard_black_queen[i] == "1":
+            elif bitboard_black_queen[i] == "1":
                 image = Gtk.Image.new_from_file(self.gui.black_queen_img)
-                child.add(image)
+                image.set_pixel_size(45)
+                image.get_style_context().add_class("piece-image queen")
+                piece_box.add(image)
+
 
     def refresh_display(self):
         """

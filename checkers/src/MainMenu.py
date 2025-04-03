@@ -10,56 +10,54 @@ gi.require_version("Gdk", "3.0")
 class MainMenu(Gtk.Window):
     def __init__(self):
         Gtk.Window.__init__(self, title=Config._("Checkers Game"))
-        self.set_border_width(10)
-        self.set_default_size(800, 700)
+        self.set_border_width(20)
+        self.set_default_size(700, 600)
         self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
 
-        vbox = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
-        self.add(vbox)
+        main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        main_box.set_hexpand(True)
+        main_box.set_vexpand(True)
+        main_box.set_margin_top(50)
+        main_box.set_margin_bottom(50)
+        main_box.set_margin_start(100)
+        main_box.set_margin_end(100)
 
-        new_game_button = Gtk.Button(label=Config._("New Game"))
-        new_game_button.connect("clicked", self.on_new_game_clicked)
-        vbox.pack_start(new_game_button, True, True, 0)
+        title = Gtk.Label()
+        title.set_markup("<span size='30000'><b> Welcome to Checkers!</b></span>")
+        title.set_justify(Gtk.Justification.CENTER)
+        title.set_margin_bottom(30)
+        main_box.pack_start(title, False, False, 0)
 
-        load_game_button = Gtk.Button(label=Config._("Load Game"))
-        load_game_button.connect("clicked", self.on_load_game_clicked)
-        vbox.pack_start(load_game_button, True, True, 0)
+        # Button list
+        buttons = [
+            ("New Game", self.on_new_game_clicked),
+            ("Load Game", self.on_load_game_clicked),
+            ("Help", self.on_help_clicked),
+            ("Settings", self.on_settings_clicked),
+            ("Quit", self.on_quit_clicked)
+        ]
 
-        help_button = Gtk.Button(label=Config._("Help"))
-        help_button.connect("clicked", self.on_help_clicked)
-        vbox.pack_start(help_button, True, True, 0)
+        for label, handler in buttons:
+            button = Gtk.Button()
+            button_label = Gtk.Label()
+            button_label.set_markup(f"<span size='16000'><b>{Config._(label)}</b></span>")
+            button.add(button_label)
+            button.set_size_request(200, 55)
+            button.connect("clicked", handler)
+            main_box.pack_start(button, False, False, 0)
 
-        settings_button = Gtk.Button(label=Config._("Settings"))
-        settings_button.connect("clicked", self.on_settings_clicked)
-        vbox.pack_start(settings_button, True, True, 0)
-
-        quit_button = Gtk.Button(label=Config._("Quit"))
         self.connect("destroy", Gtk.main_quit)
-        quit_button.connect("clicked", self.on_quit_clicked)
-        vbox.pack_start(quit_button, True, True, 0)
-
+        self.add(main_box)
         self.show_all()
 
     def run(self):
-        """
-        Displays the GUI window
-        """
         Gtk.main()
 
     def on_new_game_clicked(self, widget: Gtk.Widget):
-        """
-        Starts a new game using the current configuration values.
-        These values are either loaded from .checkersrc or set via command-line arguments.
-        The method hides the main menu, creates a GameGUI instance, and launches the game.
-        """
-        GUITools.new_game(self, GameGUI)  
+        GUITools.new_game(self, GameGUI)
 
     def on_load_game_clicked(self, widget: Gtk.Widget):
-        """
-        Opens a file chooser dialog to let the user select a saved game file.
-        If a valid file is selected and loaded successfully, the game is launched in GUI mode.
-        Otherwise, an error dialog is shown to notify the user of the failure.
-        """
         game = GUITools.load_game_from_file(self, GameGUI)
         if game:
             self.hide()

@@ -15,8 +15,12 @@ def test_mainmenu_buttons_exist():
     Test that all expected buttons exist in the main menu.
     """
     window = MainMenu()
-    buttons = [child for child in window.get_children()[0].get_children()]
-    labels = [btn.get_label() for btn in buttons]
+    main_box = window.get_children()[0]  # Get the main box
+    buttons = [child for child in main_box.get_children() if isinstance(child, Gtk.Button)]
+    labels = [
+        Gtk.Label.get_text(btn.get_children()[0])  # Extract plain text from the label
+        for btn in buttons
+    ]
     assert "New Game" in labels
     assert "Load Game" in labels
     assert "Help" in labels
