@@ -12,14 +12,11 @@ class GameEventsHandler:
 
     def on_load_game(self, widget: Gtk.Widget):
         game = GUITools.load_game_from_file(self, self.__class__)
-        if game:
-            self.hide()
-            self.destroy()
-            Gtk.main_quit()
-            game.run()
+        self.hide()
+        self.destroy()
+        Gtk.main_quit()
+        game.run()
 
-        else:
-            self.board_display.display_error_popup(Config._("An error occurred while loading the game."))
 
     def on_save_game(self, widget: Gtk.Widget):
         dialog = Gtk.FileChooserDialog(

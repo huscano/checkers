@@ -30,9 +30,14 @@ addopts = [ # Add options for pytest
   "--cov-branch",
 ]
 
-# Exclure le dossier tests du coverage
+# Ignore specific files and directories from coverage
 [tool.coverage.run]
 omit = [
   "tests/*",
   "install_venv.py",
+  "src/GameGUI.py",
+  "src/GUITools.py",
+  "src/MainMenu.py",
+  "src/GameEventsHandler.py",
+  "src/ui/*",
 ]

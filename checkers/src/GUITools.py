@@ -46,10 +46,25 @@ class GUITools:
         response = dialog.run()
         if response == Gtk.ResponseType.OK:
             filename = dialog.get_filename()
-            game = Game.load_game(filename, gameClass)
-            game.board_display.refresh_display()
-            dialog.destroy()
-            return game
+            try:
+                game = Game.load_game(filename, gameClass)
+                game.board_display.refresh_display()
+                dialog.destroy()
+                return game
+            except Exception as e:
+                # Handle the error and show a message dialog
+                error_dialog = Gtk.MessageDialog(
+                    transient_for=parent_window,
+                    flags=0,
+                    message_type=Gtk.MessageType.ERROR,
+                    buttons=Gtk.ButtonsType.CLOSE,
+                    text=Config._("Error loading game"),
+                )
+                error_dialog.format_secondary_text(Config._("The selected file is not valid: %s") % str(e))
+                error_dialog.run()
+                error_dialog.destroy()
+                dialog.destroy()
+                return None
         else:
             dialog.destroy()
             return None
