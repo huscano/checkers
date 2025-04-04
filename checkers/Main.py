@@ -1,6 +1,7 @@
 import os
 import sys
 import argparse
+import logging
 from src.GameConsole import GameConsole
 from src.Config import Config
 from src.Game import Game
@@ -10,6 +11,7 @@ from src.MainMenu import MainMenu
 
 EXIT_SUCCESS = 0
 EXIT_FAILURE = 1
+
 
 def main():
     """Main function for the program."""
@@ -105,19 +107,18 @@ def ai_option(args: argparse.Namespace, game: Game):
 def setup_config(args: argparse.Namespace):
     """Setup the configuration with the given arguments."""
     if args.verbose:
-        Config.set_verbose(True)
-        print("Verbose mode activated")
+        Config.logger.setLevel(logging.INFO)
+        Config.logger.info("Verbose mode activated")
     
     if args.debug:
-        Config.set_debug(True)
-        print("Debug mode activated")
+        Config.logger.setLevel(logging.DEBUG)
+        Config.logger.debug("Debug mode activated")
 
 
 def create_game(args: argparse.Namespace):
     """Create a game with the given arguments."""
     if args.filename:
-        if(Config.verbose):
-            print("Verbose: Load game from file:", args.filename)
+        Config.logger.info("Load game from file: %s", args.filename)
         if not os.path.exists(args.filename):
             print("Error: File not found.", file=sys.stderr)
             return None    
@@ -126,8 +127,7 @@ def create_game(args: argparse.Namespace):
             return None
         return game
     elif args.contest:
-        if(Config.verbose):
-            print("Verbose: Contest mode activated from file:", args.contest)
+        Config.logger.info("Contest mode activated from file: %s", args.contest)
         if not os.path.exists(args.contest):
             print("Error: File not found.", file=sys.stderr)
             return None
@@ -149,24 +149,20 @@ def create_game(args: argparse.Namespace):
 
     if args.size:
         size = args.size
-        if(Config.verbose):
-            print("Verbose: Board size set to:", args.size)
-    
+        Config.logger.info("Board size set to: %d", args.size)
+
     if args.blitz:
-        if(Config.verbose):
-            print("Verbose: Blitz mode activated")
+        Config.logger.info("Blitz mode activated")
         blitz = True
         if args.time:
-            if(Config.verbose):
-                print("Verbose: With time limit set:", args.time)
+            Config.logger.info("With time limit set: %d", args.time)
             time = args.time
 
     if args.time and not args.blitz:
             print("Error: -t/--time can only be used with -b/--blitz", file=sys.stderr)
     
     if args.ai:
-        if(Config.verbose):
-            print("Verbose: AI mode activated")
+        Config.logger.info("AI mode activated")
         if args.ai not in ["W", "B", "A"]:
             print("Error: AI color must be W, B or A", file=sys.stderr)
             print_help()

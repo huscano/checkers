@@ -42,13 +42,11 @@ class Bitboard:
                     bit_position = row * size + col
                     
                     if color == "white" and row < rows_to_fill:  # White Pawns placement
-                        if(Config.verbose):
-                            print(Config._("Verbose: white paws placed: row: %s, col: %s, bit_position: %s") % (str(row), str(col), str(bit_position)))
+                        Config.logger.debug(Config._("Placing white pawns: row: %s, col: %s, bit_position: %s") % (str(row), str(col), str(bit_position)))
                         pawns |= (1 << bit_position)
                     
                     elif color == "black" and row >= size - rows_to_fill:  # Black Pawns placement
-                        if(Config.verbose):
-                            print(Config._("Verbose: black paws placed: row: %s, col: %s, bit_position: %s") % (str(row), str(col), str(bit_position)))
+                        Config.logger.debug(Config._("Placing black pawns: row: %s, col: %s, bit_position: %s") % (str(row), str(col), str(bit_position)))
                         pawns |= (1 << bit_position)
 
         return pawns
@@ -133,9 +131,7 @@ class Bitboard:
         :return: New bitboard with an empty (0) on the from position and a piece (1) on the given position
         :rtype: int
         """
-        if(Config.debug):
-            print(Config._("Debug: Moving piece from %s to %s") % (str(from_pos), str(to_pos)))
-        
+        Config.logger.debug(Config._("Moving piece from %s to %s") % (str(from_pos), str(to_pos)))
         bitboard = Bitboard.remove_piece(bitboard, from_pos)
         bitboard = Bitboard.add_piece(bitboard, to_pos)
         return bitboard
@@ -178,8 +174,7 @@ class Bitboard:
         :return: A dictionary mapping each direction to a bitboard representing the empty neighbors of the given bitboard in each direction.
         :rtype: dict[str, int]
         """
-        if(Config.debug):
-            print(Config._("Debug: Empty neighbors in each direction"))
+        Config.logger.debug(Config._("Empty neighbors in each direction"))
         empty_neighbors = {direction: 0 for direction in directions}
         for direction, shift in directions.items():
             for s in shift:
@@ -210,6 +205,7 @@ class Bitboard:
         :return: A dictionary mapping each direction to a bitboard representing the enemy neighbors of the given bitboard in each direction.
         :rtype: dict[str, int]
         """
+        Config.logger.debug(Config._("Enemy neighbors in each direction"))
         enemy_neighbors = {direction: 0 for direction in directions}
         for direction, shift in directions.items():
             for s in shift:

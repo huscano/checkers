@@ -4,6 +4,7 @@ import pytest
 import sys
 import os
 import subprocess # To run the program
+import logging
 from checkers.src import __version__
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))) # Add the parent directory to the path
@@ -60,29 +61,22 @@ def test_version():
 def test_verbose():
     args = Namespace(verbose=True, debug=False)
     setup_config(args)
-    print(f"BEFORE ASSERTION: Config.verbose = {Config.verbose}, Config.debug = {Config.debug}")  # Debug
-    assert Config.verbose == True
+    assert Config.logger.level == logging.INFO
 
 def test_debug():
     args = Namespace(verbose=False, debug=True)
     setup_config(args)
-    print(f"BEFORE ASSERTION: Config.verbose = {Config.verbose}, Config.debug = {Config.debug}")  # Debug
-    assert Config.debug == True
+    assert Config.logger.level == logging.DEBUG
 
 def test_verbose_and_debug():
     args = Namespace(verbose=True, debug=True)
     setup_config(args)
-    print(f"AFTER CALLING setup_config: Config.verbose = {Config.verbose}, Config.debug = {Config.debug}")  # Debug
-    assert Config.verbose == True
-    assert Config.debug == True
+    assert Config.logger.level == logging.DEBUG
 
 def test_no_verbose_and_debug():
     args = Namespace(verbose=False, debug=False)
     setup_config(args)
-    print(f"AFTER CALLING setup_config: Config.verbose = {Config.verbose}, Config.debug = {Config.debug}")  # Debug
-    assert Config.verbose == False
-    assert Config.debug == False
-
+    assert Config.logger.level == logging.WARNING  # Default level is WARNING
 
 def test_create_default_game():
     args = Namespace(size=None, blitz=False, time=None, contest=None, ai=None, filename=None, verbose=False, debug=False, gui=False)

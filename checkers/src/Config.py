@@ -1,7 +1,18 @@
 import os
 import gettext
+import logging
 
 class Config:
+    
+    logger = logging.getLogger("Checkers")
+    #logger.setLevel(logging.INFO) 
+    console_handler = logging.StreamHandler()
+    formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
+    console_handler.setFormatter(formatter)
+    if not logger.hasHandlers():  
+        logger.addHandler(console_handler)
+
+    
     verbose = False
     debug = False
 
@@ -114,4 +125,3 @@ class Config:
         translator.install()
 
         cls._ = translator.gettext
-

@@ -38,8 +38,7 @@ class Player:
         """
         Start the timer of the player using a thread.
         """
-        if Config.debug:
-            print(Config._("Starting timer for %s with %d minutes") % (self.color, int(self.timer)))
+        Config.logger.debug(Config._("Starting timer for %s with %d minutes", self.color, int(self.timer)))
         if not self.running:
             self.timer_thread = threading.Thread(target=self.run_timer)
             self.running = True
@@ -49,9 +48,7 @@ class Player:
         """
         Run the timer of the player.
         """
-        if Config.debug:
-            print(Config._("Running timer for %s with %d minutes") % (self.color, int(self.timer)))
-
+        Config.logger.debug(Config._("Running timer for %s with %d minutes", self.color, int(self.timer)))
         while self.timer > 0 and self.running and not self.forfeit:
             # On dort un peu, puis on actualise le timer
             time.sleep(0.2)  # on peut ajuster la précision
@@ -65,15 +62,13 @@ class Player:
                 # On notifie le jeu
                 self.on_time_up_callback(self)
         
-        if Config.debug:
-            print(Config._("Timer ended for %s") % self.color)
+        Config.logger.debug(Config._("Timer ended for %s", self.color))
         
     def end_timer(self):
         """
         End the timer of the player.
         """
-        if Config.debug:
-            print(Config._("Ending timer for %s") % self.color)
+        Config.logger.debug(Config._("Ending timer for %s", self.color))
         self.running = False
         if self.timer_thread:
             self.timer_thread.join()

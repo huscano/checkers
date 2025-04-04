@@ -1,3 +1,4 @@
+import logging
 from .Game import Game
 from .Config import Config
 from .AIPlayer import AIPlayer
@@ -9,9 +10,8 @@ class GameConsole(Game):
 
 #loop UI
     def run(self):
-        if Config.debug:
-            print(Config._("Debug : Print game state"))
-            print()
+        if Config.logger and Config.logger.level == logging.DEBUG:
+            Config.logger.debug(Config._("Print game state"))
             self.print_game_state()
         else:
             self.Board.display_board()
