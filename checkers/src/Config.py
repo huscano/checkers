@@ -8,6 +8,7 @@ class Config:
     _ = lambda x: x
     
     # Default parameters (without .checkersrc file)
+    lang = "en"
     size = 8
     blitz = False
     time = 30
@@ -101,9 +102,12 @@ class Config:
     def set_language(cls, lang_code=None):
         """
         Set the language for the game.
-        """        
-        if lang_code is None or lang_code =='en':
-            cls._ = lambda x: x        
+        """
+        if lang_code is None:
+            lang_code = cls.default_lang  # Use default language if none is provided
+
+        if lang_code == "en":
+            cls._ = lambda x: x
             return
         
         base_dir = os.path.abspath(os.path.dirname(__file__))

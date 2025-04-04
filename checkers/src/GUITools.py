@@ -217,6 +217,22 @@ class GUITools:
         box.add(ai_depth_label)
         box.add(ai_depth_combo)
 
+        # Language setting
+        lang_label = Gtk.Label(label=Config._("Language:"))
+        lang_combo = Gtk.ComboBoxText()
+        languages = ["en", "fr"]
+        for lang in languages:
+            lang_combo.append_text(lang)
+
+        default_lang = Config.default_lang if hasattr(Config, "default_lang") else "en"
+        if default_lang in languages:
+            lang_combo.set_active(languages.index(default_lang))
+        else:
+            lang_combo.set_active(0)
+
+        box.add(lang_label)
+        box.add(lang_combo)
+
         box.show_all()
 
         # Show the dialog and wait for a response
@@ -274,6 +290,14 @@ class GUITools:
                     depth_text = str(Config.ai_depth)
                 depth = int(depth_text)
                 Config.ai_depth = depth
+
+                # Language
+                lang_choice = lang_combo.get_active_text()
+                if lang_choice in languages:
+                    Config.default_lang = lang_choice
+                    Config.set_language(lang_choice)
+                else:
+                    raise ValueError(Config._("Invalid language"))
 
             except ValueError as e:
                 error_dialog = Gtk.MessageDialog(
