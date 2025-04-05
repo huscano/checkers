@@ -1,4 +1,5 @@
 import logging
+import sys
 from .Game import Game
 from .Config import Config
 from .AIPlayer import AIPlayer
@@ -69,7 +70,7 @@ class GameConsole(Game):
             if self.blitz:
                 self.current_player.end_timer()
             print(Config._("Exiting the game."))
-            exit()
+            sys.exit()
 
         elif command == "h":
             print(Config._("Help:"))
@@ -100,7 +101,7 @@ class GameConsole(Game):
                 if self.contest:
                     self.Board.display_board()
                     print(Config._("Closing the game."))
-                    exit()
+                    sys.exit()
                 self.Board.display_board()
                 if self.blitz:
                     self.current_player.print_timer()
@@ -145,7 +146,7 @@ class GameConsole(Game):
         elif command == "resign" and not self.replaymode:
             cur_color_player = self.current_player.color
             self.handle_end_game(Config._("\nPlayer %s loses by resignation, the game is going to end\n") % cur_color_player)
-            exit()
+            sys.exit()
 
         elif command == "restart" and not self.replaymode:
             cur_color_player = self.current_player.color
@@ -160,7 +161,7 @@ class GameConsole(Game):
             accepting_draw = input(Config._("Do you accept the draw? (y/n): "))
             if accepting_draw == 'y':
                 print(Config._("Draw accepted, the game is going to end"))
-                exit()
+                sys.exit()
             else:
                 print(Config._("Draw refused"))
 
@@ -236,6 +237,6 @@ class GameConsole(Game):
         if self.blitz:
             self.current_player.end_timer()
         print(message)
-        exit()
+        sys.exit()
         
 
