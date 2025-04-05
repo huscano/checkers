@@ -5,7 +5,7 @@ import logging
 class Config:
     
     logger = logging.getLogger("Checkers")
-    #logger.setLevel(logging.INFO) 
+    logger.setLevel(logging.WARNING) 
     console_handler = logging.StreamHandler()
     formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
     console_handler.setFormatter(formatter)

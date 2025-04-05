@@ -57,6 +57,10 @@ def test_version():
     result = subprocess.run(["python", "Main.py"], capture_output=True)
     assert __version__ not in result.stdout.decode()
 
+def test_no_verbose_and_debug():
+    args = Namespace(verbose=False, debug=False)
+    setup_config(args)
+    assert Config.logger.level == logging.WARNING
 
 def test_verbose():
     args = Namespace(verbose=True, debug=False)
@@ -72,11 +76,6 @@ def test_verbose_and_debug():
     args = Namespace(verbose=True, debug=True)
     setup_config(args)
     assert Config.logger.level == logging.DEBUG
-
-def test_no_verbose_and_debug():
-    args = Namespace(verbose=False, debug=False)
-    setup_config(args)
-    assert Config.logger.level == logging.WARNING  # Default level is WARNING
 
 def test_create_default_game():
     args = Namespace(size=None, blitz=False, time=None, contest=None, ai=None, filename=None, verbose=False, debug=False, gui=False)
