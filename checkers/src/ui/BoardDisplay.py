@@ -4,6 +4,7 @@ from typing import Tuple, Optional
 from ..Config import Config
 from ..AIPlayer import AIPlayer
 
+
 class BoardDisplay:
     def __init__(self, gui):
         self.gui = gui
@@ -14,10 +15,9 @@ class BoardDisplay:
         Verify if the current player is an AI and start the AI turn.
         """
         if isinstance(self.gui.current_player, AIPlayer):
-            GLib.timeout_add(100, self.play_ai_turns)  
-        return False 
+            GLib.timeout_add(100, self.play_ai_turns)
+        return False
 
-        
     def display_grid(self):
         """
         Displays the grid based on the game state
@@ -53,7 +53,6 @@ class BoardDisplay:
                 self.gui.grid.attach(event_box, col, row, 1, 1)
 
         self.display_piece()
-
 
     def display_piece(self):
         """
@@ -99,7 +98,6 @@ class BoardDisplay:
                 image.get_style_context().add_class("piece-image queen")
                 piece_box.add(image)
 
-
     def refresh_display(self):
         """
         Refresh the display of the board
@@ -114,7 +112,9 @@ class BoardDisplay:
         self.display_piece()
         self.gui.remove_highlight()
         self.gui.handle_history()
-        self.gui.label_player_turn.set_markup(Config._("<b> Player Turn : </b> %s") % self.gui.current_player.color)
+        self.gui.label_player_turn.set_markup(
+            Config._("<b> Player Turn : </b> %s") % self.gui.current_player.color
+        )
         self.gui.show_all()
 
     def highlight_cell(self, row: int, col: int):
@@ -134,7 +134,6 @@ class BoardDisplay:
                 for i in range(1, len(move)):
                     manoury_move = self.gui.Board.bit_position_to_manoury(move[i])
                     display_moves.append(manoury_move)
-
 
         for move in display_moves:
             if isinstance(move, tuple):
@@ -158,7 +157,9 @@ class BoardDisplay:
             buttons=Gtk.ButtonsType.OK,
             text="Error",
         )
-        dialog.format_secondary_markup(Config._("<span foreground='red'><b>❌ %s</b></span>") % message)
+        dialog.format_secondary_markup(
+            Config._("<span foreground='red'><b>❌ %s</b></span>") % message
+        )
         dialog.run()
         dialog.destroy()
 
@@ -183,7 +184,9 @@ class BoardDisplay:
         :param col: column of the cell
         :return: the bit index according to Manoury notation
         """
-        return (self.gui.Board.size * self.gui.Board.size - 1) - ((row * self.gui.Board.size) + col)
+        return (self.gui.Board.size * self.gui.Board.size - 1) - (
+            (row * self.gui.Board.size) + col
+        )
 
     def bit_to_grid_numerotation(self, bit: int) -> Tuple[int, int]:
         """
@@ -191,10 +194,14 @@ class BoardDisplay:
         :param bit: the bit index according to Manoury notation
         :return: (row, col) of the cell
         """
-        row = (self.gui.Board.size * self.gui.Board.size - 1 - bit) // self.gui.Board.size
-        col = (self.gui.Board.size * self.gui.Board.size - 1 - bit) % self.gui.Board.size
+        row = (
+            self.gui.Board.size * self.gui.Board.size - 1 - bit
+        ) // self.gui.Board.size
+        col = (
+            self.gui.Board.size * self.gui.Board.size - 1 - bit
+        ) % self.gui.Board.size
         return row, col
-    
+
     def get_widget_position(self, widget: Gtk.Widget) -> Optional[Tuple[int, int]]:
         """
         Finds the (row, col) position of a widget in the grid.
@@ -207,7 +214,7 @@ class BoardDisplay:
                 if cell == widget:
                     return row, col
         return None
-    
+
     def on_cell_clicked(self, widget: Gtk.Widget, event: Gdk.EventButton):
         """
         Handles a cell click.
@@ -268,7 +275,7 @@ class BoardDisplay:
         if isinstance(self.gui.current_player, AIPlayer):
             game = self.gui
             ai = game.current_player
-            
+
             move = ai.get_best_move(game)
             if move:
                 from_pos, to_pos = move[0], move[-1]
@@ -283,20 +290,19 @@ class BoardDisplay:
                 self.gui.check_end_game()
                 self.gui.handle_end_game(self.gui.end_message)
                 return False
-            
+
         if self.gui.ai_mode and isinstance(self.gui.current_player, AIPlayer):
             GLib.timeout_add(1000, self.play_ai_turns)
-    
+
         return False
-    
+
     def highlight_hint(self, row: int, col: int):
         """
         Highlights a hint cell.
         :param row: row of the hint cell
-        :param col: column of the hint cell        
+        :param col: column of the hint cell
         """
         self.gui.remove_highlight()
         self.gui.current_piece.get_style_context().add_class("selected-cell")
         cell = self.gui.grid.get_child_at(col, row)
         cell.get_style_context().add_class("hint-cell")
-

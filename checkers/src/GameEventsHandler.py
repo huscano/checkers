@@ -1,9 +1,11 @@
 import os
 import gi
-gi.require_version('Gtk', '3.0')
+
+gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 from .GUITools import GUITools
 from .Config import Config
+
 
 class GameEventsHandler:
     def on_new_game(self, widget: Gtk.Widget):
@@ -16,7 +18,6 @@ class GameEventsHandler:
         self.destroy()
         Gtk.main_quit()
         game.run()
-
 
     def on_save_game(self, widget: Gtk.Widget):
         dialog = Gtk.FileChooserDialog(
@@ -92,12 +93,16 @@ class GameEventsHandler:
             buttons=Gtk.ButtonsType.YES_NO,
             text=Config._("Resign"),
         )
-        dialog.format_secondary_text(Config._("Player %s do you want to resign ?") % self.current_player.color)
+        dialog.format_secondary_text(
+            Config._("Player %s do you want to resign ?") % self.current_player.color
+        )
         response = dialog.run()
         dialog.destroy()
 
         if response == Gtk.ResponseType.YES:
-            self.handle_end_game(Config._("Player %s loose by resignation") % self.current_player.color)
+            self.handle_end_game(
+                Config._("Player %s loose by resignation") % self.current_player.color
+            )
 
     def on_draw_clicked(self, widget: Gtk.Widget):
         text = Config._("Player %s propose a draw") % self.current_player.color
@@ -109,7 +114,9 @@ class GameEventsHandler:
             text=text,
         )
         opponent = "white" if self.current_player.color == "black" else "black"
-        dialog.format_secondary_text(Config._("Player %s do you accept the draw ?") % opponent)
+        dialog.format_secondary_text(
+            Config._("Player %s do you accept the draw ?") % opponent
+        )
         response = dialog.run()
         dialog.destroy()
         if response == Gtk.ResponseType.YES:
@@ -117,7 +124,6 @@ class GameEventsHandler:
 
     def on_hint_clicked(self, widget: Gtk.Widget):
         self.display_hint()
-        
 
     def on_about_clicked(self, widget: Gtk.Widget):
         dialog = Gtk.MessageDialog(
@@ -141,7 +147,9 @@ class GameEventsHandler:
             buttons=Gtk.ButtonsType.YES_NO,
             text=Config._("Confirm Undo"),
         )
-        dialog.format_secondary_text(Config._("Are you sure you want to undo your last move ?"))
+        dialog.format_secondary_text(
+            Config._("Are you sure you want to undo your last move ?")
+        )
         response = dialog.run()
         dialog.destroy()
         if response == Gtk.ResponseType.YES:
@@ -156,7 +164,9 @@ class GameEventsHandler:
             buttons=Gtk.ButtonsType.YES_NO,
             text=Config._("Confirm Redo"),
         )
-        dialog.format_secondary_text(Config._("Are you sure you want to redo your last move ?"))
+        dialog.format_secondary_text(
+            Config._("Are you sure you want to redo your last move ?")
+        )
         response = dialog.run()
         dialog.destroy()
         if response == Gtk.ResponseType.YES:

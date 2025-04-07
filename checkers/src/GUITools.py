@@ -8,7 +8,6 @@ import webbrowser
 
 
 class GUITools:
-
     def new_game(parent_window, GameClass):
         """
         Crée et lance une nouvelle partie en fermant la fenêtre précédente.
@@ -60,7 +59,9 @@ class GUITools:
                     buttons=Gtk.ButtonsType.CLOSE,
                     text=Config._("Error loading game"),
                 )
-                error_dialog.format_secondary_text(Config._("The selected file is not valid: %s") % str(e))
+                error_dialog.format_secondary_text(
+                    Config._("The selected file is not valid: %s") % str(e)
+                )
                 error_dialog.run()
                 error_dialog.destroy()
                 dialog.destroy()
@@ -221,7 +222,7 @@ class GUITools:
 
         # Show the dialog and wait for a response
         response = dialog.run()
-        if response == Gtk.ResponseType.OK: # if the user clicked OK
+        if response == Gtk.ResponseType.OK:  # if the user clicked OK
             # Get the selected values from the combo boxes
             try:
                 # Size
@@ -267,7 +268,7 @@ class GUITools:
                     Config.ai_mode = ai_mode_choice
                 else:
                     raise ValueError(Config._("Invalid AI mode"))
-        
+
                 # AI Depth
                 depth_text = ai_depth_combo.get_active_text()
                 if depth_text is None:

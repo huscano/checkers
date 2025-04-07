@@ -4,12 +4,13 @@ from .Game import Game
 from .Config import Config
 from .AIPlayer import AIPlayer
 
+
 class GameConsole(Game):
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
         super().__init__(size, blitz_mode, timer, ai_mode, ai_color)
         self.replaymode = False
 
-#loop UI
+    # loop UI
     def run(self):
         if Config.logger and Config.logger.level == logging.DEBUG:
             Config.logger.debug(Config._("Print game state"))
@@ -23,7 +24,10 @@ class GameConsole(Game):
             if isinstance(self.current_player, AIPlayer):
                 print(Config._("%s's turn to play") % self.current_player.color)
                 best_move = self.current_player.mode(self)
-                print(Config._("AIPlayer %s is playing %s -> %s") % (self.current_player.color, best_move[0], best_move[-1]))
+                print(
+                    Config._("AIPlayer %s is playing %s -> %s")
+                    % (self.current_player.color, best_move[0], best_move[-1])
+                )
                 if best_move is [] or best_move is None:
                     # Aucune coup légal => on peut vérifier la fin de partie
                     if self.check_end_game():
@@ -34,7 +38,7 @@ class GameConsole(Game):
                     # s'il y a plusieurs sauts, votre code process_command ne le gère peut-être pas ?
                     # Soit on gère le multi-saut autrement, soit on ne prend que [0] et [-1].
                     from_manoury = self.Board.bit_position_to_manoury(best_move[0])
-                    to_manoury   = self.Board.bit_position_to_manoury(best_move[-1])
+                    to_manoury = self.Board.bit_position_to_manoury(best_move[-1])
 
                     # Format comme "12-08" (toujours 2 chiffres par sécurité)
                     command = f"{from_manoury:02d}-{to_manoury:02d}"
@@ -47,7 +51,7 @@ class GameConsole(Game):
                 command = input(Config._("Enter your command: "))
                 self.process_command(command)
 
-#interaction user
+    # interaction user
     def process_command(self, command):
         """
         Read and perform the command input by user
@@ -65,7 +69,7 @@ class GameConsole(Game):
 
         :param command: string representing the action that the user want to perform
         :type command: str
-        """        
+        """
         if command == "q":
             if self.blitz:
                 self.current_player.end_timer()
@@ -83,20 +87,26 @@ class GameConsole(Game):
             print(Config._("  undo - Undo the last move"))
             print(Config._("  redo - Redo the last move"))
             print(Config._("  resign - Resign the game"))
-            print(Config._("  restart - Restart the game")) 
+            print(Config._("  restart - Restart the game"))
             print(Config._("  draw - Offer a draw"))
             print(Config._("  legal_moves - Display the legal moves"))
             print(Config._("  replay - Replay an old game"))
             print(Config._("  next - Next move in replay mode"))
             print(Config._("  previous - Previous move in replay mode"))
-            print(Config._("  restartfrom - Restart the game from the current position in replay mode"))
+            print(
+                Config._(
+                    "  restartfrom - Restart the game from the current position in replay mode"
+                )
+            )
 
         elif self.is_manoury_format(command) and not self.replaymode:
-            xx, yy = map(int, command.split('-'))
+            xx, yy = map(int, command.split("-"))
             cur_pos = self.Board.manoury_to_bit_position(xx)
             next_pos = self.Board.manoury_to_bit_position(yy)
             cur_color_player = self.current_player.color
-            print(Config._("Player %s is playing %s -> %s") % (cur_color_player, xx, yy))
+            print(
+                Config._("Player %s is playing %s -> %s") % (cur_color_player, xx, yy)
+            )
             if self.player_move(cur_pos, next_pos):
                 if self.contest:
                     self.Board.display_board()
@@ -107,7 +117,7 @@ class GameConsole(Game):
                     self.current_player.print_timer()
                 if self.check_end_game() is not None:
                     self.handle_end_game(self.end_message)
-                    
+
         elif command == "s" and not self.replaymode:
             filename = input(Config._("Enter the name of the save file: "))
             save_history = input(Config._("Do you want to save the history? (y/n): "))
@@ -125,8 +135,11 @@ class GameConsole(Game):
 
         elif command == "undo" and not self.replaymode:
             cur_color_player = self.current_player.color
-            accepting_undo = input(Config._("Are you ok with %s to undo his move? (y/n): ") % cur_color_player)
-            if accepting_undo == 'y':
+            accepting_undo = input(
+                Config._("Are you ok with %s to undo his move? (y/n): ")
+                % cur_color_player
+            )
+            if accepting_undo == "y":
                 if self.undo():
                     print(Config._("Undoing the last move."))
                     self.Board.display_board()
@@ -135,8 +148,11 @@ class GameConsole(Game):
 
         elif command == "redo" and not self.replaymode:
             cur_color_player = self.current_player.color
-            accepting_redo = input(Config._("Are you ok with %s to redo his move? (y/n): ") % cur_color_player)
-            if accepting_redo == 'y':
+            accepting_redo = input(
+                Config._("Are you ok with %s to redo his move? (y/n): ")
+                % cur_color_player
+            )
+            if accepting_redo == "y":
                 if self.redo():
                     print(Config._("Redoing the last move."))
                     self.Board.display_board()
@@ -145,12 +161,18 @@ class GameConsole(Game):
 
         elif command == "resign" and not self.replaymode:
             cur_color_player = self.current_player.color
-            self.handle_end_game(Config._("\nPlayer %s loses by resignation, the game is going to end\n") % cur_color_player)
+            self.handle_end_game(
+                Config._("\nPlayer %s loses by resignation, the game is going to end\n")
+                % cur_color_player
+            )
             sys.exit()
 
         elif command == "restart" and not self.replaymode:
             cur_color_player = self.current_player.color
-            print(Config._("Player %s loses by resignation, the game will restart") % cur_color_player)
+            print(
+                Config._("Player %s loses by resignation, the game will restart")
+                % cur_color_player
+            )
             print(Config._("Game restarted"))
             self.Board.reset_board()
             self.Board.display_board()
@@ -159,7 +181,7 @@ class GameConsole(Game):
             cur_color_player = self.current_player.color
             print(Config._("\nPlayer %s offers a draw\n") % cur_color_player)
             accepting_draw = input(Config._("Do you accept the draw? (y/n): "))
-            if accepting_draw == 'y':
+            if accepting_draw == "y":
                 print(Config._("Draw accepted, the game is going to end"))
                 sys.exit()
             else:
@@ -182,8 +204,8 @@ class GameConsole(Game):
             if self.load_historical(filename):
                 print(Config._("\nHistorical file loaded successfully."))
                 self.replaymode = True
-                #self.Board.reset_board()
-                self.Board.display_board() 
+                # self.Board.reset_board()
+                self.Board.display_board()
             else:
                 print(Config._("Failed to load historical file."))
 
@@ -199,7 +221,7 @@ class GameConsole(Game):
             self.redo_stack.clear()
             self.undo_stack.clear()
             self.Board.display_board()
-            
+
         else:
             print(Config._("Unknown command: %s") % command)
 
@@ -214,16 +236,22 @@ class GameConsole(Game):
         :rtype: bool
         """
         import re
-        return re.match(r'^\d{2}-\d{2}$', command) is not None
+
+        return re.match(r"^\d{2}-\d{2}$", command) is not None
 
     def handle_error(self, message: str):
         """
         Implementation of error display for console
-        
+
         :param message: The error message
         :type message: str
         """
-        print(Config._("\033[91m❌ Error: %s\033[0m you can check the legal moves with the command 'legal_moves'") % message)
+        print(
+            Config._(
+                "\033[91m❌ Error: %s\033[0m you can check the legal moves with the command 'legal_moves'"
+            )
+            % message
+        )
 
     def handle_history(self):
         """
@@ -238,5 +266,3 @@ class GameConsole(Game):
             self.current_player.end_timer()
         print(message)
         sys.exit()
-        
-

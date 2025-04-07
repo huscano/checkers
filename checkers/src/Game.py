@@ -1,3 +1,4 @@
+"""Game class for Checkers Game"""
 from abc import abstractmethod
 import os
 from .bitboard import Bitboard
@@ -7,8 +8,14 @@ from .AIPlayer import AIPlayer
 from .Config import Config
 from .File import File
 
+
 class Game:
-    def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
+    """Game class for Checkers Game
+    This class handles the game logic, including player moves, game state,
+    and game rules. It also provides methods for saving and loading game states."""
+    def __init__(
+        self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str
+    ):
         """
         Initializes a game with a board, players, and game state.
 
@@ -31,13 +38,13 @@ class Game:
         self.Board = Board(size)
 
         self.blitz = blitz_mode
-        if(blitz_mode):
+        if blitz_mode:
             player_timer = timer
         else:
             player_timer = None
-        
+
         self.ai_mode = ai_mode
-        if(ai_mode):
+        if ai_mode:
             if ai_color == "W":
                 self.Player1 = AIPlayer("white", player_timer)
                 self.Player2 = Player("black", player_timer)
@@ -57,21 +64,23 @@ class Game:
 
         # History of the game (moves played)
         self.historical = []
-        self.current_player = self.Player1 if self.Player1.color == "white" else self.Player2
+        self.current_player = (
+            self.Player1 if self.Player1.color == "white" else self.Player2
+        )
         self.contest = False
 
         self.game_state = {
-            "current_player": None,  
-            "time_J1": None,  
-            "time_J2": None,  
-            "bitboard_white_pawn": None, 
-            "bitboard_black_pawn": None, 
-            "bitboard_white_queen": None,  
-            "bitboard_black_queen": None,  
-            "historical": []  
+            "current_player": None,
+            "time_J1": None,
+            "time_J2": None,
+            "bitboard_white_pawn": None,
+            "bitboard_black_pawn": None,
+            "bitboard_white_queen": None,
+            "bitboard_black_queen": None,
+            "historical": [],
         }
-    
-        #Stack for undo and redo moves
+
+        # Stack for undo and redo moves
         self.undo_stack = []
         self.redo_stack = []
 
@@ -91,8 +100,9 @@ class Game:
             self.Player1.end_timer()
 
         # On appelle handle_end_game avec un message
-        self.handle_end_game(Config._("Player %s Loose because the timer ended") % player.color)
-
+        self.handle_end_game(
+            Config._("Player %s Loose because the timer ended") % player.color
+        )
 
     def player_move(self, from_pos: int, to_pos: int) -> bool:
         """
@@ -106,7 +116,7 @@ class Game:
 
         :return: True if the move is legal, False otherwise
         :rtype: bool
-        """         
+        """
         player = self.current_player.color
 
         legal_moves = self.Board.legal_moves(player)
@@ -120,7 +130,17 @@ class Game:
         self.handle_error(Config._("Invalid move"))
         return False
 
-    def add_game_state(self, cur_player: str, bitboard_white_pawn: int, bitboard_black_pawn: int, bitboard_white_queen: int, bitboard_black_queen: int, historical: list, time_J1=None, time_J2=None):
+    def add_game_state(
+        self,
+        cur_player: str,
+        bitboard_white_pawn: int,
+        bitboard_black_pawn: int,
+        bitboard_white_queen: int,
+        bitboard_black_queen: int,
+        historical: list,
+        time_J1=None,
+        time_J2=None,
+    ):
         """
         Add a state in the game_state dict
 
@@ -173,8 +193,7 @@ class Game:
         print("\nBoard :")
         self.Board.display_board()
 
-
-    def save_game(self, filename : str, save_historical : bool):
+    def save_game(self, filename: str, save_historical: bool):
         """
         Save the current game to a file to the saves directory.
 
@@ -184,7 +203,7 @@ class Game:
         :type save_historical: bool
 
         :rtype: None
-        """        
+        """
         # Directory where the save files are stored
         filename = "saves/" + filename + ".txt"
         if not os.path.exists("saves"):
@@ -196,13 +215,13 @@ class Game:
             "AI_mode": self.ai_mode,
             "Player1": self.Player1,
             "Player2": self.Player2,
-            "Board": self.Board.generate_board_display()
+            "Board": self.Board.generate_board_display(),
         }
 
         # Save the game
         File.write_save_file(filename, game_data)
 
-
+    @staticmethod
     def load_game(filename: str, game_class: type):
         """
         Loads a game state from a file.
@@ -210,7 +229,7 @@ class Game:
         :param filename: The name of the file to load the game from.
         :type filename: str
 
-        :param game_class: The class of the game to load. (GameConsole/ GameGUI/ Game) 
+        :param game_class: The class of the game to load. (GameConsole/ GameGUI/ Game)
         :type game_class: type
 
         :return: The game loaded from the file.
@@ -220,10 +239,16 @@ class Game:
         game_data = File.read_save_file(filename)
         if game_data is None:
             return None
-        
+
         # Create the game
         size = len(game_data["Board"])
-        game = game_class(size, game_data["Blitz_mode"], None, game_data["AI_mode"], game_data["AI_color"])
+        game = game_class(
+            size,
+            game_data["Blitz_mode"],
+            None,
+            game_data["AI_mode"],
+            game_data["AI_color"],
+        )
 
         # Set the timers if the game is in blitz mode
         if game.blitz:
@@ -231,13 +256,25 @@ class Game:
             game.Player2.timer = game_data["Player2"]
 
         # Load the board
-        game.Board.white_pawns = Bitboard.grid_to_bitboard(game_data["Board"], "o", size)
-        game.Board.black_pawns = Bitboard.grid_to_bitboard(game_data["Board"], "x", size)
-        game.Board.white_queens = Bitboard.grid_to_bitboard(game_data["Board"], "O", size)
-        game.Board.black_queens = Bitboard.grid_to_bitboard(game_data["Board"], "X", size)
+        game.Board.white_pawns = Bitboard.grid_to_bitboard(
+            game_data["Board"], "o", size
+        )
+        game.Board.black_pawns = Bitboard.grid_to_bitboard(
+            game_data["Board"], "x", size
+        )
+        game.Board.white_queens = Bitboard.grid_to_bitboard(
+            game_data["Board"], "O", size
+        )
+        game.Board.black_queens = Bitboard.grid_to_bitboard(
+            game_data["Board"], "X", size
+        )
 
         # Load the current player
-        game.current_player = game.Player1 if game_data["current_player"] == game.Player1.color else game.Player2
+        game.current_player = (
+            game.Player1
+            if game_data["current_player"] == game.Player1.color
+            else game.Player2
+        )
         return game
 
     def save_historical(self, filename):
@@ -251,8 +288,8 @@ class Game:
         filename = "saves/" + filename + ".txt"
         if not os.path.exists("saves"):
             os.makedirs("saves")
-        
-        game_data = {"historical": self.historical }
+
+        game_data = {"historical": self.historical}
         File.write_save_history(filename, game_data)
 
     def moves_into_turns(self, from_pos: int, to_pos: int):
@@ -266,19 +303,19 @@ class Game:
         # Save the current state to the undo stack
         self.undo_stack.append(self.save_state())
         self.redo_stack.clear()
-            
+
         # Convert positions to Manoury notation (for the history)
         manoury_from = self.Board.bit_position_to_manoury(from_pos)
         manoury_to = self.Board.bit_position_to_manoury(to_pos)
-    
+
         if manoury_from == -1 or manoury_to == -1:
             print(Config._("Invalid move: Manoury conversion failed."))
             return False
-    
+
         # Format the move
         move_record = f"{'W' if self.current_player.color == 'white' else 'B'} {manoury_from}-{manoury_to}"
 
-        if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:  
+        if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:
             # New tour
             tour_number = len(self.historical) + 1
             self.historical.append(f"{tour_number}. {move_record}")
@@ -286,18 +323,23 @@ class Game:
             # Add the black player's move to the same turn
             self.historical[-1] += f" {move_record}"
 
-        
     def save_state(self):
         return {
             "current_player": self.current_player,
             "Board": self.Board.copy(),
             "historical": self.historical.copy(),
             "game_state": self.game_state.copy(),
-            "board_states": self.board_states.copy() if hasattr(self, "board_states") else [],
-            "move_history": self.move_history.copy() if hasattr(self, "move_history") else [],
-            "unsificient_material_rule_1": self.count_insufficient_material_rule_1 if hasattr(self, "count_insufficient_material_rule_1") else 0,
+            "board_states": self.board_states.copy()
+            if hasattr(self, "board_states")
+            else [],
+            "move_history": self.move_history.copy()
+            if hasattr(self, "move_history")
+            else [],
+            "unsificient_material_rule_1": self.count_insufficient_material_rule_1
+            if hasattr(self, "count_insufficient_material_rule_1")
+            else 0,
         }
-    
+
     def restore_state(self, state):
         self.current_player = state["current_player"]
         self.Board = state["Board"]
@@ -319,7 +361,7 @@ class Game:
         previous_state = self.undo_stack.pop()
         self.restore_state(previous_state)
         return True
-    
+
     def redo(self):
         if not self.redo_stack:
             print(Config._("No moves to redo"))
@@ -332,12 +374,12 @@ class Game:
         next_state = self.redo_stack.pop()
         self.restore_state(next_state)
         return True
-  
+
     @abstractmethod
     def handle_error(self, message: str):
         """
         Abstract method that must be implemented by child classes to display errors
-        
+
         :param message: The error message to display
         :type message: str
         """
@@ -356,31 +398,32 @@ class Game:
         Abstract method that must be implemented by child classes to display history
         """
         pass
-    
+
     def switch_player(self):
         """
         End the timer of the current player and switch to the other player and start his own timer.
-        """        
+        """
         last_player = self.current_player
-        self.current_player = self.Player1 if self.current_player == self.Player2 \
-            else self.Player2
+        self.current_player = (
+            self.Player1 if self.current_player == self.Player2 else self.Player2
+        )
         if self.blitz:
             last_player.end_timer()
             self.current_player.start_timer()
 
-### --> END GAME RULES <-- ###
-#Fin gain/perte si :
-#   - abandon -> resign/restart dans process_command
-#   - peut plus bouger -> no_more_moves
-#   - plus de pion -> no_more_pieces
-#   - Plus de temps si blitz mode -> no_more_time
-#Fin egal si :
-#   - 3 fois la meme position -> threefold_repetition
-#   - 25 coup sans prise/déplacement pion -> twenty_five_move_rule
-#   - 3 pièce(dont au moins une dame) contre 1 dame -> insufficient_material_rule_1
-#   - 2 dame contre 1 ou 1 dame contre 1 -> insufficient_material_rule_2
+    ### --> END GAME RULES <-- ###
+    # Fin gain/perte si :
+    #   - abandon -> resign/restart dans process_command
+    #   - peut plus bouger -> no_more_moves
+    #   - plus de pion -> no_more_pieces
+    #   - Plus de temps si blitz mode -> no_more_time
+    # Fin egal si :
+    #   - 3 fois la meme position -> threefold_repetition
+    #   - 25 coup sans prise/déplacement pion -> twenty_five_move_rule
+    #   - 3 pièce(dont au moins une dame) contre 1 dame -> insufficient_material_rule_1
+    #   - 2 dame contre 1 ou 1 dame contre 1 -> insufficient_material_rule_2
     def check_end_game(self):
-        """"
+        """ "
         Check if the game is finished and display the result
 
         :return: True if the game is finished, False otherwise
@@ -388,43 +431,49 @@ class Game:
         """
         self.end_message = ""
         if self.no_more_pieces():
-            self.end_message = Config._("Player %s win") % self.current_player.opponent_color()
+            self.end_message = (
+                Config._("Player %s win") % self.current_player.opponent_color()
+            )
             return self.current_player.opponent_color()
-    
-        elif self.no_more_moves():
-            self.end_message = Config._("Player %s win") % self.current_player.opponent_color()
+
+        if self.no_more_moves():
+            self.end_message = (
+                Config._("Player %s win") % self.current_player.opponent_color()
+            )
             return self.current_player.opponent_color()
-        
-        elif self.threefold_repetition():
+
+        if self.threefold_repetition():
             self.end_message = Config._("Draw by threefold repetition rule")
             return "draw"
-        
-        elif self.twenty_five_move_rule():
+
+        if self.twenty_five_move_rule():
             self.end_message = Config._("Draw by fifty-move rule")
             return "draw"
-        
-        elif self.insufficient_material_rule_1():
+
+        if self.insufficient_material_rule_1():
             self.end_message = Config._("Draw by insufficient material first rule")
             return "draw"
-        
-        elif self.insufficient_material_rule_2():
+
+        if self.insufficient_material_rule_2():
             self.end_message = Config._("Draw by insufficient material second rule")
             return "draw"
-        
-        #ONLY BLITZ MODE
-        elif self.no_more_time() == 1:
+
+        # ONLY BLITZ MODE
+        if self.no_more_time() == 1:
             cur_color_player = self.Player1.color
-            self.handle_end_game(Config._("Player %s Loose because the timer ended") % cur_color_player)
+            self.handle_end_game(
+                Config._("Player %s Loose because the timer ended") % cur_color_player
+            )
             return cur_color_player
-        
-        elif self.no_more_time() == 2:
+
+        if self.no_more_time() == 2:
             cur_color_player = self.Player2.color
-            self.handle_end_game(Config._("Player %s Loose because the timer ended") % cur_color_player)
+            self.handle_end_game(
+                Config._("Player %s Loose because the timer ended") % cur_color_player
+            )
             return cur_color_player
-        
-        else:
-            return None
-        
+        return None
+
     def no_more_moves(self):
         """
         Check if the current player has no more moves possible
@@ -434,7 +483,11 @@ class Game:
         """
         valid_moves = []
 
-        pieces = self.Board.white_pawns | self.Board.white_queens if self.current_player.color == "white" else self.Board.black_pawns | self.Board.black_queens
+        pieces = (
+            self.Board.white_pawns | self.Board.white_queens
+            if self.current_player.color == "white"
+            else self.Board.black_pawns | self.Board.black_queens
+        )
 
         legal_moves = self.Board.legal_moves(self.current_player.color)
 
@@ -451,7 +504,7 @@ class Game:
             return self.Board.white_pawns == 0 and self.Board.white_queens == 0
         elif self.current_player.color == "black":
             return self.Board.black_pawns == 0 and self.Board.black_queens == 0
-        
+
     def threefold_repetition(self):
         """
         Check if the same position has been repeated 3 times.
@@ -463,17 +516,17 @@ class Game:
             self.Board.white_pawns,
             self.Board.white_queens,
             self.Board.black_pawns,
-            self.Board.black_queens
+            self.Board.black_queens,
         )
 
-        #creer liste board_states si inexistante
+        # creer liste board_states si inexistante
         if not hasattr(self, "board_states"):
-            self.board_states = []  
+            self.board_states = []
 
         self.board_states.append(current_state)
         count = self.board_states.count(current_state)
         return count >= 3
-    
+
     def twenty_five_move_rule(self):
         """
         Check if there has been 25 moves without capture or pawn movement.
@@ -485,12 +538,12 @@ class Game:
             self.Board.white_pawns,
             self.Board.black_pawns,
             self.Board.white_queens,
-            self.Board.black_queens
+            self.Board.black_queens,
         )
 
-        #creer liste boamove_history si inexistante
+        # creer liste boamove_history si inexistante
         if not hasattr(self, "move_history"):
-            self.move_history = []  
+            self.move_history = []
 
         self.move_history.append(current_state)
 
@@ -499,24 +552,30 @@ class Game:
 
         if len(self.move_history) == 26:
             for i in range(1, len(self.move_history)):
-
                 if (
-                    #verif pions bougent pas
-                    (self.move_history[i][0] != self.move_history[i - 1][0] or 
-                     self.move_history[i][1] != self.move_history[i - 1][1]
-                     )and(
-                    #verif pas de capture
-                     self.Board.bit_count(self.move_history[i][0]) != self.Board.bit_count(self.move_history[i - 1][0]) or
-                     self.Board.bit_count(self.move_history[i][1]) != self.Board.bit_count(self.move_history[i - 1][1]) or
-                     self.Board.bit_count(self.move_history[i][2]) != self.Board.bit_count(self.move_history[i - 1][2]) or
-                     self.Board.bit_count(self.move_history[i][3]) != self.Board.bit_count(self.move_history[i - 1][3]))
+                    # verif pions bougent pas
+                    (
+                        self.move_history[i][0] != self.move_history[i - 1][0]
+                        or self.move_history[i][1] != self.move_history[i - 1][1]
+                    )
+                    and (
+                        # verif pas de capture
+                        self.Board.bit_count(self.move_history[i][0])
+                        != self.Board.bit_count(self.move_history[i - 1][0])
+                        or self.Board.bit_count(self.move_history[i][1])
+                        != self.Board.bit_count(self.move_history[i - 1][1])
+                        or self.Board.bit_count(self.move_history[i][2])
+                        != self.Board.bit_count(self.move_history[i - 1][2])
+                        or self.Board.bit_count(self.move_history[i][3])
+                        != self.Board.bit_count(self.move_history[i - 1][3])
+                    )
                 ):
                     return False
 
             return True
 
         return False
-    
+
     def insufficient_material_rule_1(self):
         """
         Check if there are 3 pieces (with at least one queen) against 1 queen,
@@ -527,34 +586,52 @@ class Game:
         """
         if self.current_player.color == "white":
             if (
-                (self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 3) or 
-                (self.Board.bit_count(self.Board.black_pawns) == 1 and self.Board.bit_count(self.Board.black_queens) == 2) or 
-                (self.Board.bit_count(self.Board.black_pawns) == 2 and self.Board.bit_count(self.Board.black_queens) == 1)
-                ) and (
-                self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 1
-                ):
-                
+                (
+                    self.Board.bit_count(self.Board.black_pawns) == 0
+                    and self.Board.bit_count(self.Board.black_queens) == 3
+                )
+                or (
+                    self.Board.bit_count(self.Board.black_pawns) == 1
+                    and self.Board.bit_count(self.Board.black_queens) == 2
+                )
+                or (
+                    self.Board.bit_count(self.Board.black_pawns) == 2
+                    and self.Board.bit_count(self.Board.black_queens) == 1
+                )
+            ) and (
+                self.Board.bit_count(self.Board.white_pawns) == 0
+                and self.Board.bit_count(self.Board.white_queens) == 1
+            ):
                 self.count_insufficient_material_rule_1 += 1
 
             if self.count_insufficient_material_rule_1 >= 16:
                 return True
-            
+
         elif self.current_player.color == "black":
             if (
-                (self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 3) or 
-                (self.Board.bit_count(self.Board.white_pawns) == 1 and self.Board.bit_count(self.Board.white_queens) == 2) or 
-                (self.Board.bit_count(self.Board.white_pawns) == 2 and self.Board.bit_count(self.Board.white_queens) == 1)
-                ) and (
-                self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 1
-                ):
-                
+                (
+                    self.Board.bit_count(self.Board.white_pawns) == 0
+                    and self.Board.bit_count(self.Board.white_queens) == 3
+                )
+                or (
+                    self.Board.bit_count(self.Board.white_pawns) == 1
+                    and self.Board.bit_count(self.Board.white_queens) == 2
+                )
+                or (
+                    self.Board.bit_count(self.Board.white_pawns) == 2
+                    and self.Board.bit_count(self.Board.white_queens) == 1
+                )
+            ) and (
+                self.Board.bit_count(self.Board.black_pawns) == 0
+                and self.Board.bit_count(self.Board.black_queens) == 1
+            ):
                 self.count_insufficient_material_rule_1 += 1
-                
+
             if self.count_insufficient_material_rule_1 >= 16:
                 return True
-            
+
         return False
-    
+
     def insufficient_material_rule_2(self):
         """
         Check if there are 2 queens against 1 queen, or 1 queen against 1 queen
@@ -564,24 +641,38 @@ class Game:
         """
         if self.current_player.color == "white":
             if (
-                (self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 2) or 
-                (self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 1)
-                ) and (
-                self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 1
-                ):
+                (
+                    self.Board.bit_count(self.Board.black_pawns) == 0
+                    and self.Board.bit_count(self.Board.black_queens) == 2
+                )
+                or (
+                    self.Board.bit_count(self.Board.black_pawns) == 0
+                    and self.Board.bit_count(self.Board.black_queens) == 1
+                )
+            ) and (
+                self.Board.bit_count(self.Board.white_pawns) == 0
+                and self.Board.bit_count(self.Board.white_queens) == 1
+            ):
                 return True
-            
+
         elif self.current_player.color == "black":
             if (
-                (self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 2) or 
-                (self.Board.bit_count(self.Board.white_pawns) == 0 and self.Board.bit_count(self.Board.white_queens) == 1)
-                ) and (
-                self.Board.bit_count(self.Board.black_pawns) == 0 and self.Board.bit_count(self.Board.black_queens) == 1
-                ):
+                (
+                    self.Board.bit_count(self.Board.white_pawns) == 0
+                    and self.Board.bit_count(self.Board.white_queens) == 2
+                )
+                or (
+                    self.Board.bit_count(self.Board.white_pawns) == 0
+                    and self.Board.bit_count(self.Board.white_queens) == 1
+                )
+            ) and (
+                self.Board.bit_count(self.Board.black_pawns) == 0
+                and self.Board.bit_count(self.Board.black_queens) == 1
+            ):
                 return True
-            
+
         return False
-    
+
     def no_more_time(self):
         """
         Check if the timer has ended
@@ -592,10 +683,9 @@ class Game:
         if self.blitz == True:
             if self.Player1.timer <= 0:
                 return 1
-            elif self.Player2.timer <= 0:
+            if self.Player2.timer <= 0:
                 return 2
         return 0
-
 
     def load_historical(self, filename: str) -> bool:
         """
@@ -612,13 +702,13 @@ class Game:
             print(Config._("Error: File %s does not exist.") % filename)
             return False
 
-        with open(filename, "r") as file:
+        with open(filename, "r", encoding="utf-8") as file:
             lines = file.readlines()
 
         historical_moves = []
         for line in lines:
             if line.startswith("#") or not line.strip():
-                continue  
+                continue
             parts = line.split(".")
             if len(parts) > 1:
                 moves = parts[1].strip()
@@ -630,15 +720,16 @@ class Game:
         for turn in historical_moves:
             moves = turn.split(" ")
             for i in range(len(moves)):
-                if moves[i] in ["W", "B"] and i + 1 < len(moves): 
-                    color = moves[i]
-                    positions = moves[i + 1] 
+                if moves[i] in ["W", "B"] and i + 1 < len(moves):
+                    positions = moves[i + 1]
                     from_pos, to_pos = map(int, positions.split("-"))
-                    self.player_move(self.Board.manoury_to_bit_position(from_pos),
-                                     self.Board.manoury_to_bit_position(to_pos))
+                    self.player_move(
+                        self.Board.manoury_to_bit_position(from_pos),
+                        self.Board.manoury_to_bit_position(to_pos),
+                    )
                     self.game_states.append(self.save_state())
 
-        self.current_historical_position = len(self.game_states) -1
+        self.current_historical_position = len(self.game_states) - 1
 
         return True
 

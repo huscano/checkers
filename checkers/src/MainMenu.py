@@ -7,6 +7,7 @@ from .Config import Config
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 
+
 class MainMenu(Gtk.Window):
     def __init__(self):
         Gtk.Window.__init__(self, title=Config._("Checkers Game"))
@@ -35,13 +36,15 @@ class MainMenu(Gtk.Window):
             ("Load Game", self.on_load_game_clicked),
             ("Help", self.on_help_clicked),
             ("Settings", self.on_settings_clicked),
-            ("Quit", self.on_quit_clicked)
+            ("Quit", self.on_quit_clicked),
         ]
 
         for label, handler in buttons:
             button = Gtk.Button()
             button_label = Gtk.Label()
-            button_label.set_markup(f"<span size='16000'><b>{Config._(label)}</b></span>")
+            button_label.set_markup(
+                f"<span size='16000'><b>{Config._(label)}</b></span>"
+            )
             button.add(button_label)
             button.set_size_request(200, 55)
             button.connect("clicked", handler)
@@ -71,7 +74,9 @@ class MainMenu(Gtk.Window):
                 buttons=Gtk.ButtonsType.CLOSE,
                 text=Config._("Failed to load game"),
             )
-            error_dialog.format_secondary_text(Config._("The selected file could not be loaded."))
+            error_dialog.format_secondary_text(
+                Config._("The selected file could not be loaded.")
+            )
             error_dialog.run()
             error_dialog.destroy()
 

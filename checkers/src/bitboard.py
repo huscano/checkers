@@ -1,5 +1,6 @@
 from .Config import Config
 
+
 class Bitboard:
     def checkers_mask(size: int) -> int:
         """
@@ -17,7 +18,7 @@ class Bitboard:
             for col in range(size):
                 if (row + col) % 2 == 1:
                     bit_position = row * size + col
-                    mask |= (1 << bit_position)  
+                    mask |= 1 << bit_position
 
         return mask
 
@@ -30,7 +31,7 @@ class Bitboard:
 
         :param color: "white" for white pawns, "black" for the black ones.
         :type color: str
-        
+
         :return: The bitboard representing the pawns of the given color.
         :rtype: int
         """
@@ -40,14 +41,26 @@ class Bitboard:
             for col in range(size):
                 if (row + col) % 2 == 1:  # black square
                     bit_position = row * size + col
-                    
+
                     if color == "white" and row < rows_to_fill:  # White Pawns placement
-                        Config.logger.debug(Config._("Placing white pawns: row: %s, col: %s, bit_position: %s") % (str(row), str(col), str(bit_position)))
-                        pawns |= (1 << bit_position)
-                    
-                    elif color == "black" and row >= size - rows_to_fill:  # Black Pawns placement
-                        Config.logger.debug(Config._("Placing black pawns: row: %s, col: %s, bit_position: %s") % (str(row), str(col), str(bit_position)))
-                        pawns |= (1 << bit_position)
+                        Config.logger.debug(
+                            Config._(
+                                "Placing white pawns: row: %s, col: %s, bit_position: %s"
+                            )
+                            % (str(row), str(col), str(bit_position))
+                        )
+                        pawns |= 1 << bit_position
+
+                    elif (
+                        color == "black" and row >= size - rows_to_fill
+                    ):  # Black Pawns placement
+                        Config.logger.debug(
+                            Config._(
+                                "Placing black pawns: row: %s, col: %s, bit_position: %s"
+                            )
+                            % (str(row), str(col), str(bit_position))
+                        )
+                        pawns |= 1 << bit_position
 
         return pawns
 
@@ -69,7 +82,7 @@ class Bitboard:
 
     def merge_bitboards(bitboard1: int, bitboard2: int) -> int:
         """
-        Merge two given bitboards. 
+        Merge two given bitboards.
 
         :param bitboard1: the bitboard you want to merge
         :type bitboard1: int
@@ -131,11 +144,12 @@ class Bitboard:
         :return: New bitboard with an empty (0) on the from position and a piece (1) on the given position
         :rtype: int
         """
-        Config.logger.debug(Config._("Moving piece from %s to %s") % (str(from_pos), str(to_pos)))
+        Config.logger.debug(
+            Config._("Moving piece from %s to %s") % (str(from_pos), str(to_pos))
+        )
         bitboard = Bitboard.remove_piece(bitboard, from_pos)
         bitboard = Bitboard.add_piece(bitboard, to_pos)
         return bitboard
-
 
     def empty_position(bitboard: int, size: int) -> int:
         """
@@ -153,15 +167,20 @@ class Bitboard:
         mask = Bitboard.checkers_mask(size)
         return ~bitboard & mask
 
-    def empty_neighbors_in_each_direction(bitboard: int, directions: dict, size: int, enemy_bitboard: int,) -> dict:
+    def empty_neighbors_in_each_direction(
+        bitboard: int,
+        directions: dict,
+        size: int,
+        enemy_bitboard: int,
+    ) -> dict:
         """
         Check for two givens bitboard (friend & enemy) if for directions given on the friend board, no neighbors are present
 
         :param bitboard: the bitboard you want to check
         :type bitboard: int
 
-        :param direction: A dictionary mapping each direction to a binary shift value. 
-                        
+        :param direction: A dictionary mapping each direction to a binary shift value.
+
                         - Example : ``directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1} #8 is the board size``
         :type direction: dict[str, int]
 
@@ -179,20 +198,30 @@ class Bitboard:
         for direction, shift in directions.items():
             for s in shift:
                 if s > 0:
-                    empty_neighbors[direction] |= (bitboard << s) & Bitboard.empty_position(Bitboard.merge_bitboards(bitboard, enemy_bitboard), size) 
+                    empty_neighbors[direction] |= (
+                        bitboard << s
+                    ) & Bitboard.empty_position(
+                        Bitboard.merge_bitboards(bitboard, enemy_bitboard), size
+                    )
                 else:
-                    empty_neighbors[direction] |= (bitboard >> -s) & Bitboard.empty_position(Bitboard.merge_bitboards(bitboard, enemy_bitboard), size) 
+                    empty_neighbors[direction] |= (
+                        bitboard >> -s
+                    ) & Bitboard.empty_position(
+                        Bitboard.merge_bitboards(bitboard, enemy_bitboard), size
+                    )
         return empty_neighbors
 
-    def enemy_neighbors_in_each_direction(bitboard: int, directions: dict, enemy_bitboard: int, ally_bitboard) -> dict:
+    def enemy_neighbors_in_each_direction(
+        bitboard: int, directions: dict, enemy_bitboard: int, ally_bitboard
+    ) -> dict:
         """
         Checks for two given boards (friends and enemies) if for directions given on the friend board, enemies are present
 
         :param bitboard: the bitboard you want to check
         :type bitboard: int
 
-        :param direction: A dictionary mapping each direction to a binary shift value. 
-                        
+        :param direction: A dictionary mapping each direction to a binary shift value.
+
                         - Example : ``directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1} #8 is the board size``
         :type direction: dict[str, int]
 
@@ -210,9 +239,13 @@ class Bitboard:
         for direction, shift in directions.items():
             for s in shift:
                 if s > 0:
-                    enemy_neighbors[direction] |= (bitboard << s) & enemy_bitboard & ~ally_bitboard
+                    enemy_neighbors[direction] |= (
+                        (bitboard << s) & enemy_bitboard & ~ally_bitboard
+                    )
                 else:
-                    enemy_neighbors[direction] |= (bitboard >> -s) & enemy_bitboard & ~ally_bitboard
+                    enemy_neighbors[direction] |= (
+                        (bitboard >> -s) & enemy_bitboard & ~ally_bitboard
+                    )
         return enemy_neighbors
 
     def grid_to_bitboard(grid: list[list[str]], symbol: str, size: int) -> int:
@@ -230,15 +263,15 @@ class Bitboard:
 
         :return: The bitboard representing the given symbol.
         :rtype: int
-        """        
+        """
         bitboard = 0
         for i in range(size):
             for j in range(size):
                 if grid[i][j] == symbol:
                     bit_position = (size - 1 - i) * size + (size - 1 - j)
-                    bitboard |= (1 << bit_position)
+                    bitboard |= 1 << bit_position
         return bitboard
-    
+
     def get_list_position(bitboard: int, size: int) -> list:
         """
         Get the list of position of the given bitboard
@@ -256,7 +289,7 @@ class Bitboard:
                 if bitboard & (1 << bit_position) != 0:
                     positions.append(bit_position)
         return positions
-    
+
     def count_bits(bitboard: int) -> int:
         """
         Count the number of bits set to 1 in the given bitboard.

@@ -12,7 +12,9 @@ from gi.repository import Gtk, Gdk, GLib
 
 
 class GameGUI(Gtk.Window, Game, GameEventsHandler):
-    def __init__(self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str):
+    def __init__(
+        self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str
+    ):
         self.size = size
         self.blitz = blitz_mode
         self.timer = timer
@@ -56,7 +58,9 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
             self.chrono = os.path.join(base_path, "chrono.png")
 
     def _init_game(self):
-        Game.__init__(self, self.size, self.blitz, self.timer, self.ai_mode, self.ai_color)
+        Game.__init__(
+            self, self.size, self.blitz, self.timer, self.ai_mode, self.ai_color
+        )
         Gtk.Window.__init__(self, title=Config._("Checkers Game"))
         self.set_position(Gtk.WindowPosition.CENTER)
         self.set_default_size(1000, 700)
@@ -67,7 +71,9 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
     def _init_labels(self):
         self.label_player_turn = Gtk.Label()
-        self.label_player_turn.set_markup(Config._("<b>Player Turn :</b> %s") % self.current_player.color.capitalize())
+        self.label_player_turn.set_markup(
+            Config._("<b>Player Turn :</b> %s") % self.current_player.color.capitalize()
+        )
         self.label_player_turn.set_xalign(0)
         self.label_player_turn.set_margin_top(10)
         self.label_player_turn.set_margin_bottom(10)
@@ -182,7 +188,9 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         string_history = ""
         for move in self.historical:
             string_history += move + "\n"
-        self.label_history.set_markup(Config._("<b>Game History : </b> \n%s") % string_history)
+        self.label_history.set_markup(
+            Config._("<b>Game History : </b> \n%s") % string_history
+        )
         self.label_history.show_all()
 
     def create_menu_container(self):
@@ -209,37 +217,16 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         seconds = seconds % 60
 
         if self.current_player.color == "white":
-            self.label_blitz_white.set_text(Config._("White time : %s") % f"{int(minutes)} : {int(seconds)}")
+            self.label_blitz_white.set_text(
+                Config._("White time : %s") % f"{int(minutes)} : {int(seconds)}"
+            )
 
         if self.current_player.color == "black":
-            self.label_blitz_black.set_text(Config._("Black time : %s") % f"{int(minutes)} : {int(seconds)}")
+            self.label_blitz_black.set_text(
+                Config._("Black time : %s") % f"{int(minutes)} : {int(seconds)}"
+            )
 
         return True
-
-    def play_ai_turns(self):
-        if isinstance(self.current_player, AIPlayer):
-            game = self
-            game.blitz = False
-            ai = game.current_player
-
-            move = ai.get_best_move(game)
-            if move:
-                from_pos, to_pos = move[0], move[-1]
-                self.player_move(from_pos, to_pos)
-                self.refresh_display()
-                end = self.gui.check_end_game()
-                if end:
-                    self.gui.handle_end_game(self.gui.end_message)
-                    return False
-            else:
-                self.gui.check_end_game()
-                self.gui.handle_end_game(self.gui.end_message)
-                return False
-
-        if self.gui.ai_mode and isinstance(self.gui.current_player, AIPlayer):
-            GLib.timeout_add(1000, self.play_ai_turns)
-
-        return False
 
     def display_hint(self):
         ai = AIPlayer(self.current_player.color, None)

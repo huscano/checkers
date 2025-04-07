@@ -1,50 +1,44 @@
+"""AIPlayer.py"""
 import random
 from .bitboard import Bitboard
-import gettext
 from .Player import Player
-from .Board import Board
 from .Config import Config
 
+
 class AIPlayer(Player):
+    """AIPlayer class representing an AI player in the game."""
     def __init__(self, color, timer):
         super().__init__(color, timer)
         self.mode = self.get_best_move
-        self.depth = 3     #ISH57
+        self.depth = 3  # ISH57
         self.heuristic = self.evaluate_board_simple
         self.time = 5
         self.is_ai = True
-        return
-    
+
     def print_player_info(self):
         print(Config._("AI Player %s with timer: %s") % (self.color, self.timer))
-        return
-    
-    #ISH53/58/59
-    #Différentes heuristiques en option (Voir txt.txt):
-    #simple: Basé uniquement sur le matériel.
-    #advanced: Combine matériel + contrôle du plateau + mobilité.
-    #aggressive: Priorité aux prises et à la mobilité.
-    #defensive: Favorise la protection des pions.
+
     def evaluate_board_simple(self, game):
         """Evaluate the board using a simple heuristic based on material.
-        Hsimple = Wp * (pj - pa) + Wd * (dj - da)
+        Hsimple = wp * (pj - pa) + wd * (dj - da)
 
         :param game: the game object
         :type game: Game
         :return: the heuristic value of the board
         :rtype: int
-        """        
+        """
         from .Game import Game
+        game : Game = game
         end_game = game.check_end_game()
         if end_game == "draw":
             return 0
-        elif end_game == self.color:
+        if end_game == self.color:
             return 1000
-        elif end_game == self.opponent_color():
+        if end_game == self.opponent_color():
             return -1000
-        
-        Wp = 1  # Poids des pions
-        Wd = 3  # Poids des dames
+
+        weight_pawn = 1  # Weight of pawns
+        weight_queen = 3  # Weight of queens
         board = game.Board
         if self.color == "black":
             my_pawns = Bitboard.count_bits(board.black_pawns)
@@ -57,114 +51,109 @@ class AIPlayer(Player):
             opponent_pawns = Bitboard.count_bits(board.black_pawns)
             opponent_queens = Bitboard.count_bits(board.black_queens)
 
-        Hsimple = Wp * (my_pawns - opponent_pawns) + Wd * (my_queens - opponent_queens)
-        return Hsimple
+        score = weight_pawn * (my_pawns - opponent_pawns)
+        score = score + weight_queen * (my_queens - opponent_queens)
+        return score
 
     def evaluate_board_advanced(self, game):
         """Evaluate the board using an advanced heuristic based on material, control, and mobility.
-        Hadvanced = Wp * (pj - pa) + Wd * (dj - da) + Wc * (cj - ca) + Wm * (mj - ma)
+        Hadvanced = wp * (pj - pa) + Wd * (dj - da) + Wc * (cj - ca) + wm * (mj - ma)
 
         :param game: the game object
         :type game: Game
         :return: the heuristic value of the board
         :rtype: int
-        """        
+        """
         from .Game import Game
+        game : Game = game
         end_game = game.check_end_game()
         if end_game == "draw":
             return 0
-        elif end_game == self.color:
+        if end_game == self.color:
             return 1000
-        elif end_game == self.opponent_color():
+        if end_game == self.opponent_color():
             return -1000
-        
-        Wp = 1   
-        Wd = 3   
-        Wc = 0.5 
-        Wm = 0.5 
 
-        #materiel
+        weight_pawn = 1
+        weight_queen = 3
+        weight_control = 0.5
+        weight_mobility = 0.5
+
+        # materiel
         if self.color == "black":
-            pj = Bitboard.count_bits(game.Board.black_pawns)
-            dj = Bitboard.count_bits(game.Board.black_queens)
-            pa = Bitboard.count_bits(game.Board.white_pawns)
-            da = Bitboard.count_bits(game.Board.white_queens)
+            pawn_ally = Bitboard.count_bits(game.Board.black_pawns)
+            queen_ally = Bitboard.count_bits(game.Board.black_queens)
+            pawn_ennemy = Bitboard.count_bits(game.Board.white_pawns)
+            queen_ennemy = Bitboard.count_bits(game.Board.white_queens)
         else:
-            pj = Bitboard.count_bits(game.Board.white_pawns)
-            dj = Bitboard.count_bits(game.Board.white_queens)
-            pa = Bitboard.count_bits(game.Board.black_pawns)
-            da = Bitboard.count_bits(game.Board.black_queens)
-        #control
-        cj = game.Board.control_score(self.color)
-        ca = game.Board.control_score(self.opponent_color())
+            pawn_ally = Bitboard.count_bits(game.Board.white_pawns)
+            queen_ally = Bitboard.count_bits(game.Board.white_queens)
+            pawn_ennemy = Bitboard.count_bits(game.Board.black_pawns)
+            queen_ennemy = Bitboard.count_bits(game.Board.black_queens)
+        # control
+        control_ally = game.Board.control_score(self.color)
+        control_ennemy = game.Board.control_score(self.opponent_color())
 
-        #mobilité
-        mj = len(game.Board.legal_moves(self.color))
-        ma = len(game.Board.legal_moves(self.opponent_color()))
+        # mobilité
+        mobility_ally = len(game.Board.legal_moves(self.color))
+        mobility_ennemy = len(game.Board.legal_moves(self.opponent_color()))
 
-        Hadvanced = Wp * (pj - pa) + Wd * (dj - da) + Wc * (cj - ca) + Wm * (mj - ma)
-        return Hadvanced
+        score = weight_pawn * (pawn_ally - pawn_ennemy) + weight_queen * (queen_ally - queen_ennemy)
+        score = score + weight_control * (control_ally - control_ennemy)
+        score = score + weight_mobility * (mobility_ally - mobility_ennemy)
+        return score
 
-    def evaluate_board_aggressive(self, board):
+    def evaluate_board_endgame(self, game):
         # Implementer Heuristic
         pass
-
-    def evaluate_board_defensive(self, board):
-        # Implementer Heuristic
-        pass
-
-    #ISH59
-    #detecter si on est en fin de partie
-    #Definir critère spéciaux
-    def evaluate_board_endgame(self, board):
-        # Implementer Heuristic
-        pass
-    
 
     def minimax(self, game, depth, maximizing_player):
-        """The minimax algorithm 
+        """The minimax algorithm
 
         :param game: the game object
         :type game: Game
         :param depth: the depth of the search
         :type depth: int
-        :param maximizing_player: True if the current player is the maximizing player, False otherwise
+        :param maximizing_player: True if the current player is the maximizing player, 
+                                  False otherwise
         :type maximizing_player: bool
-        :return: the best value if the current player is the maximizing player, or the worst value if the current player is the minimizing player
+        :return: the best value if the current player is the maximizing player, 
+                 or the worst value if the current player is the minimizing player
         :rtype: int
-        """        
-        from .Game import Game   
+        """
+        from .Game import Game
+        game : Game = game
         if depth == 0 or game.check_end_game() is not None:
             return self.heuristic(game)
-        
+
         if maximizing_player:
-            max_eval = float('-inf')
+            max_score = float("-inf")
             for move, _ in game.Board.legal_moves(self.color):
                 game.player_move(move[0], move[-1])
-                eval = self.minimax(game, depth - 1, False)
+                score = self.minimax(game, depth - 1, False)
                 game.undo()
-                max_eval = max(max_eval, eval)
-            return max_eval
-        else:
-            min_eval = float('inf')
-            for move, _ in game.Board.legal_moves(self.opponent_color()):
-                game.player_move(move[0], move[-1])
-                eval = self.minimax(game, depth - 1, True)
-                game.undo()
-                min_eval = min(min_eval, eval)
-            return min_eval
-
+                max_score = max(max_score, score)
+            return max_score
+        min_score = float("inf")
+        for move, _ in game.Board.legal_moves(self.opponent_color()):
+            game.player_move(move[0], move[-1])
+            score = self.minimax(game, depth - 1, True)
+            game.undo()
+            min_score = min(min_score, score)
+        return min_score
+        
     def get_best_move(self, game):
         """Get the best move using the minimax algorithm
-        
+
         :param game: the game object
         :type game: Game
         :return: the best move recommended by the algorithm
         :rtype: list
         """
         from .Game import Game
+        game : Game = game
         best_move = []
-        best_value = float('-inf')
+        best_value = float("-inf")
         for move, _ in game.Board.legal_moves(self.color):
             game.player_move(move[0], move[-1])
             move_value = self.minimax(game, self.depth - 1, False)
@@ -179,7 +168,7 @@ class AIPlayer(Player):
         # to add some variability to the AI's playstyle
         if best_move:
             return random.choice(best_move)
-            
+
         return best_move
 
     def alphabeta(self, game, depth, alpha, beta, maximizing_player):
@@ -192,37 +181,39 @@ class AIPlayer(Player):
         :type alpha: int
         :param beta: the best value that the minimizer currently can guarantee at that level or above
         :type beta: int
-        :param maximizing_player: True if the current player is the maximizing player, False otherwise
+        :param maximizing_player: True if the current player is the maximizing player, 
+                                  False otherwise
         :type maximizing_player: bool
-        :return: the best value if the current player is the maximizing player, or the worst value if the current player is the minimizing player
+        :return: the best value if the current player is the maximizing player, 
+                 or the worst value if the current player is the minimizing player
         :rtype: int
         """
         from .Game import Game
+        game : Game = game
         if depth == 0 or game.check_end_game() is not None:
             return self.heuristic(game)
-        
+
         if maximizing_player:
-            max_eval = float('-inf')
+            max_score = float("-inf")
             for move, _ in game.Board.legal_moves(self.color):
                 game.player_move(move[0], move[-1])
-                eval = self.alphabeta(game, depth - 1, alpha, beta, False)
+                score = self.alphabeta(game, depth - 1, alpha, beta, False)
                 game.undo()
-                max_eval = max(max_eval, eval)
-                alpha = max(alpha, eval)
+                max_score = max(max_score, score)
+                alpha = max(alpha, score)
                 if beta <= alpha:
                     break
-            return max_eval
-        else:
-            min_eval = float('inf')
-            for move, _ in game.Board.legal_moves(self.opponent_color()):
-                game.player_move(move[0], move[-1])
-                eval = self.alphabeta(game, depth - 1, alpha, beta, True)
-                game.undo()
-                min_eval = min(min_eval, eval)
-                beta = min(beta, eval)
-                if beta <= alpha:
-                    break
-            return min_eval
+            return max_score
+        min_score = float("inf")
+        for move, _ in game.Board.legal_moves(self.opponent_color()):
+            game.player_move(move[0], move[-1])
+            score = self.alphabeta(game, depth - 1, alpha, beta, True)
+            game.undo()
+            min_score = min(min_score, score)
+            beta = min(beta, score)
+            if beta <= alpha:
+                break
+        return min_score
 
     def get_best_move_with_alphabeta(self, game):
         """Get the best move using the alpha-beta pruning algorithm
@@ -232,10 +223,11 @@ class AIPlayer(Player):
         :rtype: list
         """
         from .Game import Game
+        game : Game = game
         best_move = []
-        best_value = float('-inf')
-        alpha = float('-inf')
-        beta = float('inf')
+        best_value = float("-inf")
+        alpha = float("-inf")
+        beta = float("inf")
         for move, _ in game.Board.legal_moves(self.color):
             game.player_move(move[0], move[-1])
             move_value = self.alphabeta(game, self.depth - 1, alpha, beta, False)
@@ -245,13 +237,13 @@ class AIPlayer(Player):
                 best_move = [move]
             elif move_value == best_value:
                 best_move.append(move)
-            
+
         # If there are multiple best moves, choose one randomly
         # to add some variability to the AI's playstyle
         if best_move:
             return random.choice(best_move)
         return best_move
-    
+
     def set_ai_mode(self, mode: str):
         """Set the AI mode for the player.
         :param mode: the AI mode to set
@@ -273,10 +265,6 @@ class AIPlayer(Player):
             self.heuristic = self.evaluate_board_simple
         if heuristic == "advanced":
             self.heuristic = self.evaluate_board_advanced
-        if heuristic == "aggressive":
-            self.heuristic = self.evaluate_board_aggressive
-        if heuristic == "defensive":
-            self.heuristic = self.evaluate_board_defensive
         if heuristic == "endgame":
             self.heuristic = self.evaluate_board_endgame
 
@@ -286,5 +274,3 @@ class AIPlayer(Player):
         :type depth: int
         """
         self.depth = depth
-        
-        
