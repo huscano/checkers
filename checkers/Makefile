@@ -5,4 +5,5 @@ install:
 	@ pip install -e ./
 
 exe:
-	@ pyinstaller --onefile --name checkers --add-data "src:src" Main.py
+	@ pyinstaller --onefile --name checkers --add-data "src:src"  --add-data "assets:assets" --hidden-import=gi --hidden-import=gi.repository.Gtk --hidden-import=webbrowser Main.py
+

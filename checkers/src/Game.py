@@ -163,7 +163,6 @@ class Game:
         """
         Function only use for testing purpose
         """
-        
         # For testing purposes
         print("Blitz mode :", self.blitz)
         print("Player 1 :")
@@ -171,11 +170,8 @@ class Game:
         print("Player 2 :")
         self.Player2.print_player_info()
         print("Ai mode :", self.ai_mode)
-        print("Verbose mode :", Config.verbose)
-        print("Debug mode :", Config.debug)
         print("\nBoard :")
         self.Board.display_board()
-        # print("Current player :", self.current_player.color)
 
 
     def save_game(self, filename : str, save_historical : bool):

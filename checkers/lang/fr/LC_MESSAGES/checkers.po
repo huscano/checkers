@@ -3,17 +3,22 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: fr\n"
 
-msgid "Verbose: white paws placed: row: %s, col: %s, bit_position: %s"
-msgstr "Verbose: pions blancs places: ligne: %s, colonne: %s, position du bit: %s"
+msgid "Placing white pawns: row: %s, col: %s, bit_position: %s"
+msgstr "Placement des pions blancs: ligne: %s, colonne: %s, position du bit: %s"
 
-msgid "Verbose: black paws placed: row: %s, col: %s, bit_position: %s"
-msgstr "Verbose: pions noir places: ligne: %s, colonne: %s, position du bit: %s"
+msgid "Placing black pawns: row: %s, col: %s, bit_position: %s"
+msgstr "Placement des pions noir: ligne: %s, colonne: %s, position du bit: %s"
 
-msgid "Debug: Empty neighbors in each direction"
-msgstr "Debug: Voisin vide dans chaque directions"
+msgid "Empty neighbors in each direction"
+msgstr "Voisin vide dans chaque directions"
 
-msgid "Debug: Moving piece from %s to %s"
-msgstr "Debug: Movement de piece depuis %s vers %s"
+
+msgid "Enemy neighbors in each direction"
+msgstr "Voisin ennemi dans chaque directions"
+
+
+msgid "Moving piece from %s to %s"
+msgstr "Déplacement d'une pièce depuis %s vers %s"
 
 msgid "White pawn at position %s is promoted to a queen !"
 msgstr "Le pion blanc a la position %s a ete promu en dame !"
@@ -177,8 +182,8 @@ msgstr "Partie recommencée"
 msgid "Player %s loses by resignation, the game will restart"
 msgstr "Le joueur %s perd par abandon, la partie va recommencée"
 
-msgid "Debug : Print game state"
-msgstr "Debug : Afficher l'état du jeu"
+msgid "Print game state"
+msgstr "Afficher l'état du jeu"
 
 msgid "Enter your command: "
 msgstr "Entrez votre commande : "

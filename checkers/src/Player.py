@@ -8,7 +8,9 @@ class Player:
         Initializes a player with a color and a timer.
 
         :param color: The color of the player. Can be "white" or "black".
+        :type color: str
         :param timer: The timer of the player in minutes.
+        :type timer: int
         """
         self.color = color
         self.timer = timer
@@ -22,10 +24,11 @@ class Player:
         self.on_time_up_callback = None
 
     def set_on_time_up_callback(self, callback):
-        """
-        Permet à la classe Game (ou autre) de nous donner la fonction
-        à appeler quand le temps arrive à 0.
-        """
+        """Set the callback to be called when the time is up to 0.
+
+        :param callback: The callback function to be called when the time is up.
+        :type callback: function
+        """        
         self.on_time_up_callback = callback
 
     def forfeit_game(self):
@@ -38,8 +41,7 @@ class Player:
         """
         Start the timer of the player using a thread.
         """
-        if Config.debug:
-            print(Config._("Starting timer for %s with %d minutes") % (self.color, int(self.timer)))
+        Config.logger.debug(Config._("Starting timer for %s with %d minutes") % (self.color, int(self.timer)))
         if not self.running:
             self.timer_thread = threading.Thread(target=self.run_timer)
             self.running = True
@@ -49,31 +51,24 @@ class Player:
         """
         Run the timer of the player.
         """
-        if Config.debug:
-            print(Config._("Running timer for %s with %d minutes") % (self.color, int(self.timer)))
-
+        Config.logger.debug(Config._("Running timer for %s with %d minutes") % (self.color, int(self.timer)))
         while self.timer > 0 and self.running and not self.forfeit:
-            # On dort un peu, puis on actualise le timer
-            time.sleep(0.2)  # on peut ajuster la précision
-            self.timer -= 0.2/60  # décrémentation en minutes
+            time.sleep(0.2)  
+            self.timer -= 0.2/60  
 
-        # Si on sort de la boucle parce que self.timer <= 0, on signale la fin
         if self.timer <= 0:
             self.timer = 0
-            self.forfeit = True  # ou un autre indicateur
+            self.forfeit = True 
             if self.on_time_up_callback is not None:
-                # On notifie le jeu
                 self.on_time_up_callback(self)
         
-        if Config.debug:
-            print(Config._("Timer ended for %s") % self.color)
+        Config.logger.debug(Config._("Timer ended for %s") % self.color)
         
     def end_timer(self):
         """
         End the timer of the player.
         """
-        if Config.debug:
-            print(Config._("Ending timer for %s") % self.color)
+        Config.logger.debug(Config._("Ending timer for %s") % self.color)
         self.running = False
         if self.timer_thread:
             self.timer_thread.join()
@@ -94,6 +89,8 @@ class Player:
         print(Config._("Time remaining for %s: %d minutes %d seconds") % (self.color, int(minutes), int(seconds)))
 
     def copy(self):
+        """"
+        Create a copy of the player.
+        """
         new_player = Player(self.color, self.timer)
-        # Copier les autres attributs de Player
         return new_player
