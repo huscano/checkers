@@ -66,11 +66,11 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
     def _init_labels(self):
         self.label_player_turn = Gtk.Label()
-        self.label_player_turn.set_markup(Config._("<b>Player Turn :</b> %s") % self.current_player.color.capitalize())
+        self.label_player_turn.set_markup(Config._("<b>Player Turn :</b> %s") % Config._(self.current_player.color))
         self.label_player_turn.set_xalign(0)
         self.label_player_turn.set_margin_top(10)
         self.label_player_turn.set_margin_bottom(10)
-        self.label_player_turn.set_name("player-turn-label")
+        self.label_player_turn.set_name(Config._("player-turn-label"))
 
         self.label_history = Gtk.Label()
         self.label_history.set_markup(Config._("<b>Game History:</b>"))

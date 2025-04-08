@@ -409,3 +409,10 @@ msgstr "Match nul par règle de répétition triple"
 
 msgid "Save Game History"
 msgstr "Sauvegarder l'historique"
+
+
+msgid "black"
+msgstr "noir"
+
+msgid "white"
+msgstr "blanc"
