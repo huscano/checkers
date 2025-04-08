@@ -92,7 +92,7 @@ class Config:
                 elif key == "ai-level":
                     cls.ai_level = value
                 elif key == "lang":
-                    if value not in ["en", "fr"]:
+                    if value not in ["en", "fr", "es"]:
                         print("Language not recognized")
                         return
                     else:
