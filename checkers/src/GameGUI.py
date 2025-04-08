@@ -18,7 +18,6 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         self.timer = timer
         self.ai_mode = ai_mode
         self.ai_color = ai_color
-
         self._init_game()
 
         if isinstance(self.current_player, AIPlayer):
@@ -59,7 +58,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         Game.__init__(self, self.size, self.blitz, self.timer, self.ai_mode, self.ai_color)
         Gtk.Window.__init__(self, title=Config._("Checkers Game"))
         self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_default_size(1000, 700)
+        self.set_default_size(1100, 800)
         self.disable_click_on_grid = True
         self.move_data = {"from_row": None, "from_col": None}
         self.current_piece = None

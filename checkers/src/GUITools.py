@@ -220,7 +220,7 @@ class GUITools:
         # Language setting
         lang_label = Gtk.Label(label=Config._("Language:"))
         lang_combo = Gtk.ComboBoxText()
-        languages = ["en", "fr"]
+        languages = ["en", "fr", "es"]
         for lang in languages:
             lang_combo.append_text(lang)
 
