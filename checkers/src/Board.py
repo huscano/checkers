@@ -206,7 +206,8 @@ class Board:
 
     def manoury_to_bit_position(self, manoury_number: int):
         """
-        Converts a Manoury number (1 to (size*size)/2) to position in the bitboard (0 to size*size - 1).
+        Converts a Manoury number (1 to (size*size)/2) 
+        to position in the bitboard (0 to size*size - 1).
 
         :param manoury_number: number between 1 to (size*size)/2
         :type manoury_number: int
@@ -240,7 +241,8 @@ class Board:
 
     def bit_position_to_manoury(self, bit_position: int) -> int:
         """
-        Converts a bitboard position (0 to size*size - 1) to a Manoury notation (1 to (size*size)/2).
+        Converts a bitboard position (0 to size*size - 1) 
+        to a Manoury notation (1 to (size*size)/2).
 
         :param bit_position: Position in the bitboard.
         :type bit_position: int

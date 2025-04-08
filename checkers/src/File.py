@@ -7,7 +7,7 @@ from .Config import Config
 
 class File:
     """File management class.
-    This class provides methods to read and write game data to and from save files."""    
+    This class provides methods to read and write game data to and from save files."""
     HEADER = "# Save File"
     HEADER_HISTORY = "# Save File History"
     BLITZ_MODE = "# Blitz mode"

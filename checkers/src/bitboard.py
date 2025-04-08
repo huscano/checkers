@@ -1,7 +1,9 @@
+"""Bitboard module for checkers game."""
 from .Config import Config
 
-
 class Bitboard:
+    """This class provides methods to create, manipulate and check bitboards."""
+    @staticmethod
     def checkers_mask(size: int) -> int:
         """
         Generates a mask for the given board size.
@@ -22,6 +24,7 @@ class Bitboard:
 
         return mask
 
+    @staticmethod
     def initialize_pawns(size: int, color: str) -> int:
         """
         Initialize the pawns bitboard for the given color.
@@ -43,7 +46,7 @@ class Bitboard:
                     bit_position = row * size + col
 
                     if color == "white" and row < rows_to_fill:  # White Pawns placement
-                        Config.logger.debug(
+                        Config.logger.debug(    # pylint: disable=logging-not-lazy
                             Config._(
                                 "Placing white pawns: row: %s, col: %s, bit_position: %s"
                             )
@@ -54,7 +57,7 @@ class Bitboard:
                     elif (
                         color == "black" and row >= size - rows_to_fill
                     ):  # Black Pawns placement
-                        Config.logger.debug(
+                        Config.logger.debug(    # pylint: disable=logging-not-lazy
                             Config._(
                                 "Placing black pawns: row: %s, col: %s, bit_position: %s"
                             )
@@ -64,6 +67,7 @@ class Bitboard:
 
         return pawns
 
+    @staticmethod
     def is_empty(bitboard: int, position: int) -> bool:
         """
         Checks if the given position in the bitboard is empty.
@@ -71,7 +75,8 @@ class Bitboard:
         :param bitboard: the bitboard you want check
         :type bitboard: int
 
-        :param position: position you want check on the bitboard. The given position need to be the bit number not the manoury notation.
+        :param position: position you want check on the bitboard. 
+                         The given position need to be the bit number not the manoury notation.
         :type position: int
 
         :return: True if the given position is empty false otherwise
@@ -80,6 +85,7 @@ class Bitboard:
         """
         return (bitboard & (1 << position)) == 0
 
+    @staticmethod
     def merge_bitboards(bitboard1: int, bitboard2: int) -> int:
         """
         Merge two given bitboards.
@@ -95,6 +101,7 @@ class Bitboard:
         """
         return bitboard1 | bitboard2
 
+    @staticmethod
     def add_piece(bitboard: int, position: int) -> int:
         """
         Add a piece to the given position in the bitboard.
@@ -102,7 +109,8 @@ class Bitboard:
         :param bitboard: the bitboard you want to perform the action
         :type bitboard: int
 
-        :param position: position on which you want to add a piece. The given position need to be the bit number not the manoury notation.
+        :param position: position on which you want to add a piece. 
+                         The given position need to be the bit number not the manoury notation.
         :type position: int
 
         :return: The given bitboard edited with piece (1) on the given position
@@ -111,6 +119,7 @@ class Bitboard:
         """
         return bitboard | (1 << position)
 
+    @staticmethod
     def remove_piece(bitboard: int, position: int) -> int:
         """
         Removes a piece from the given position in the bitboard.
@@ -119,7 +128,8 @@ class Bitboard:
         :param bitboard: the bitboard you want to perform the action
         :type bitboard: int
 
-        :param position: position on which you want to remove a piece. The given position need to be the bit number not the manoury notation.
+        :param position: position on which you want to remove a piece. 
+                         The given position need to be the bit number not the manoury notation.
         :type position: int
 
         :return: The given bitboard edited with empty (0) on the given position
@@ -128,6 +138,7 @@ class Bitboard:
         """
         return bitboard & ~(1 << position)
 
+    @staticmethod
     def move_piece(bitboard: int, from_pos: int, to_pos: int) -> int:
         """
         Moves a piece from one position to another.
@@ -135,22 +146,26 @@ class Bitboard:
         :param bitboard: the bitboard you want to perform the action
         :type bitboard: int
 
-        :param from_pos: position where the piece come from. The given position need to be the bit number not the manoury notation.
+        :param from_pos: position where the piece come from. 
+                         The given position need to be the bit number not the manoury notation.
         :type position: int
 
-        :param to_pos: position where the piece must go. The given position need to be the bit number not the manoury notation.
+        :param to_pos: position where the piece must go. 
+                       The given position need to be the bit number not the manoury notation.
         :type position: int
 
-        :return: New bitboard with an empty (0) on the from position and a piece (1) on the given position
+        :return: New bitboard with an empty (0) on the from position 
+                 and a piece (1) on the given position
         :rtype: int
         """
-        Config.logger.debug(
+        Config.logger.debug(    # pylint: disable=logging-not-lazy
             Config._("Moving piece from %s to %s") % (str(from_pos), str(to_pos))
         )
         bitboard = Bitboard.remove_piece(bitboard, from_pos)
         bitboard = Bitboard.add_piece(bitboard, to_pos)
         return bitboard
 
+    @staticmethod
     def empty_position(bitboard: int, size: int) -> int:
         """
         Find all empty position on a given bitboard
@@ -167,6 +182,7 @@ class Bitboard:
         mask = Bitboard.checkers_mask(size)
         return ~bitboard & mask
 
+    @staticmethod
     def empty_neighbors_in_each_direction(
         bitboard: int,
         directions: dict,
@@ -174,14 +190,15 @@ class Bitboard:
         enemy_bitboard: int,
     ) -> dict:
         """
-        Check for two givens bitboard (friend & enemy) if for directions given on the friend board, no neighbors are present
+        Check for two givens bitboard (friend & enemy) 
+        if for directions given on the friend board, no neighbors are present
 
         :param bitboard: the bitboard you want to check
         :type bitboard: int
 
         :param direction: A dictionary mapping each direction to a binary shift value.
-
-                        - Example : ``directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1} #8 is the board size``
+                    - Example : directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1} 
+                    #8 is the board size
         :type direction: dict[str, int]
 
         :param size: bitboard size (8, 10, 12)
@@ -190,7 +207,8 @@ class Bitboard:
         :param enemy_bitboard: the bitboard representing enemy pieces,
         :type enemy_bitboard: int
 
-        :return: A dictionary mapping each direction to a bitboard representing the empty neighbors of the given bitboard in each direction.
+        :return: A dictionary mapping each direction to a bitboard representing
+                 the empty neighbors of the given bitboard in each direction.
         :rtype: dict[str, int]
         """
         Config.logger.debug(Config._("Empty neighbors in each direction"))
@@ -211,18 +229,19 @@ class Bitboard:
                     )
         return empty_neighbors
 
+    @staticmethod
     def enemy_neighbors_in_each_direction(
         bitboard: int, directions: dict, enemy_bitboard: int, ally_bitboard
     ) -> dict:
         """
-        Checks for two given boards (friends and enemies) if for directions given on the friend board, enemies are present
+        Checks for two given boards (friends and enemies) 
+        if for directions given on the friend board, enemies are present
 
         :param bitboard: the bitboard you want to check
         :type bitboard: int
 
         :param direction: A dictionary mapping each direction to a binary shift value.
-
-                        - Example : ``directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1} #8 is the board size``
+                    - Example : directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1}
         :type direction: dict[str, int]
 
         :param enemy_bitboard: the bitboard representing enemy pieces,
@@ -231,7 +250,8 @@ class Bitboard:
         :param ally_bitboard: the bitboard representing ally pieces,
         :type ally_bitboard: int
 
-        :return: A dictionary mapping each direction to a bitboard representing the enemy neighbors of the given bitboard in each direction.
+        :return: A dictionary mapping each direction to a bitboard representing 
+                the enemy neighbors of the given bitboard in each direction.
         :rtype: dict[str, int]
         """
         Config.logger.debug(Config._("Enemy neighbors in each direction"))
@@ -248,6 +268,7 @@ class Bitboard:
                     )
         return enemy_neighbors
 
+    @staticmethod
     def grid_to_bitboard(grid: list[list[str]], symbol: str, size: int) -> int:
         """
         Converts the given symbol representation of the board to a bitboard.
@@ -255,7 +276,8 @@ class Bitboard:
         :param grid: A 2D list representing the board.
         :type grid: list[list[str]]
 
-        :param symbol: The symbol to convert to a bitboard. "o" for white pawns, "x" for black pawns, "O" for white queens, "X" for black queens.
+        :param symbol: The symbol to convert to a bitboard. "o" for white pawns, 
+                    "x" for black pawns, "O" for white queens, "X" for black queens.
         :type symbol: str
 
         :param size: The size of the board.
@@ -272,6 +294,7 @@ class Bitboard:
                     bitboard |= 1 << bit_position
         return bitboard
 
+    @staticmethod
     def get_list_position(bitboard: int, size: int) -> list:
         """
         Get the list of position of the given bitboard
@@ -290,6 +313,7 @@ class Bitboard:
                     positions.append(bit_position)
         return positions
 
+    @staticmethod
     def count_bits(bitboard: int) -> int:
         """
         Count the number of bits set to 1 in the given bitboard.
