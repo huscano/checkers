@@ -114,7 +114,7 @@ class BoardDisplay:
         self.display_piece()
         self.gui.remove_highlight()
         self.gui.handle_history()
-        self.gui.label_player_turn.set_markup(Config._("<b> Player Turn : </b> %s") % self.gui.current_player.color)
+        self.gui.label_player_turn.set_markup(Config._("<b> Player Turn : </b> %s") % Config._(self.gui.current_player.color))
         self.gui.show_all()
 
     def highlight_cell(self, row: int, col: int):

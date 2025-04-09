@@ -408,3 +408,9 @@ msgstr "Empate por regla de repetición triple"
 
 msgid "Save Game History"
 msgstr "Guardar historial del juego"
+
+msgid "black"
+msgstr "negro"
+
+msgid "white"
+msgstr "blanco"

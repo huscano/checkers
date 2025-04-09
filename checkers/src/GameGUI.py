@@ -147,6 +147,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         GLib.timeout_add(1000, self.update_timer)
 
     def _finalize_ui(self):
+        self.board_display.refresh_display()
         self.show_all()
 
     def _setup_board_display(self):
