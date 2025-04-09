@@ -237,9 +237,9 @@ class GUITools:
 
         # Show the dialog and wait for a response
         response = dialog.run()
-        if response == Gtk.ResponseType.OK: # if the user clicked OK
-            # Get the selected values from the combo boxes
-            try:
+        if response == Gtk.ResponseType.OK: # if the user clicked OK     
+            # Get the selected values from the combo boxes       
+            try:    
                 # Size
                 size_text = size_combo.get_active_text()
                 if size_text is None:

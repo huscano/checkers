@@ -414,3 +414,15 @@ msgstr "negro"
 
 msgid "white"
 msgstr "blanco"
+
+msgid "Authors"
+msgstr "Autores"
+
+msgid "Last Release"
+msgstr "Última versión"
+
+msgid "VERSION"
+msgstr "VERSIÓN"
+
+msgid "Welcome to Checkers!"
+msgstr "Bienvenido al juego de damas"

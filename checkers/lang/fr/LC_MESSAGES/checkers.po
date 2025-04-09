@@ -280,10 +280,10 @@ msgid "Game"
 msgstr "Partie"
 
 msgid "Undo"
-msgstr "Reculer"
+msgstr "Annuler le coup"
 
 msgid "Redo"
-msgstr "Avancer"
+msgstr "Rejouer le coup"
 
 msgid "Hint"
 msgstr "Conseil"
@@ -415,3 +415,12 @@ msgstr "noir"
 
 msgid "white"
 msgstr "blanc"
+
+msgid "Authors"
+msgstr "Auteurs"
+
+msgid "Last Release"
+msgstr "Dernière version"
+
+msgid "Welcome to Checkers!"
+msgstr "Bienvenue au jeu de dames !"
