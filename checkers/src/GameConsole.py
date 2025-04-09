@@ -128,6 +128,8 @@ class GameConsole(Game):
             accepting_undo = input(Config._("Are you ok with %s to undo his move? (y/n): ") % cur_color_player)
             if accepting_undo == 'y':
                 if self.undo():
+                    if isinstance(self.current_player, AIPlayer):
+                        self.undo()
                     print(Config._("Undoing the last move."))
                     self.Board.display_board()
             else:
@@ -176,7 +178,7 @@ class GameConsole(Game):
             print(Config._("Legal moves:"))
             print(manoury_legal_moves)
 
-        if command == "replay" and not self.replaymode:
+        elif command == "replay" and not self.replaymode:
             print(Config._("\nYou are going to replay an old game"))
             filename = input(Config._("Enter the name of the file: \n"))
             if self.load_historical(filename):
@@ -193,7 +195,7 @@ class GameConsole(Game):
         elif command == "previous" and self.replaymode:
             self.previous()
 
-        if command == "restartfrom" and self.replaymode:
+        elif command == "restartfrom" and self.replaymode:
             print(Config._("The game is restarting from this position"))
             self.replaymode = False
             self.redo_stack.clear()

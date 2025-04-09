@@ -18,7 +18,6 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         self.timer = timer
         self.ai_mode = ai_mode
         self.ai_color = ai_color
-
         self._init_game()
 
         if isinstance(self.current_player, AIPlayer):
@@ -59,7 +58,8 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         Game.__init__(self, self.size, self.blitz, self.timer, self.ai_mode, self.ai_color)
         Gtk.Window.__init__(self, title=Config._("Checkers Game"))
         self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_default_size(1000, 700)
+        self.set_default_size(1200, 900)
+        self.set_resizable(False)
         self.disable_click_on_grid = True
         self.move_data = {"from_row": None, "from_col": None}
         self.current_piece = None
@@ -67,11 +67,11 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
 
     def _init_labels(self):
         self.label_player_turn = Gtk.Label()
-        self.label_player_turn.set_markup(Config._("<b>Player Turn :</b> %s") % self.current_player.color.capitalize())
+        self.label_player_turn.set_markup(Config._("<b>Player Turn :</b> %s") % Config._(self.current_player.color))
         self.label_player_turn.set_xalign(0)
         self.label_player_turn.set_margin_top(10)
         self.label_player_turn.set_margin_bottom(10)
-        self.label_player_turn.set_name("player-turn-label")
+        self.label_player_turn.set_name(Config._("player-turn-label"))
 
         self.label_history = Gtk.Label()
         self.label_history.set_markup(Config._("<b>Game History:</b>"))
@@ -148,6 +148,7 @@ class GameGUI(Gtk.Window, Game, GameEventsHandler):
         GLib.timeout_add(1000, self.update_timer)
 
     def _finalize_ui(self):
+        self.board_display.refresh_display()
         self.show_all()
 
     def _setup_board_display(self):

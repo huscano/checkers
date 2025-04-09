@@ -1,0 +1,428 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: es\n"
+
+msgid "Verbose: white paws placed: row: %s, col: %s, bit_position: %s"
+msgstr "Verbose: patas blancas colocadas: fila: %s, columna: %s, posición del bit: %s"
+
+msgid "Verbose: black paws placed: row: %s, col: %s, bit_position: %s"
+msgstr "Verbose: patas negras colocadas: fila: %s, columna: %s, posición del bit: %s"
+
+msgid "Debug: Empty neighbors in each direction"
+msgstr "Debug: Vecinos vacíos en cada dirección"
+
+msgid "Debug: Moving piece from %s to %s"
+msgstr "Debug: Moviendo pieza de %s a %s"
+
+msgid "White pawn at position %s is promoted to a queen !"
+msgstr "El peón blanco en la posición %s se ha promovido a reina!"
+
+msgid "Black pawn at position %s is promoted to a queen !"
+msgstr "El peón negro en la posición %s se ha promovido a reina!"
+
+msgid "The Manoury number must be between 1 and %s"
+msgstr "El número Manoury debe estar entre 1 y %s"
+
+msgid "Error: File is too short."
+msgstr "Error: El archivo es demasiado corto."
+
+msgid "Error: Save File must start with '# Save File'."
+msgstr "Error: El archivo de guardado debe comenzar con '# Archivo de Guardado'."
+
+msgid "Error: Invalid current player color in line 2."
+msgstr "Error: Color del jugador actual inválido en la línea 2."
+
+msgid "Error: Timers must be integers or float at lines %s and %s."
+msgstr "Error: Los temporizadores deben ser enteros o flotantes en las líneas %s y %s."
+
+msgid "Error: Timers must be greater than 0 at lines %s and %s."
+msgstr "Error: Los temporizadores deben ser mayores que 0 en las líneas %s y %s."
+
+msgid "Error: Invalid AI color at line %s."
+msgstr "Error: Color de IA inválido en la línea %s."
+
+msgid "Error: Unexpected section/line at line %s."
+msgstr "Error: Sección/línea inesperada en la línea %s."
+
+msgid "Error: Invalid board size %s x %s at lines %s - %s."
+msgstr "Error: Tamaño del tablero inválido %s x %s en las líneas %s - %s."
+
+msgid "Error: Inconsistent board row sizes at lines %s - %s."
+msgstr "Error: Tamaños de filas del tablero inconsistentes en las líneas %s - %s."
+
+msgid "Error: Invalid character in board at lines %s - %s."
+msgstr "Error: Carácter inválido en el tablero en las líneas %s - %s."
+
+msgid "Error: Invalid move format in historical data."
+msgstr "Error: Formato de movimiento inválido en los datos históricos."
+
+msgid "Invalid move: Manoury conversion failed."
+msgstr "Movimiento inválido: la conversión a formato Manoury falló."
+
+msgid "No moves to undo"
+msgstr "No hay movimientos para deshacer"
+
+msgid "No moves to redo"
+msgstr "No hay movimientos para rehacer"
+
+msgid "Player %s Loose because he has no more pieces"
+msgstr "El jugador %s pierde porque no tiene más piezas"
+
+msgid "Player %s Loose because he has no more moves possible"
+msgstr "El jugador %s pierde porque no tiene más movimientos posibles"
+
+msgid "Player %s Loose by threefold repetition rule"
+msgstr "El jugador %s pierde por la regla de repetición triple"
+
+msgid "Draw by fifty-move rule"
+msgstr "Empate por la regla de cincuenta movimientos"
+
+msgid "Draw by insufficient material first rule"
+msgstr "Empate por material insuficiente primera regla"
+
+msgid "Draw by insufficient material second rule"
+msgstr "Empate por material insuficiente segunda regla"
+
+msgid "Player %s Loose because the timer ended"
+msgstr "El jugador %s pierde porque se acabó el tiempo"
+
+msgid "Already at the first move."
+msgstr "Ya en el primer movimiento."
+
+msgid "Already at the last move."
+msgstr "Ya en el último movimiento."
+
+msgid "Error: File %s does not exist."
+msgstr "Error: El archivo %s no existe."
+
+msgid "Invalid move"
+msgstr "Movimiento inválido"
+
+msgid "%s's turn to play"
+msgstr "Turno de %s para jugar"
+
+msgid "Help:"
+msgstr "Ayuda:"
+
+msgid "  q  - Quit the game"
+msgstr "  q  - Salir del juego"
+
+msgid "  h  - Display this help message"
+msgstr "  h  - Mostrar este mensaje de ayuda"
+
+msgid "  xx-xx - Play a move"
+msgstr "  xx-xx - Jugar un movimiento"
+
+msgid "  s  - Save the game"
+msgstr "  s  - Guardar el juego"
+
+msgid "  history - Display the historical"
+msgstr "  history - Mostrar el historial"
+
+msgid "  sh - Save the historical"
+msgstr "  sh - Guardar el historial"
+
+msgid "  undo - Undo the last move"
+msgstr "  undo - Deshacer el último movimiento"
+
+msgid "  redo - Redo the last move"
+msgstr "  redo - Rehacer el último movimiento"
+
+msgid "  resign - Resign the game"
+msgstr "  resign - Rendirse en el juego"
+
+msgid "  restart - Restart the game"
+msgstr "  restart - Reiniciar el juego"
+
+msgid "  draw - Offer a draw"
+msgstr "  draw - Ofrecer un empate"
+
+msgid "  legal_moves - Display the legal moves"
+msgstr "  legal_moves - Mostrar los movimientos legales"
+
+msgid "  replay - Replay an old game"
+msgstr "  replay - Reproducir un juego antiguo"
+
+msgid "  next - Next move in replay mode"
+msgstr "  next - Siguiente movimiento en modo reproducción"
+
+msgid "  previous - Previous move in replay mode"
+msgstr "  previous - Movimiento anterior en modo reproducción"
+
+msgid "  restartfrom - Restart the game from the current position in replay mode"
+msgstr "  restartfrom - Reiniciar el juego desde la posición actual en modo reproducción"
+
+msgid "Player %s is playing %s -> %s"
+msgstr "El jugador %s está jugando %s -> %s"
+
+msgid "Closing the game."
+msgstr "Cerrando el juego."
+
+msgid "Undoing the last move."
+msgstr "Deshaciendo el último movimiento."
+
+msgid "Undo refused"
+msgstr "Deshacer rechazado"
+
+msgid "Redoing the last move."
+msgstr "Rehaciendo el último movimiento."
+
+msgid "Redo refused"
+msgstr "Rehacer rechazado"
+
+msgid "Game restarted"
+msgstr "Juego reiniciado"
+
+msgid "Player %s loses by resignation, the game will restart"
+msgstr "El jugador %s pierde por rendición, el juego se reiniciará"
+
+msgid "Debug : Print game state"
+msgstr "Debug : Imprimir estado del juego"
+
+msgid "Enter your command: "
+msgstr "Ingrese su comando: "
+
+msgid "Exiting the game."
+msgstr "Saliendo del juego."
+
+msgid "Enter the name of the save file: "
+msgstr "Ingrese el nombre del archivo de guardado: "
+
+msgid "Do you want to save the history? (y/n): "
+msgstr "¿Desea guardar el historial? (s/n): "
+
+msgid "Are you ok with %s to undo his move? (y/n): "
+msgstr "¿Está de acuerdo con que %s deshaga su movimiento? (s/n): "
+
+msgid "Are you ok with %s to redo his move? (y/n): "
+msgstr "¿Está de acuerdo con que %s rehaga su movimiento? (s/n): "
+
+msgid "\nPlayer %s offers a draw\n"
+msgstr "\nEl jugador %s ofrece un empate\n"
+
+msgid "Do you accept the draw? (y/n): "
+msgstr "¿Acepta el empate? (s/n): "
+
+msgid "Draw accepted, the game is going to end"
+msgstr "Empate aceptado, el juego va a terminar"
+
+msgid "Draw refused"
+msgstr "Empate rechazado"
+
+msgid "Legal moves:"
+msgstr "Movimientos legales:"
+
+msgid "\nYou are going to replay an old game"
+msgstr "\nVas a reproducir un juego antiguo"
+
+msgid "Enter the name of the file: \n"
+msgstr "Ingrese el nombre del archivo: \n"
+
+msgid "\nHistorical file loaded successfully."
+msgstr "\nArchivo histórico cargado con éxito."
+
+msgid "Failed to load historical file."
+msgstr "Error al cargar el archivo histórico."
+
+msgid "The game is restarting from this position"
+msgstr "El juego se reinicia desde esta posición"
+
+msgid "Unknown command: %s"
+msgstr "Comando desconocido: %s"
+
+msgid "\033[91m❌ Error: %s\033[0m you can check the legal moves with the command 'legal_moves'"
+msgstr "\033[91m❌ Error: %s\033[0m puedes verificar los movimientos legales con el comando 'legal_moves'"
+
+msgid "Game History:"
+msgstr "Historial del juego:"
+
+msgid "Starting timer for %s with %d minutes"
+msgstr "Iniciando temporizador para %s con %d minutos"
+
+msgid "Running timer for %s with %d minutes"
+msgstr "Ejecutando temporizador para %s con %d minutos"
+
+msgid "Timer ended for %s"
+msgstr "Temporizador terminado para %s"
+
+msgid "Ending timer for %s"
+msgstr "Finalizando temporizador para %s"
+
+msgid "Player %s with timer: %s"
+msgstr "Jugador %s con temporizador: %s"
+
+msgid "Time remaining for %s: %d minutes %d seconds"
+msgstr "Tiempo restante para %s: %d minutos %d segundos"
+
+msgid "<b> Player Turn : </b> %s"
+msgstr "<b> Turno del jugador : </b> %s"
+
+msgid "File"
+msgstr "Archivo"
+
+msgid "New Game"
+msgstr "Nuevo juego"
+
+msgid "Load Game"
+msgstr "Cargar juego"
+
+msgid "Save Game"
+msgstr "Guardar juego"
+
+msgid "Quit"
+msgstr "Salir"
+
+msgid "Help"
+msgstr "Ayuda"
+
+msgid "Game"
+msgstr "Juego"
+
+msgid "Undo"
+msgstr "Deshacer"
+
+msgid "Redo"
+msgstr "Rehacer"
+
+msgid "Hint"
+msgstr "Consejo"
+
+msgid "Draw"
+msgstr "Empate"
+
+msgid "Resign"
+msgstr "Rendirse"
+
+msgid "About"
+msgstr "Acerca de"
+
+msgid "Checkers Game"
+msgstr "Juego de damas"
+
+msgid "<b>Game History : </b>"
+msgstr "<b>Historial del juego : </b>"
+
+msgid "White time : "
+msgstr "Tiempo jugador blanco : "
+
+msgid "Black time : "
+msgstr "Tiempo jugador negro : "
+
+msgid "<b>Game History : </b> \n%s"
+msgstr "<b>Historial del juego : </b> \n%s"
+
+msgid "<b>Game Over !</b>\n%s"
+msgstr "<b>¡Fin del juego!</b>\n%s"
+
+msgid "White time : %s"
+msgstr "Tiempo jugador blanco : %s"
+
+msgid "Black time : %s"
+msgstr "Tiempo jugador negro : %s"
+
+msgid "An error occurred while loading the game."
+msgstr "Ocurrió un error al cargar el juego."
+
+msgid "Player %s do you want to resign ?"
+msgstr "Jugador %s, ¿quieres rendirte?"
+
+msgid "Player %s loose by resignation"
+msgstr "El jugador %s pierde por rendición"
+
+msgid "Player %s propose a draw"
+msgstr "El jugador %s propone un empate"
+
+msgid "Player %s do you accept the draw ?"
+msgstr "Jugador %s, ¿aceptas el empate?"
+
+msgid "Confirm Undo"
+msgstr "Confirmar deshacer"
+
+msgid "Are you sure you want to undo your last move ?"
+msgstr "¿Estás seguro de que quieres deshacer tu último movimiento?"
+
+msgid "Confirm Redo"
+msgstr "Confirmar rehacer"
+
+msgid "Are you sure you want to redo your last move ?"
+msgstr "¿Estás seguro de que quieres rehacer tu último movimiento?"
+
+msgid "Select a game file"
+msgstr "Seleccionar un archivo de juego"
+
+msgid "How to play Checkers:\n\n"
+            "1. Click on a square to select a piece.\n"
+            "2. Click on the square where you want to move the piece.\n"
+            "3. To capture an opponent's piece, jump over it to an empty square.\n"
+            "4. The game ends when one player has no pieces left or cannot make a move etc..\n"
+            "5. Queens can move and capture in both directions.\n"
+            "6. You can find the official rules at the link below.\n"
+
+msgstr "Cómo jugar a las damas:\n\n1. Haz clic en un cuadro para seleccionar una pieza.\n2. Haz clic en el cuadro donde deseas mover la pieza.\n3. Para capturar una pieza del oponente, salta sobre ella hasta un cuadro vacío.\n4. El juego termina cuando un jugador no tiene más piezas o no puede hacer un movimiento, etc.\n5. Las damas pueden moverse y capturar en ambas direcciones.\n6. Puedes encontrar las reglas oficiales en el enlace a continuación.\n"
+
+msgid "Open rules"
+msgstr "Abrir reglas"
+
+msgid "Game Settings"
+msgstr "Configuración del juego"
+
+msgid "Board Size:"
+msgstr "Tamaño del tablero:"
+
+msgid "Blitz Mode:"
+msgstr "Modo Blitz (tiempo límite):"
+
+msgid "True"
+msgstr "Verdadero"
+
+msgid "False"
+msgstr "Falso"
+
+msgid "Time (minutes):"
+msgstr "Tiempo (minutos):"
+
+msgid "AI Color (W/B/A/None):"
+msgstr "Color de IA (B/N/A/Ninguno):"
+
+msgid "Invalid AI color"
+msgstr "Color de IA inválido"
+
+msgid "Invalid input"
+msgstr "Entrada inválida"
+
+msgid "Failed to load game"
+msgstr "Error al cargar el juego"
+
+msgid "The selected file could not be loaded."
+msgstr "El archivo seleccionado no se pudo cargar."
+
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "Player %s win"
+msgstr "El jugador %s gana"
+
+msgid "Draw by threefold repetition rule"
+msgstr "Empate por regla de repetición triple"
+
+msgid "Save Game History"
+msgstr "Guardar historial del juego"
+
+msgid "black"
+msgstr "negro"
+
+msgid "white"
+msgstr "blanco"
+
+msgid "Authors"
+msgstr "Autores"
+
+msgid "Last Release"
+msgstr "Última versión"
+
+msgid "VERSION"
+msgstr "VERSIÓN"
+
+msgid "Welcome to Checkers!"
+msgstr "Bienvenido al juego de damas"

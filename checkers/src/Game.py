@@ -309,7 +309,7 @@ class Game:
 
     def undo(self):
         if not self.undo_stack:
-            print(Config._("No moves to undo"))
+            #print(Config._("No moves to undo"))
             return False
 
         # Save the current state to the redo stack
