@@ -33,8 +33,8 @@ class MainMenu(Gtk.Window):
         buttons = [
             ("New Game", self.on_new_game_clicked),
             ("Load Game", self.on_load_game_clicked),
-            ("Help", self.on_help_clicked),
             ("Settings", self.on_settings_clicked),
+            ("Help", self.on_help_clicked),
             ("Quit", self.on_quit_clicked)
         ]
 
@@ -76,8 +76,8 @@ class MainMenu(Gtk.Window):
         buttons = [
             ("New Game", self.on_new_game_clicked),
             ("Load Game", self.on_load_game_clicked),
-            ("Help", self.on_help_clicked),
             ("Settings", self.on_settings_clicked),
+            ("Help", self.on_help_clicked),
             ("Quit", self.on_quit_clicked)
         ]
 
