@@ -1,3 +1,4 @@
+"""Main file for the Checkers game."""
 import os
 import sys
 import argparse
@@ -5,8 +6,8 @@ import logging
 from src.GameConsole import GameConsole
 from src.Config import Config
 from src.Game import Game
-from src.AIPlayer import AIPlayer
 from src.MainMenu import MainMenu
+from src import __version__
 
 
 EXIT_SUCCESS = 0
@@ -15,7 +16,6 @@ EXIT_FAILURE = 1
 
 def main():
     """Main function for the program."""
-
     try:
         args = parse_args()
     except SystemExit:  # If there is an error in the arguments
@@ -80,7 +80,6 @@ def ai_option(args: argparse.Namespace, game: Game):
             game.Player1.set_ai_mode(args.ai_mode)
             game.Player2.set_ai_mode(args.ai_mode)
 
-    # ISH57
     if args.ai_depth:
         if args.ai == "W":
             game.Player1.depth = args.ai_depth
@@ -90,7 +89,6 @@ def ai_option(args: argparse.Namespace, game: Game):
             game.Player1.depth = args.ai_depth
             game.Player2.depth = args.ai_depth
 
-    # ISH58/59
     if args.ai_heuristic:
         if args.ai == "W":
             game.Player1.set_ai_heuristic(args.ai_heuristic)
@@ -100,7 +98,6 @@ def ai_option(args: argparse.Namespace, game: Game):
             game.Player1.set_ai_heuristic(args.ai_heuristic)
             game.Player2.set_ai_heuristic(args.ai_heuristic)
 
-    # ISH60
     if args.ai_time:
         if args.ai == "W":
             game.Player1.time = args.ai_time
@@ -121,27 +118,35 @@ def setup_config(args: argparse.Namespace):
         Config.logger.setLevel(logging.DEBUG)
         Config.logger.debug("Debug mode activated")
 
+def load_game(filename: str, contest=False):
+    """Load a game from a file.
+    
+    :param filename: name of the file to load
+    :type filename: str
+    :param contest: if True, load the game in contest mode
+    :type contest: bool
+    :return: the loaded game
+    :rtype: Game
+    """
+    Config.logger.info("Load game from file: %s", filename)
+    if not os.path.exists(filename):
+        print("Error: File not found.", file=sys.stderr)
+        return None
+    game = GameConsole.load_game(filename, GameConsole)
+    if game is None:
+        return None
+    if contest:
+        Config.logger.info("Contest mode activated from file: %s", filename)
+        game.contest = True
+    return game
 
 def create_game(args: argparse.Namespace):
     """Create a game with the given arguments."""
     if args.filename:
-        Config.logger.info("Load game from file: %s", args.filename)
-        if not os.path.exists(args.filename):
-            print("Error: File not found.", file=sys.stderr)
-            return None
-        game = GameConsole.load_game(args.filename, GameConsole)
-        if game is None:
-            return None
+        game = load_game(args.filename)
         return game
-    elif args.contest:
-        Config.logger.info("Contest mode activated from file: %s", args.contest)
-        if not os.path.exists(args.contest):
-            print("Error: File not found.", file=sys.stderr)
-            return None
-        game = GameConsole.load_game(args.contest, GameConsole)
-        if game is None:
-            return None
-        game.contest = True
+    if args.contest:
+        game = load_game(args.contest, True)
         return game
 
     # Default values
@@ -297,15 +302,17 @@ Options :
   -V, --version             Print the version and exit the program
   -v, --verbose             Enable verbose
   -d, --debug               Enable debug
-  -s, --size SIZE           Give the board size you want between 8, 10 or 12. Default size of the board is 8
+  -s, --size SIZE           Give the board size you want between 8, 10 or 12. 
+                            Default size of the board is 8
   -b, --blitz               Enable Blitz mode
-  -t, --time TIME           Limit time for blitz mode (in minutes, 30 by default), you need to use the blitz mode to use this option
-  -c, --contest FILE        In Development - Launch Contest mode with filename
-  -a, --ai[=COLOR]          In Development - To play against AI (W, B or A)
-  --ai-mode MODE            In Development - AI mode (alpha-beta, montecarlo, etc...)                              #ISH55/56
-  --ai-depth DEPTH          In Development - Search depth for the algorithm                                        #ISH57
-  --ai-heuristic HEURISTIC  In Development - Choose heuristic (simple, advanced, aggressive, defensive, etc...)    #ISH58
-  --ai-time TIME            In Development - Time limit for the algorithm                                          #ISH60
+  -t, --time TIME           Limit time for blitz mode (in minutes, 30 by default), 
+                            you need to use the blitz mode to use this option
+  -c, --contest FILE        Launch Contest mode with filename
+  -a, --ai[=COLOR]          To play against AI (W, B or A)
+  --ai-mode MODE            AI mode (alpha-beta, montecarlo, etc...)                             
+  --ai-depth DEPTH          Search depth for the algorithm                                       
+  --ai-heuristic HEURISTIC  Choose heuristic (simple, advanced, aggressive, defensive, etc...)   
+  --ai-time TIME            Time limit for the algorithm                                         
   -g, --gui                 Launch game in GUI mode
 
 
@@ -317,8 +324,6 @@ FILENAME :
 
 def print_version():
     """Print the version of the program."""
-    from src import __version__
-
     print(f"Checkers version {__version__}")
 
 
