@@ -12,10 +12,13 @@ class GameEventsHandler:
 
     def on_load_game(self, widget: Gtk.Widget):
         game = GUITools.load_game_from_file(self, self.__class__)
-        self.hide()
-        self.destroy()
-        Gtk.main_quit()
-        game.run()
+        if game is not None:
+            self.hide()
+            self.destroy()
+            Gtk.main_quit()
+            game.run()
+            
+        
 
 
     def on_save_game(self, widget: Gtk.Widget):
