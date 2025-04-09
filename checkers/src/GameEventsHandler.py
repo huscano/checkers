@@ -1,7 +1,7 @@
 import os
 import gi
 gi.require_version('Gtk', '3.0')
-from gi.repository import Gtk
+from gi.repository import Gtk, GLib
 from .GUITools import GUITools
 from .Config import Config
 
@@ -18,9 +18,6 @@ class GameEventsHandler:
             Gtk.main_quit()
             game.run()
             
-        
-
-
     def on_save_game(self, widget: Gtk.Widget):
         dialog = Gtk.FileChooserDialog(
             title=Config._("Save Game"),
@@ -128,10 +125,11 @@ class GameEventsHandler:
             flags=0,
             message_type=Gtk.MessageType.INFO,
             buttons=Gtk.ButtonsType.OK,
-            text="About",
+            text=Config._("About"),
         )
         dialog.format_secondary_markup(
-            """<b>CHECKERS GAME</b>\n\n<b>AUTHORS :</b> <tt>Nolan Boillot, Maxime Guillon, Damien Lubet, Yanis Mahdi, Hussein Sayegh</tt>\n\n<b>VERSION</b> 1.0\n\n<b>LAST RELEASE</b> 10/04/25"""
+            Config._("""<b>%s</b>\n\n<b>%s :</b> <tt>Nolan Boillot, Maxime Guillon, Damien Lubet, Yanis Mahdi, Hussein Sayegh</tt>\n\n<b>VERSION</b> 1.0\n\n<b>%s</b> 10/04/25""")
+            % (Config._("Checkers Game"), Config._("Authors"), Config._("Last Release"))
         )
         dialog.run()
         dialog.destroy()
@@ -149,6 +147,8 @@ class GameEventsHandler:
         dialog.destroy()
         if response == Gtk.ResponseType.YES:
             self.undo()
+            if self.current_player.is_ai:
+                self.undo()
             self.board_display.refresh_display()
 
     def on_redo_clicked(self, widget: Gtk.Widget):
@@ -165,3 +165,4 @@ class GameEventsHandler:
         if response == Gtk.ResponseType.YES:
             self.redo()
             self.board_display.refresh_display()
+            GLib.timeout_add(1000, self.board_display.play_ai_turns)
