@@ -259,21 +259,20 @@ class Game:
         if game.blitz:
             game.Player1.timer = game_data["Player1"]
             game.Player2.timer = game_data["Player2"]
+        
+        game.Board.white_pawns = Bitboard.grid_to_bitboard(game_data["Board"], "o", size)
+        game.Board.black_pawns = Bitboard.grid_to_bitboard(game_data["Board"], "x", size)
+        game.Board.white_queens = Bitboard.grid_to_bitboard(game_data["Board"], "O", size)
+        game.Board.black_queens = Bitboard.grid_to_bitboard(game_data["Board"], "X", size)
 
-        # Load the board
-        game.Board.white_pawns = Bitboard.grid_to_bitboard(
-            game_data["Board"], "o", size
-        )
-        game.Board.black_pawns = Bitboard.grid_to_bitboard(
-            game_data["Board"], "x", size
-        )
-        game.Board.white_queens = Bitboard.grid_to_bitboard(
-            game_data["Board"], "O", size
-        )
-        game.Board.black_queens = Bitboard.grid_to_bitboard(
-            game_data["Board"], "X", size
-        )
-
+        bitboard_white = Bitboard.merge_bitboards(game.Board.white_pawns, game.Board.white_queens)
+        bitboard_black = Bitboard.merge_bitboards(game.Board.black_pawns, game.Board.black_queens)
+        if bitboard_white == 0 or bitboard_black == 0:
+            raise ValueError("No pieces on the board for one of the players")
+        bitboard = Bitboard.merge_bitboards(bitboard_white, bitboard_black)
+        if Bitboard.count_bits(bitboard) != Bitboard.count_bits(bitboard & Bitboard.checkers_mask(size)):
+            raise ValueError("Some pieces are on white squares")
+        
         # Load the current player
         game.current_player = (
             game.Player1
@@ -281,6 +280,7 @@ class Game:
             else game.Player2
         )
         return game
+
 
     def save_historical(self, filename):
         """

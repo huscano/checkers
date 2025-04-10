@@ -62,7 +62,7 @@ class GUITools:
             ),
         )
 
-        dialog.set_current_folder("tests/Tests_save")
+        dialog.set_current_folder("saves/")
         filter_text = Gtk.FileFilter()
         filter_text.set_name("Text files")
         filter_text.add_pattern("*.txt")
@@ -76,6 +76,7 @@ class GUITools:
                 game.board_display.refresh_display()
                 dialog.destroy()
                 return game
+
             except (FileNotFoundError, ValueError, OSError, RuntimeError) as error:
                 error_message = Config._("An error occurred: %s") % str(error)
             except Exception as error:
@@ -90,7 +91,9 @@ class GUITools:
                 buttons=Gtk.ButtonsType.CLOSE,
                 text=Config._("Error loading game"),
             )
-            error_dialog.format_secondary_text(error_message)
+            error_dialog.format_secondary_text(
+                Config._("The selected file is not valid: %s") % str(error_message)
+            )
             error_dialog.run()
             error_dialog.destroy()
             dialog.destroy()
@@ -98,6 +101,7 @@ class GUITools:
 
         dialog.destroy()
         return None
+
 
     @staticmethod
     def help_game(parent_window):

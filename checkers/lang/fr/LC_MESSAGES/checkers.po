@@ -63,7 +63,7 @@ msgid "Error: Invalid move format in historical data."
 msgstr "Erreur: Format de deplacement invalide dans l'histoique des données"
 
 msgid "Invalid move: Manoury conversion failed."
-msgstr "Deplacement invalide : la conversion au format Manoury a echoue"
+msgstr "Déplacement invalide : la conversion au format Manoury a echoue"
 
 msgid "No moves to undo"
 msgstr "Aucun mouvement a annuler"
@@ -75,7 +75,7 @@ msgid "Player %s Loose because he has no more pieces"
 msgstr "Le joueur %s perd par manque de materiel"
 
 msgid "Player %s Loose because he has no more moves possible"
-msgstr "Le joueur %s perd car il n'a plus de deplacement possible"
+msgstr "Le joueur %s perd car il n'a plus de déplacement possible"
 
 msgid "Player %s Loose by threefold repetition rule"
 msgstr "Le jouer %s perd car il a joue la même position se pour la troisième fois "
