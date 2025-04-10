@@ -13,8 +13,13 @@ class AIPlayer(Player):
         self.mode = self.get_best_move
         self.depth = 3
         board = Board()
-        if (Bitboard.count_bits(board.black_pawns) + Bitboard.count_bits(board.white_pawns) + Bitboard.count_bits(board.black_queens) + Bitboard.count_bits(board.white_queens)) > board.size :
-            self.heuristic = self.evaluate_board_simple 
+        if (
+            Bitboard.count_bits(board.black_pawns)
+            + Bitboard.count_bits(board.white_pawns)
+            + Bitboard.count_bits(board.black_queens)
+            + Bitboard.count_bits(board.white_queens)
+        ) > board.size :
+            self.heuristic = self.evaluate_board_simple
         else :
             self.heuristic = self.evaluate_board_endgame
         self.time = 5
@@ -122,7 +127,6 @@ class AIPlayer(Player):
         :return: the heuristic value of the board
         :rtype: int
         """
-        from .Game import Game
         end_game = game.check_end_game()
         if end_game == "draw":
             return 0
@@ -132,15 +136,13 @@ class AIPlayer(Player):
             return -1000
 
         # Poids ajustés endgame
-        Wp = 1       
-        Wd = 5       
-        Wm = 2      
-        Wpi = -1      
-        Wp_adv = 3  
-
+        Wp = 1
+        Wd = 5
+        Wm = 2
+        Wpi = -1
+        Wp_adv = 3
         board = game.Board
         my_color = self.color
-        opponent_color = self.opponent_color()
 
         if my_color == "black":
             my_pawns = Bitboard.count_bits(board.black_pawns)

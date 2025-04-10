@@ -36,7 +36,7 @@ class MainMenu(Gtk.Window):
         main_box.set_margin_end(100)
 
         title = Gtk.Label()
-        title.set_markup("<span size='30000'><b> %s </b></span>" % (Config._("Welcome to Checkers!")))
+        title.set_markup(f"<span size='30000'><b> {Config._('Welcome to Checkers!')} </b></span>")
         title.set_justify(Gtk.Justification.CENTER)
         title.set_margin_bottom(30)
         main_box.pack_start(title, False, False, 0)
@@ -87,7 +87,7 @@ class MainMenu(Gtk.Window):
         main_box.set_margin_end(100)
 
         title = Gtk.Label()
-        title.set_markup("<span size='30000'><b> %s </b></span>" % (Config._("Welcome to Checkers!")))
+        title.set_markup(f"<span size='30000'><b> {Config._('Welcome to Checkers!')} </b></span>")
         title.set_justify(Gtk.Justification.CENTER)
         title.set_margin_bottom(30)
         main_box.pack_start(title, False, False, 0)
