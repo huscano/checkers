@@ -140,7 +140,7 @@ class AIPlayer(Player):
         if end_game == self.opponent_color():
             return -1000
 
-        # Poids ajustés endgame
+        # adjusted weigh endgame
         weight_pawn = 1
         weight_queen = 5
         weight_mobility = 2

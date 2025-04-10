@@ -18,9 +18,9 @@ class Player:
         """
         self.color = color
         self.timer = timer
-        self.forfeit = False  # If the player forfeits the game
-        self.running = False  # Flag to control the timer thread
-        self.timer_thread = None  # Thread instance
+        self.forfeit = False
+        self.running = False
+        self.timer_thread = None
         self.opponent_color = lambda: "white" if self.color == "black" else "black"
         self.is_ai = False
         self.on_time_up_callback = None
@@ -43,7 +43,7 @@ class Player:
         """
         Start the timer of the player using a thread.
         """
-        Config.logger.debug(  # pylint: disable=logging-not-lazy
+        Config.logger.debug(
             Config._("Starting timer for %s with %d minutes")
             % (self.color, int(self.timer))
         )
@@ -56,7 +56,7 @@ class Player:
         """
         Run the timer of the player.
         """
-        Config.logger.debug(  # pylint: disable=logging-not-lazy
+        Config.logger.debug(
             Config._("Running timer for %s with %d minutes")
             % (self.color, int(self.timer))
         )
@@ -72,7 +72,7 @@ class Player:
 
         Config.logger.debug(
             Config._("Timer ended for %s") % self.color
-        )  # pylint: disable=logging-not-lazy
+        )
 
     def end_timer(self):
         """
@@ -80,7 +80,7 @@ class Player:
         """
         Config.logger.debug(
             Config._("Ending timer for %s") % self.color
-        )  # pylint: disable=logging-not-lazy
+        )
         self.running = False
         if self.timer_thread:
             self.timer_thread.join()

@@ -281,11 +281,9 @@ class GUITools:
 
         box.show_all()
 
-        # Show the dialog and wait for a response
         response = dialog.run()
 
-        if response == Gtk.ResponseType.OK:  # if the user clicked OK
-            # Get the selected values from the combo boxes
+        if response == Gtk.ResponseType.OK:
             try:
                 # Size
                 size_text = size_combo.get_active_text()
@@ -358,4 +356,4 @@ class GUITools:
                 error_dialog.run()
                 error_dialog.destroy()
 
-        dialog.destroy()  # Close the settings dialog
+        dialog.destroy()

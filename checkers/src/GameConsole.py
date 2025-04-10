@@ -62,23 +62,14 @@ class GameConsole(Game):
                     % (Config._(self.current_player.color), best_move[0], best_move[-1])
                 )
                 if best_move == [] or best_move is None:
-                    # Aucune coup légal => on peut vérifier la fin de partie
                     if self.check_end_game():
                         self.handle_end_game("No more moves for AI.")
                     return
-                # On construit le "xx-yy" en ne prenant que le premier et
-                #     dernier de move_seq
-                # s'il y a plusieurs sauts, votre code process_command ne
-                #     le gère peut-être pas ?
-                # Soit on gère le multi-saut autrement, soit on ne prend
-                #     que [0] et [-1].
                 from_manoury = self.Board.bit_position_to_manoury(best_move[0])
                 to_manoury = self.Board.bit_position_to_manoury(best_move[-1])
 
-                # Format comme "12-08" (toujours 2 chiffres par sécurité)
                 command = f"{from_manoury:02d}-{to_manoury:02d}"
 
-                # On appelle process_command, comme si l’IA l’avait tapé
                 self.process_command(command)
 
             else:
@@ -86,7 +77,7 @@ class GameConsole(Game):
                 command = input(Config._("Enter your command: "))
                 self.process_command(command)
 
-    # interaction user
+    # user interaction
     def process_command(self, command):
         """
         Read and perform the command input by user

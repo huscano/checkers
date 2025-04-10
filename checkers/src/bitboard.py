@@ -44,11 +44,11 @@ class Bitboard:
         rows_to_fill = (size / 2) - 1
         for row in range(size):
             for col in range(size):
-                if (row + col) % 2 == 1:  # black square
+                if (row + col) % 2 == 1:
                     bit_position = row * size + col
 
-                    if color == "white" and row < rows_to_fill:  # White Pawns placement
-                        Config.logger.debug(  # pylint: disable=logging-not-lazy
+                    if color == "white" and row < rows_to_fill:
+                        Config.logger.debug(
                             Config._(
                                 "Placing white pawns: row: %s, col: %s, bit_position: %s"
                             )
@@ -58,8 +58,8 @@ class Bitboard:
 
                     elif (
                         color == "black" and row >= size - rows_to_fill
-                    ):  # Black Pawns placement
-                        Config.logger.debug(  # pylint: disable=logging-not-lazy
+                    ):
+                        Config.logger.debug(
                             Config._(
                                 "Placing black pawns: row: %s, col: %s, bit_position: %s"
                             )
@@ -160,7 +160,7 @@ class Bitboard:
                  and a piece (1) on the given position
         :rtype: int
         """
-        Config.logger.debug(  # pylint: disable=logging-not-lazy
+        Config.logger.debug(
             Config._("Moving piece from %s to %s") % (str(from_pos), str(to_pos))
         )
         bitboard = Bitboard.remove_piece(bitboard, from_pos)

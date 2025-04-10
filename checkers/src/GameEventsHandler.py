@@ -3,11 +3,11 @@ from abc import abstractmethod
 import os
 import gi
 
-gi.require_version("Gtk", "3.0")  # pylint: disable=C0413
-from gi.repository import Gtk, GLib  # pylint: disable=C0413
-from .GUITools import GUITools  # pylint: disable=C0413
-from .Config import Config  # pylint: disable=C0413
-from .Game import Game  # pylint: disable=C0413
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, GLib
+from .GUITools import GUITools
+from .Config import Config
+from .Game import Game
 
 
 class GameEventsHandler(Gtk.Window, Game):
