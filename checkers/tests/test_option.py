@@ -32,10 +32,10 @@ def test_duplicate_option():
 
 def test_option_file():
     result = subprocess.run(
-        ["python", "Main.py", "Filename", "-v", "-d"], capture_output=True
+        ["python", "Main.py", "Filename", "-b"], capture_output=True
     )
     assert (
-        "Error: The filename must not be accompanied by any other arguments."
+        "Error: The filename must not be accompanied by any other arguments except verbose or debug."
         in result.stderr.decode()
     )
     assert result.returncode == 1
@@ -45,7 +45,7 @@ def test_option_file():
         ["python", "Main.py", "-s", "10", "-c", "Filename"], capture_output=True
     )
     assert (
-        "Error: The contest mode must not be accompanied by any other arguments."
+        "Error: The contest mode must not be accompanied by any other arguments except verbose or debug."
         in result.stderr.decode()
     )
     assert result.returncode == 1

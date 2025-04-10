@@ -1,4 +1,5 @@
 """Game class for Checkers Game"""
+
 from abc import abstractmethod
 import os
 from .bitboard import Bitboard
@@ -386,18 +387,20 @@ class Game:
             "Board": self.Board.copy(),
             "historical": self.historical.copy(),
             "game_state": self.game_state.copy(),
-            "board_states": self.board_states.copy()
-            if hasattr(self, "board_states")
-            else [],
-            "move_history": self.move_history.copy()
-            if hasattr(self, "move_history")
-            else [],
-            "unsificient_material_rule_1": self.count_insufficient_material_rule_1
-            if hasattr(self, "count_insufficient_material_rule_1")
-            else 0,
-            "twenty_five_move": self.twenty_five_move
-            if hasattr(self, "twenty_five_move")
-            else 0,
+            "board_states": (
+                self.board_states.copy() if hasattr(self, "board_states") else []
+            ),
+            "move_history": (
+                self.move_history.copy() if hasattr(self, "move_history") else []
+            ),
+            "unsificient_material_rule_1": (
+                self.count_insufficient_material_rule_1
+                if hasattr(self, "count_insufficient_material_rule_1")
+                else 0
+            ),
+            "twenty_five_move": (
+                self.twenty_five_move if hasattr(self, "twenty_five_move") else 0
+            ),
         }
 
     def restore_state(self, state):

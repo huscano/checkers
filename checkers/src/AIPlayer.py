@@ -1,4 +1,5 @@
 """AIPlayer.py"""
+
 import random
 from .bitboard import Bitboard
 from .Player import Player

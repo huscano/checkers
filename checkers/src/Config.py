@@ -1,4 +1,5 @@
 """Config module."""
+
 import os
 import gettext
 import logging

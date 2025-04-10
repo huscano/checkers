@@ -1,4 +1,5 @@
 """Board module."""
+
 from .Config import Config
 from .bitboard import Bitboard
 

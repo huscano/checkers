@@ -6,6 +6,7 @@ to provide a console-based user interface for playing a checkers game. It
 handles user interactions, AI moves, and game commands such as saving, undoing,
 redoing, and displaying the game history.
 """
+
 import logging
 import sys
 from .Game import Game
@@ -108,18 +109,14 @@ class GameConsole(Game):
 
         elif command == "h":
             print(Config._("Help:"))
-            print(Config._("  q  - Quit the game"))
             print(Config._("  h  - Display this help message"))
             print(Config._("  xx-xx - Play a move"))
-            print(Config._("  s  - Save the game"))
-            print(Config._("  history - Display the historical"))
-            print(Config._("  sh - Save the historical"))
             print(Config._("  undo - Undo the last move"))
             print(Config._("  redo - Redo the last move"))
-            print(Config._("  resign - Resign the game"))
-            print(Config._("  restart - Restart the game"))
-            print(Config._("  draw - Offer a draw"))
             print(Config._("  legal_moves - Display the legal moves"))
+            print(Config._("  history - Display the historical"))
+            print(Config._("  resign - Resign the game"))
+            print(Config._("  draw - Offer a draw"))
             print(Config._("  replay - Replay an old game"))
             print(Config._("  next - Next move in replay mode"))
             print(Config._("  previous - Previous move in replay mode"))
@@ -128,6 +125,10 @@ class GameConsole(Game):
                     "  restartfrom - Restart the game from the current position in replay mode"
                 )
             )
+            print(Config._("  restart - Restart the game"))
+            print(Config._("  s  - Save the game"))
+            print(Config._("  sh - Save the historical"))
+            print(Config._("  q  - Quit the game"))
 
         elif self.is_manoury_format(command) and not self.replaymode:
             start_position, end_position = map(int, command.split("-"))

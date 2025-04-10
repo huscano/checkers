@@ -1,4 +1,5 @@
 """Player class for the checkers game."""
+
 import time
 import threading
 from .Config import Config

@@ -1,4 +1,5 @@
 """Bitboard module for checkers game."""
+
 from .Config import Config
 
 
