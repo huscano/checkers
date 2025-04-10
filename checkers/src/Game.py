@@ -500,13 +500,13 @@ class Game:
         self.end_message = ""
         if self.no_more_pieces():
             self.end_message = (
-                Config._("Player %s win") % self.current_player.opponent_color()
+                Config._("Player %s win") % Config._(self.current_player.opponent_color())
             )
             return self.current_player.opponent_color()
 
         if self.no_more_moves():
             self.end_message = (
-                Config._("Player %s win") % self.current_player.opponent_color()
+                Config._("Player %s win") % Config._(self.current_player.opponent_color())
             )
             return self.current_player.opponent_color()
 
@@ -530,14 +530,14 @@ class Game:
         if self.no_more_time() == 1:
             cur_color_player = self.Player1.color
             self.handle_end_game(
-                Config._("Player %s Loose because the timer ended") % cur_color_player
+                Config._("Player %s Loose because the timer ended") % Config._(cur_color_player)
             )
             return cur_color_player
 
         if self.no_more_time() == 2:
             cur_color_player = self.Player2.color
             self.handle_end_game(
-                Config._("Player %s Loose because the timer ended") % cur_color_player
+                Config._("Player %s Loose because the timer ended") % Config._(cur_color_player)
             )
             return cur_color_player
         return None
