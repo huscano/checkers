@@ -104,7 +104,7 @@ class Board:
         """
         board = self.generate_board_display()
         column_labels = [str(i) if i < 10 else chr(55 + i) for i in range(self.size)]
-        print("  " + " ".join(column_labels)) 
+        print("  " + " ".join(column_labels))
 
         for idx, row in enumerate(board):
             number = idx
@@ -112,7 +112,7 @@ class Board:
                 number = "A"
             if idx == 11:
                 number = "B"
-            print(f"{number} " + " ".join(row)) 
+            print(f"{number} " + " ".join(row))
         print()
 
     def promote_pawn(self, player: str, pos: int, silent=True):
@@ -129,7 +129,7 @@ class Board:
         :return: True if the pawn is promote, False otherwise
         :rtype: bool
         """
-        row = pos // self.size 
+        row = pos // self.size
 
         if player == "white" and row == self.size - 1:
             self.white_pawns = Bitboard.remove_piece(self.white_pawns, pos)
@@ -140,7 +140,7 @@ class Board:
                     % str(pos)
                 )
             return True
-        if player == "black" and row == 0: 
+        if player == "black" and row == 0:
             self.black_pawns = Bitboard.remove_piece(self.black_pawns, pos)
             self.black_queens = Bitboard.add_piece(self.black_queens, pos)
             if not silent:
@@ -225,14 +225,14 @@ class Board:
 
         manoury_to_bit = {}
         current_manoury = 1
-        total_cells = self.size * self.size 
+        total_cells = self.size * self.size
 
         for row in range(self.size):
-            for col in range(self.size): 
+            for col in range(self.size):
                 bit_position = (
                     total_cells - 1 - (row * self.size + col)
                 )
-                if (row + col) % 2 == 1: 
+                if (row + col) % 2 == 1:
                     if current_manoury <= 50:
                         manoury_to_bit[current_manoury] = bit_position
                         current_manoury += 1
@@ -250,16 +250,16 @@ class Board:
         :return: Corresponding Manoury notation number.
         :rtype: int
         """
-        total_cells = self.size * self.size 
+        total_cells = self.size * self.size
         bit_to_manoury = {}
         current_manoury = 1
 
-        for row in range(self.size):  
-            for col in range(self.size):  
+        for row in range(self.size):
+            for col in range(self.size):
                 current_bit_position = (
                     total_cells - 1 - (row * self.size + col)
-                )  
-                if (row + col) % 2 == 1:  
+                )
+                if (row + col) % 2 == 1:
                     if current_manoury <= (total_cells // 2):
                         bit_to_manoury[current_bit_position] = current_manoury
                         current_manoury += 1
@@ -373,7 +373,7 @@ class Board:
                         if not Bitboard.is_empty(own_pieces, from_pos):
                             legal_moves.append(([from_pos, pos], [0]))
                         break
-                else: 
+                else:
                     from_pos = pos - directions[direction][0]
                     legal_moves.append(([from_pos, pos], [0]))
         return legal_moves
