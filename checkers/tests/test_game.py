@@ -220,17 +220,13 @@ def test_threefold_repetition():
 
 
 def test_twenty_five_move_rule():
-    game = Game(10, False, None, False, "black")
-    state = (0b0010, 0b0100, 0b1000, 0b0001)
-    for _ in range(26):
-        game.Board.white_pawns = state[0]
-        game.Board.white_queens = state[1]
-        game.Board.black_pawns = state[2]
-        game.Board.black_queens = state[3]
-        game.twenty_five_move_rule()
-    result = game.twenty_five_move_rule()
-    assert result is True
-
+    game = Game.load_game("tests/Tests_save/legal_move/twenty_five_move.txt", Game)
+    game.player_move(87, 98)
+    assert game.twenty_five_move == 1
+    assert game.twenty_five_move_rule() is False
+    game.twenty_five_move = 25
+    assert game.twenty_five_move_rule() is True
+    
 
 def test_insufficient_material_rule_1():
     game = Game(10, False, None, False, "white")

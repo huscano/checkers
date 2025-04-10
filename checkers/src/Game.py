@@ -96,16 +96,13 @@ class Game:
 
     def on_player_time_up(self, player):
         """
-        Méthode appelée dès qu'un joueur n'a plus de temps.
-        On déclenche la fin de partie immédiate.
+        Handle the event when a player's timer ends.
         """
-        # On arrête le timer de l'autre joueur
         if self.Player1 == player:
             self.Player2.end_timer()
         else:
             self.Player1.end_timer()
 
-        # On appelle handle_end_game avec un message
         self.handle_end_game(
             Config._("Player %s Loose because the timer ended") % player.color
         )
@@ -128,6 +125,7 @@ class Game:
         legal_moves = self.Board.legal_moves(player)
         for move, captured_pieces in legal_moves:
             if move[0] == from_pos and move[-1] == to_pos:
+                self.check_move_twenty_five(move)
                 self.moves_into_turns(move[0], move[-1])
                 self.Board.multiple_move(player, move, captured_pieces)
                 self.switch_player()
@@ -135,6 +133,30 @@ class Game:
 
         self.handle_error(Config._("Invalid move"))
         return False
+
+    def check_move_twenty_five(self, move: list):
+        """Check if the piece is a queen and if the move is a capture.
+        If so, increase the twenty five move count.
+
+        :param from_pos: starting position of the move
+        :type from_pos: int
+        :param to_pos: target position of the move
+        :type to_pos: int
+        """
+        if not hasattr(self, "twenty_five_move"):
+            self.twenty_five_move = 0
+
+        if self.current_player.color == "white":
+            if not Bitboard.is_empty(self.Board.white_queens, move[0]) and len(move) == 2:
+                self.twenty_five_move = self.twenty_five_move + 1
+            else:
+                self.twenty_five_move = 0
+        elif self.current_player.color == "black":
+            if not Bitboard.is_empty(self.Board.black_queens, move[0]) and len(move) == 2:
+                self.twenty_five_move = self.twenty_five_move + 1
+            else:
+                self.twenty_five_move = 0
+
 
     def add_game_state(
         self,
@@ -368,6 +390,7 @@ class Game:
             "unsificient_material_rule_1": self.count_insufficient_material_rule_1
             if hasattr(self, "count_insufficient_material_rule_1")
             else 0,
+            "twenty_five_move": self.twenty_five_move if hasattr(self, "twenty_five_move") else 0
         }
 
     def restore_state(self, state):
@@ -385,6 +408,7 @@ class Game:
         self.board_states = state["board_states"]
         self.move_history = state["move_history"]
         self.count_insufficient_material_rule_1 = state["unsificient_material_rule_1"]
+        self.twenty_five_move = state["twenty_five_move"]
 
     def undo(self):
         """
@@ -393,7 +417,6 @@ class Game:
         :rtype: bool
         """
         if not self.undo_stack:
-            # print(Config._("No moves to undo"))
             return False
 
         # Save the current state to the redo stack
@@ -457,17 +480,6 @@ class Game:
             last_player.end_timer()
             self.current_player.start_timer()
 
-    ### --> END GAME RULES <-- ###
-    # Fin gain/perte si :
-    #   - abandon -> resign/restart dans process_command
-    #   - peut plus bouger -> no_more_moves
-    #   - plus de pion -> no_more_pieces
-    #   - Plus de temps si blitz mode -> no_more_time
-    # Fin egal si :
-    #   - 3 fois la meme position -> threefold_repetition
-    #   - 25 coup sans prise/déplacement pion -> twenty_five_move_rule
-    #   - 3 pièce(dont au moins une dame) contre 1 dame -> insufficient_material_rule_1
-    #   - 2 dame contre 1 ou 1 dame contre 1 -> insufficient_material_rule_2
     def check_end_game(self):
         """ "
         Check if the game is finished and display the result
@@ -556,7 +568,6 @@ class Game:
             self.Board.black_queens,
         )
 
-        # creer liste board_states si inexistante
         if not hasattr(self, "board_states"):
             self.board_states = []
 
@@ -571,46 +582,10 @@ class Game:
         :return: True if there has been 25 moves without capture or pawn movement, False otherwise.
         :rtype: bool
         """
-        current_state = (
-            self.Board.white_pawns,
-            self.Board.black_pawns,
-            self.Board.white_queens,
-            self.Board.black_queens,
-        )
-
-        # creer liste boamove_history si inexistante
-        if not hasattr(self, "move_history"):
-            self.move_history = []
-
-        self.move_history.append(current_state)
-
-        if len(self.move_history) > 26:
-            self.move_history.pop(0)
-
-        if len(self.move_history) == 26:
-            for i in range(1, len(self.move_history)):
-                if (
-                    # verif pions bougent pas
-                    (
-                        self.move_history[i][0] != self.move_history[i - 1][0]
-                        or self.move_history[i][1] != self.move_history[i - 1][1]
-                    )
-                    and (
-                        # verif pas de capture
-                        self.Board.bit_count(self.move_history[i][0])
-                        != self.Board.bit_count(self.move_history[i - 1][0])
-                        or self.Board.bit_count(self.move_history[i][1])
-                        != self.Board.bit_count(self.move_history[i - 1][1])
-                        or self.Board.bit_count(self.move_history[i][2])
-                        != self.Board.bit_count(self.move_history[i - 1][2])
-                        or self.Board.bit_count(self.move_history[i][3])
-                        != self.Board.bit_count(self.move_history[i - 1][3])
-                    )
-                ):
-                    return False
-
+        if hasattr(self, "twenty_five_move") and self.twenty_five_move >= 25:
             return True
-
+        elif hasattr(self, "twenty_five_move") and self.twenty_five_move < 25:
+            return False
         return False
 
     def insufficient_material_rule_1(self):

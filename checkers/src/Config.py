@@ -1,5 +1,4 @@
-"""Config class for Checkers Game
-This class handles the configuration settings for the Checkers game."""
+"""Config module."""
 import os
 import gettext
 import logging
