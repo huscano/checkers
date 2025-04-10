@@ -55,11 +55,11 @@ class GameConsole(Game):
 
         while True:
             if isinstance(self.current_player, AIPlayer):
-                print(Config._("%s's turn to play") % self.current_player.color)
+                print(Config._("%s's turn to play") % Config._(self.current_player.color))
                 best_move = self.current_player.mode(self)
                 print(
                     Config._("AIPlayer %s is playing %s -> %s")
-                    % (self.current_player.color, best_move[0], best_move[-1])
+                    % (Config._(self.current_player.color), best_move[0], best_move[-1])
                 )
                 if best_move == [] or best_move is None:
                     # Aucune coup légal => on peut vérifier la fin de partie
@@ -82,7 +82,7 @@ class GameConsole(Game):
                 self.process_command(command)
 
             else:
-                print(Config._("%s's turn to play") % self.current_player.color)
+                print(Config._("%s's turn to play") % Config._(self.current_player.color))
                 command = input(Config._("Enter your command: "))
                 self.process_command(command)
 
@@ -141,7 +141,7 @@ class GameConsole(Game):
             cur_color_player = self.current_player.color
             print(
                 Config._("Player %s is playing %s -> %s")
-                % (cur_color_player, start_position, end_position)
+                % (Config._(cur_color_player), start_position, end_position)
             )
             if self.player_move(cur_pos, next_pos):
                 if self.contest:
@@ -173,7 +173,7 @@ class GameConsole(Game):
             cur_color_player = self.current_player.color
             accepting_undo = input(
                 Config._("Are you ok with %s to undo his move? (y/n): ")
-                % cur_color_player
+                % Config._(cur_color_player)
             )
             if accepting_undo == "y":
                 if self.undo():
@@ -188,7 +188,7 @@ class GameConsole(Game):
             cur_color_player = self.current_player.color
             accepting_redo = input(
                 Config._("Are you ok with %s to redo his move? (y/n): ")
-                % cur_color_player
+                % Config._(cur_color_player)
             )
             if accepting_redo == "y":
                 if self.redo():
@@ -201,7 +201,7 @@ class GameConsole(Game):
             cur_color_player = self.current_player.color
             self.handle_end_game(
                 Config._("\nPlayer %s loses by resignation, the game is going to end\n")
-                % cur_color_player
+                % Config._(cur_color_player)
             )
             sys.exit()
 
@@ -209,7 +209,7 @@ class GameConsole(Game):
             cur_color_player = self.current_player.color
             print(
                 Config._("Player %s loses by resignation, the game will restart")
-                % cur_color_player
+                % Config._(cur_color_player)
             )
             print(Config._("Game restarted"))
             self.Board.reset_board()
@@ -217,7 +217,7 @@ class GameConsole(Game):
 
         elif command == "draw" and not self.replaymode:
             cur_color_player = self.current_player.color
-            print(Config._("\nPlayer %s offers a draw\n") % cur_color_player)
+            print(Config._("\nPlayer %s offers a draw\n") % Config._(cur_color_player))
             accepting_draw = input(Config._("Do you accept the draw? (y/n): "))
             if accepting_draw == "y":
                 print(Config._("Draw accepted, the game is going to end"))
@@ -242,7 +242,6 @@ class GameConsole(Game):
             if self.load_historical(filename):
                 print(Config._("\nHistorical file loaded successfully."))
                 self.replaymode = True
-                # self.Board.reset_board()
                 self.Board.display_board()
             else:
                 print(Config._("Failed to load historical file."))
