@@ -35,12 +35,8 @@ def test_save_game_with_size(size):
     handle.write.assert_called()
     written_data = "".join(call.args[0] for call in handle.write.call_args_list)
     board_lines = written_data.splitlines()
-    board_start_index = (
-        board_lines.index("Board :") + 1
-    )
-    board_end_index = board_lines.index(
-        "# End of Board"
-    )
+    board_start_index = board_lines.index("Board :") + 1
+    board_end_index = board_lines.index("# End of Board")
     board_from_file = board_lines[board_start_index:board_end_index]
     assert (
         len(board_from_file) == size

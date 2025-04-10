@@ -113,7 +113,8 @@ class BoardDisplay:
         self.gui.remove_highlight()
         self.gui.handle_history()
         self.gui.label_player_turn.set_markup(
-            Config._("<b> Player Turn : </b> %s") % Config._(self.gui.current_player.color)
+            Config._("<b> Player Turn : </b> %s")
+            % Config._(self.gui.current_player.color)
         )
         self.gui.show_all()
 
@@ -145,7 +146,9 @@ class BoardDisplay:
             cell = self.gui.grid.get_child_at(to_col, to_row)
             cell.get_style_context().add_class("move-option")
 
-    def highlight_last_move(self, from_row: int, from_col: int, to_row: int, to_col: int):
+    def highlight_last_move(
+        self, from_row: int, from_col: int, to_row: int, to_col: int
+    ):
         """
         Surligne la case de départ et la case d'arrivée du dernier coup,
         en s'appuyant sur la même logique que highlight_cell.
@@ -283,10 +286,15 @@ class BoardDisplay:
                 self.gui.current_piece.get_style_context().remove_class("selected-cell")
                 self.gui.clear_data()
                 return
-            
+
             self.remove_last_move_highlight()
             self.gui.board_display.refresh_display()
-            self.highlight_last_move(self.gui.move_data["from_row"], self.gui.move_data["from_col"], new_row, new_col)
+            self.highlight_last_move(
+                self.gui.move_data["from_row"],
+                self.gui.move_data["from_col"],
+                new_row,
+                new_col,
+            )
             self.gui.clear_data()
 
             self.gui.check_end_game()

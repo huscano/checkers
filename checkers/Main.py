@@ -238,18 +238,14 @@ def parse_args():
         choices=["ab", "mcts"],
         help="AI mode (alpha-beta, montecarlo, etc...)",
     )
-    parser.add_argument(
-        "--ai-depth", type=int, help="Search depth for the algorithm."
-    )
+    parser.add_argument("--ai-depth", type=int, help="Search depth for the algorithm.")
     parser.add_argument(
         "--ai-heuristic",
         type=str,
         choices=["simple", "advanced", "aggressive", "defensive"],
         help="Choose heuristic (simple, advanced, aggressive, defensive, etc...)",
     )
-    parser.add_argument(
-        "--ai-time", type=int, help="Time limit for the algorithm."
-    )
+    parser.add_argument("--ai-time", type=int, help="Time limit for the algorithm.")
 
     # Filename
     parser.add_argument(

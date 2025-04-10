@@ -57,9 +57,7 @@ class Board:
         :return: A list containing '_' on empty case and the symbol given on the case with a piece
         :rtype: list
         """
-        binary = format(
-            bitboard, f"0{self.size*self.size}b"
-        )
+        binary = format(bitboard, f"0{self.size*self.size}b")
         grid = [
             [
                 symbol if binary[i * self.size + j] == "1" else "_"
@@ -229,9 +227,7 @@ class Board:
 
         for row in range(self.size):
             for col in range(self.size):
-                bit_position = (
-                    total_cells - 1 - (row * self.size + col)
-                )
+                bit_position = total_cells - 1 - (row * self.size + col)
                 if (row + col) % 2 == 1:
                     if current_manoury <= 50:
                         manoury_to_bit[current_manoury] = bit_position
@@ -256,9 +252,7 @@ class Board:
 
         for row in range(self.size):
             for col in range(self.size):
-                current_bit_position = (
-                    total_cells - 1 - (row * self.size + col)
-                )
+                current_bit_position = total_cells - 1 - (row * self.size + col)
                 if (row + col) % 2 == 1:
                     if current_manoury <= (total_cells // 2):
                         bit_to_manoury[current_bit_position] = current_manoury
@@ -411,7 +405,9 @@ class Board:
 
         capture_sequences = []
 
-        def explore_captures(current_pos: int, path: list, captured_positions: int, pieces: str):
+        def explore_captures(
+            current_pos: int, path: list, captured_positions: int, pieces: str
+        ):
             """
             Recursive function to explore all capture sequences.
             :param current_pos: Current position of the piece
@@ -445,9 +441,7 @@ class Board:
                         continue
                     free_path = True
                     copy_enemy_pos = enemy_pos
-                    while (
-                        copy_enemy_pos - directions[direction][0] != current_pos
-                    ):
+                    while copy_enemy_pos - directions[direction][0] != current_pos:
                         if not Bitboard.is_empty(
                             all_pieces, copy_enemy_pos - directions[direction][0]
                         ):

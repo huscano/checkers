@@ -226,7 +226,7 @@ def test_twenty_five_move_rule():
     assert game.twenty_five_move_rule() is False
     game.twenty_five_move = 25
     assert game.twenty_five_move_rule() is True
-    
+
 
 def test_insufficient_material_rule_1():
     game = Game(10, False, None, False, "white")

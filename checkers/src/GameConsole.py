@@ -55,7 +55,9 @@ class GameConsole(Game):
 
         while True:
             if isinstance(self.current_player, AIPlayer):
-                print(Config._("%s's turn to play") % Config._(self.current_player.color))
+                print(
+                    Config._("%s's turn to play") % Config._(self.current_player.color)
+                )
                 best_move = self.current_player.mode(self)
                 print(
                     Config._("AIPlayer %s is playing %s -> %s")
@@ -73,7 +75,9 @@ class GameConsole(Game):
                 self.process_command(command)
 
             else:
-                print(Config._("%s's turn to play") % Config._(self.current_player.color))
+                print(
+                    Config._("%s's turn to play") % Config._(self.current_player.color)
+                )
                 command = input(Config._("Enter your command: "))
                 self.process_command(command)
 

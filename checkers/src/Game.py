@@ -147,16 +147,21 @@ class Game:
             self.twenty_five_move = 0
 
         if self.current_player.color == "white":
-            if not Bitboard.is_empty(self.Board.white_queens, move[0]) and len(move) == 2:
+            if (
+                not Bitboard.is_empty(self.Board.white_queens, move[0])
+                and len(move) == 2
+            ):
                 self.twenty_five_move = self.twenty_five_move + 1
             else:
                 self.twenty_five_move = 0
         elif self.current_player.color == "black":
-            if not Bitboard.is_empty(self.Board.black_queens, move[0]) and len(move) == 2:
+            if (
+                not Bitboard.is_empty(self.Board.black_queens, move[0])
+                and len(move) == 2
+            ):
                 self.twenty_five_move = self.twenty_five_move + 1
             else:
                 self.twenty_five_move = 0
-
 
     def add_game_state(
         self,
@@ -390,7 +395,9 @@ class Game:
             "unsificient_material_rule_1": self.count_insufficient_material_rule_1
             if hasattr(self, "count_insufficient_material_rule_1")
             else 0,
-            "twenty_five_move": self.twenty_five_move if hasattr(self, "twenty_five_move") else 0
+            "twenty_five_move": self.twenty_five_move
+            if hasattr(self, "twenty_five_move")
+            else 0,
         }
 
     def restore_state(self, state):

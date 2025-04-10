@@ -70,17 +70,13 @@ class Player:
             if self.on_time_up_callback is not None:
                 self.on_time_up_callback(self)
 
-        Config.logger.debug(
-            Config._("Timer ended for %s") % self.color
-        )
+        Config.logger.debug(Config._("Timer ended for %s") % self.color)
 
     def end_timer(self):
         """
         End the timer of the player.
         """
-        Config.logger.debug(
-            Config._("Ending timer for %s") % self.color
-        )
+        Config.logger.debug(Config._("Ending timer for %s") % self.color)
         self.running = False
         if self.timer_thread:
             self.timer_thread.join()

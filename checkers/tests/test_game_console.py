@@ -7,9 +7,7 @@ from unittest.mock import patch
 def test_process_command_quit():
     console = GameConsole(10, False, None, False, "black")
 
-    with pytest.raises(
-        SystemExit
-    ):
+    with pytest.raises(SystemExit):
         console.process_command("q")
 
 

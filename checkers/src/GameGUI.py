@@ -91,7 +91,9 @@ class GameGUI(GameEventsHandler):
     def _init_labels(self):
         self.label_player_turn = Gtk.Label()
         translated_color = Config._(self.current_player.color)
-        self.label_player_turn.set_markup(Config._("<b> Player Turn : </b> %s") % translated_color)
+        self.label_player_turn.set_markup(
+            Config._("<b> Player Turn : </b> %s") % translated_color
+        )
 
         self.label_player_turn.set_xalign(0)
         self.label_player_turn.set_margin_top(10)

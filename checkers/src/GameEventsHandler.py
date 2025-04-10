@@ -140,14 +140,16 @@ class GameEventsHandler(Gtk.Window, Game):
             text=Config._("Resign"),
         )
         dialog.format_secondary_text(
-            Config._("Player %s do you want to resign ?") % Config._(self.current_player.color)
+            Config._("Player %s do you want to resign ?")
+            % Config._(self.current_player.color)
         )
         response = dialog.run()
         dialog.destroy()
 
         if response == Gtk.ResponseType.YES:
             self.handle_end_game(
-                Config._("Player %s loose by resignation") % Config._(self.current_player.color)
+                Config._("Player %s loose by resignation")
+                % Config._(self.current_player.color)
             )
 
     def on_draw_clicked(self, _widget: Gtk.Widget):
@@ -156,7 +158,9 @@ class GameEventsHandler(Gtk.Window, Game):
         :param _widget: Widget that triggered the event.
         :type _widget: Gtk.Widget
         """
-        text = Config._("Player %s propose a draw") % Config._(self.current_player.color)
+        text = Config._("Player %s propose a draw") % Config._(
+            self.current_player.color
+        )
         dialog = Gtk.MessageDialog(
             transient_for=self,
             flags=0,

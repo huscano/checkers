@@ -56,9 +56,7 @@ class Bitboard:
                         )
                         pawns |= 1 << bit_position
 
-                    elif (
-                        color == "black" and row >= size - rows_to_fill
-                    ):
+                    elif color == "black" and row >= size - rows_to_fill:
                         Config.logger.debug(
                             Config._(
                                 "Placing black pawns: row: %s, col: %s, bit_position: %s"
