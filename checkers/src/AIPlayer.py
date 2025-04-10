@@ -44,8 +44,8 @@ class AIPlayer(Player):
         elif end_game == self.opponent_color():
             return -1000
         
-        Wp = 1  # Poids des pions
-        Wd = 3  # Poids des dames
+        Wp = 1  
+        Wd = 3  
         board = game.Board
         if self.color == "black":
             my_pawns = Bitboard.count_bits(board.black_pawns)
