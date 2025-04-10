@@ -1,0 +1,927 @@
+\documentclass{article}
+\usepackage{graphicx} % Required for inserting images
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{float}
+\usepackage{soul}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{color}
+\usepackage{caption}
+\usepackage{placeins} % dans le préambule
+
+
+
+\titleformat{\subsection}[hang]{\normalfont\large\bfseries}{\hspace{1cm}\thesubsection}{1em}{}
+
+\begin{document}
+
+\begin{center}
+    \includegraphics[scale=0.2]{ub.png} \\[1em]
+    {\LARGE\bfseries Rapport Projet de Programmation \\ Jeu des Dames - Python} \\[0.5em]
+    {\large Nolan Boillot, Maxime Guillon, Damien Lubet,\\ Yanis Mahdi, Hussein Sayegh} \\[0.5em]
+    \today
+\end{center}
+
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.15]{logo.png}
+    \label{fig:enter-label}
+\end{figure}
+\newpage
+\tableofcontents
+\newpage
+
+\section{Introduction}
+Ce rapport présente notre travail réalisé dans le cadre du module Projet de Programmation. L'objectif de ce module est de concevoir, en groupe, un jeu de plateau.\\ \\
+Notre équipe est composée de cinq membres : Nolan Boillot, Maxime Guillon, Damien Lubet, Yanis Mahdi et Hussein Sayegh. Notre sujet est le développement d'un jeu de dames en \texttt{Python}.\\ \\
+Dans ce rapport, nous commencerons par une présentation du jeu de dames, incluant un bref historique et les règles essentielles. Nous détaillerons ensuite les choix d'algorithmes et de structures de données ayant guidé notre implémentation, ainsi que l'architecture générale de notre programme.\\ 
+Enfin, nous analyserons les performances et les limitations de notre solution avant d’explorer les perspectives d’amélioration possibles.
+
+\newpage
+
+\section{Description de l'existant}
+\subsection{Historique du jeu de dames}
+Le jeu de dames est un jeu de stratégie dont les origines remontent à plusieurs millénaires. Son évolution à travers les époques et les civilisations en fait l’un des jeux de plateau les plus anciens et les plus populaires au monde. \\ 
+
+Les premières traces d’un jeu similaire aux dames remontent à environ 3000 av. J.-C. en Mésopotamie, où des plateaux de jeu gravés ont été retrouvés par des archéologues. Un jeu égyptien appelé Alquerque, datant d’environ 1400 av. J.-C., est considéré comme l’un des ancêtres directs du jeu de dames moderne. Ce jeu se jouait sur un plateau de 5×5 cases et impliquait des déplacements similaires à ceux du jeu actuel. \\ 
+
+Le jeu tel que nous le connaissons aujourd’hui est apparu en Europe au XIIe siècle. Il aurait émergé en combinant les règles de l’Alquerque avec un plateau d’échecs de 64 cases (8×8). Ce jeu était initialement appelé "Fierges" en France, avant d’être renommé "dames". \cite{hist}\\ 
+
+Avec le développement de l’imprimerie et la publication de livres de stratégies aux XVIIe et XVIIIe siècles, le jeu de dames a gagné en popularité. Des tournois ont vu le jour et les premières études théoriques ont été rédigées. \cite{schaeffer2007} \\
+
+À partir du XXe siècle, les progrès en informatique ont permis la création des premiers programmes de jeu de dames. Aujourd’hui, les intelligences artificielles sont capables de jouer à un niveau surhumain, notamment depuis que le jeu de dames anglo-saxon (8×8) a été résolu en 2007 par le programme Chinook, développé par l’université de l’Alberta. \cite{chinook} \\
+
+Actuellement, le jeu de dames est pratiqué dans le monde entier sous différentes variantes. Des compétitions officielles sont organisées.
+
+\newpage
+
+\subsection{Les jeux de dames informatique}
+Avec l'essor d'Internet dans les années 1990, de nombreux jeux traditionnels ont été adaptés pour être joués en ligne, et le jeu de dames n'a pas fait exception. Les premières versions numériques du jeu de dames étaient souvent basiques, offrant des interfaces simples et une intelligence artificielle rudimentaire. Ces adaptations permettaient aux joueurs de s'affronter à distance, révolutionnant ainsi la manière de pratiquer ce jeu ancestral. \\
+
+Parallèlement, des progrès significatifs ont été réalisés dans le développement de programmes informatiques dédiés au jeu de dames. Dès le milieu des années 1970, les premiers logiciels ont vu le jour, culminant en 1987 avec l'organisation du premier tournoi entre programmes. \\
+
+En 1993, le programme Truus était classé 40 au niveau mondial\cite{truus}. Des matchs officiels entre humains et machines ont également marqué cette époque, notamment en 2001 et 2003, où le logiciel Buggy \cite{buggy} a affronté le grand-maître international sénégalais N'Diaga Samb, remportant le match revanche en 2003 avec trois victoires et trois parties nulles. \\
+
+Aujourd'hui, le jeu de dames en ligne est accessible sur diverses plateformes, permettant aux joueurs du monde entier de s'affronter en temps réel.
+
+\newpage
+
+\section{Règles du jeu}
+Les régles citées dans ce document sont les régles officiel de la Fédération Française de Jeu de Dames (FFJD) \cite{ffjd}
+\subsection{Matériels}
+Le jeu de dames dans sa version officielle se joue sur un damier de 100 cases (10x10). Le jeu se joue en 1 contre 1. Chaque joueur dispose de 20 pièces disposées sur les cases foncées des 4 premières lignes. Le damier doit être placé de sorte que la première case de gauche, pour chaque joueur, soit une case foncée.
+
+Notre jeux de dames permet de jouer aussi sur un damier de 64 cases (8x8). Les joueurs disposent chacun de 12 pièces disposées sur les cases foncées des 3 premières lignes.
+Ainsi que de jouer sur un damien de 144 cases (12x12). Chaque joueurs y disposent de 36 pièces disposés sur les cases foncées des 5 premières lignes.
+Il existe deux types de matériel, les pions et les dames.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.3]{damePosInitiale.png}
+    \caption{Position initiale du matériel}
+    \label{fig:enter-label}
+\end{figure}
+
+\newpage
+
+\subsection{Coup légaux}
+Le premier coup est toujours joué par les blancs. \\
+Les adversaires jouent un coup chacun à tour de rôle avec leurs pièces.\\
+Un pion se déplace obligatoirement vers l’avant, en diagonale, d’une case sur une case libre de la rangée suivante.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.4]{pionQuiAvance.png}
+    \caption{Pion qui avance en diagonale sur une case libre}
+    \label{fig:enter-label}
+\end{figure}
+
+\newpage
+
+\subsection{Promotion d'un pion en dame}
+Lorsqu'un pion atteint la dernière rangée, le pion est promu en dame.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.3]{promotionEnDame.png}
+    \caption{Un pion atteint la derniére rangée, il est promu en dame}
+    \label{fig:enter-label}
+\end{figure}
+
+Une dame se déplace en arrière ou en avant sur les cases libres successives de la diagonale qu’elle occupe. Elle peut donc se poser, au-delà de cases libres, sur une case libre éloignée.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.3]{deplacementDame.png}
+    \caption{Déplacement d'une dame}
+    \label{fig:enter-label}
+\end{figure}
+
+\subsection{Prises de pions}
+Dans le jeu de dames, la prise de pièces adverses est \textbf{obligatoire}, c'est-à-dire que si un joueur à le choix entre prendre une pièce et jouer un coup valide, il est obligé de prendre la pièce. \\
+La prise de pièces s'effectue en diagonale, si un pion se trouve en présence dans sa diagonale d'un pions adverse suivit d'une case libre, il doit prendre ce pion en sautant par-dessus et en occupant la case libre. À noter que la prise de pièces peut aussi s'effectuer vers l'arrière.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.35]{captureBasique.png}
+    \caption{Un pion en capture un autre, il saute par-dessus ert occupe la case libre qui précède la prise}
+    \label{fig:enter-label}
+\end{figure}
+
+\newpage
+
+\subsubsection{Prises multiples}
+Si l'opportunité se présente, le joueur peut effectuer des prises multiples.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.4]{prisesMultiple.png}
+    \caption{Un pion en effectuant une prise multiple}
+    \label{fig:enter-label}
+\end{figure}
+
+Cela en va de même pour les dames.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.4]{priseMultipleDame.png}
+    \caption{Une dame effectuant une prise multiple}
+    \label{fig:enter-label}
+\end{figure}
+
+Il est important de noter qu'au cours d'une prise multiple, il est interdit de passer au-dessus de ses propres pièces, il est permis de passer plusieurs fois sur une même case libre, mais il est interdit de passer plus d’une fois au-dessus d’une même pièce adverse.\\
+De plus, la prise du plus grand nombre de pièces est prioritaire, donc obligatoire. \\
+Lors d'une prise, si un pion passe par la dernière rangée et continu sa prise, il n'est pas promu en dame (la promotion à lieu uniquement si la dernière position du pion est sur la rangée finale).
+
+\subsection{Fin de partie}
+\subsubsection{Manque de matériel}
+Une partie termine si un des deux joueurs n'a plus de matériel, le vainqueur est alors le joueur à qui il reste du matériel.
+
+\subsubsection{Impossibilité de jouer}
+Si un joueur se retrouve dans l'impossibilité de jouer, il est déclaré perdant et ce même s'il lui reste du matériel.
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.4]{finDePertiePlusDeCoupValide.png}
+    \caption{Le joueur noir n'a plus de coup valide a jouer, il perd}
+    \label{fig:enter-label}
+\end{figure}
+
+\subsubsection{Egalité}
+La partie est considérée comme nulle si :
+\begin{itemize}
+    \item La même position se représente pour la troisième fois
+    \item Si, durant 25 coups, il n'y a ni déplacement de pion ni prise
+    \item S’il n'y a plus que trois dames, deux dames et un pion, ou une dame et deux pions contre une dame, la fin de partie sera considérée comme égale lorsque les deux joueurs auront encore joué chacun 16 coups au maximum.
+    \item Si il y une configuration de deux dames contre une dame, et a fortiori, de une dame contre une dame
+\end{itemize}
+
+\subsubsection{Abandon/Match nulle}
+Un joueur peut s'il le souhaite abandonner, son adversaire est donc déclaré vainqueur. Un joueur peut aussi proposer un match nul à son adversaire, si ce dernier accepte, la partie sera déclaré nulle.
+
+\newpage
+
+\section{Descriptions des algorithmes et des structures de donnnées}
+Dans cette partie, nous allons revenir sur les différentes structures de donnée et algorithmes et  utilisé dans notre projet.
+
+\subsection{Structures de données}
+\subsubsection{Bitboards}
+Afin de représenter l'état courant du plateau nous avons utilisé des \textbf{bitboards} \cite{browne2014}.
+Un \textbf{bitboard} est un entier composé de bits. Chaque bits représente une case du plateau avec un 0 si la case est vide, 1 si un pion est présent. La taille de l'entier correspond donc au nombre de cases du plateau. \\ \\
+Exemple un plateau 8x8 avec un pion sur la premiere case (on lit la bitboard "à l'envers") est représenté comme suit :  \\\begin{center}
+\textbf{
+00000000\\
+00000000\\
+00000000\\
+00000000\\
+00000000\\
+00000000\\
+00000000\\
+00000001
+}
+\end{center}
+pour plus de lisibilité, on peut aussi l'écrire en hexadécimal, ce qui donnerait dans ce cas \textbf{1} \\
+
+Pour notre jeu, nous avons donc utilisé \textbf{4 bitboards}, une représentant l'état des pions blancs, une représentant l'état des pions noirs, une représentant l'état des dames blanches et une représentant l'état des dames noires.\\
+
+L'utilisation des \textbf{bitboards} présentent aussi des avantages d'un point de vue des performances/simplicité d'utilisation. Grâce à certains algorithmes que nous vous présenterons dans la section suivante, nous avons pus définir des \textbf{masques binaires} afin de savoir si un pion peut se déplacer d'une case à une autres, s'ils peut manger un autre pions, etc et ceux en utilisant des masques binaires.
+
+\newpage
+\subsubsection{Piles}
+Pour permettre au joueur d’annuler ou de rétablir un coup, nous avons implémenté deux \textbf{piles} : une pile d’\textbf{undo} (pour annuler un coup) et une pile de \textbf{redo} (pour rejouer un coup). Chaque pile stocke des \textbf{états complets du jeu}, incluant la position des pions (bitboards), l’historique, l’état du joueur courant, etc.
+
+Le choix de la structure de pile (\textit{stack}) s’explique naturellement par sa gestion en \textbf{LIFO} (Last In, First Out), parfaitement adaptée aux opérations d’annulations et de rétablissement successifs : on retire toujours le dernier état ajouté. Cette structure permet aussi une implémentation simple et efficace.
+
+Lorsqu’un joueur effectue un coup :
+\begin{itemize}
+    \item l’état courant est sauvegardé dans la pile \textbf{undo} ;
+    \item la pile \textbf{redo} est vidée (car un nouveau coup rend obsolètes les futurs potentiels).
+\end{itemize}
+
+Si le joueur utilise la commande \texttt{undo}, l’état courant est :
+\begin{itemize}
+    \item sauvegardé dans la pile \textbf{redo} ;
+    \item remplacé par l’état précédent issu de la pile \textbf{undo}.
+\end{itemize}
+
+Inversement, la commande \texttt{redo} restaure l’état suivant depuis la pile \textbf{redo}, tout en replaçant l’état courant dans la pile \textbf{undo}.
+
+Les opérations \texttt{undo} et \texttt{redo} ont chacune une \textbf{complexité en temps constante}~: elles reposent uniquement sur des opérations de pile (ajout ou retrait en tête), donc en $\mathcal{O}(1)$. La complexité mémoire dépend du nombre de coups sauvegardés et de la taille de chaque état.
+
+Cela permet une navigation fluide entre les coups précédents, tout en conservant intégralement la logique du jeu (position, joueur, timer, etc.). Cette fonctionnalité est particulièrement utile en mode console pour rejouer ou corriger des coups sans redémarrer une partie complète, mais elle est également utilisée dans l’interface graphique.
+
+Techniquement, ces opérations reposent sur deux méthodes principales :
+\begin{itemize}
+    \item \texttt{save\_state()} : construit un dictionnaire représentant un état complet du jeu.
+    \item \texttt{restore\_state(state)} : recharge un état précédemment sauvegardé.
+\end{itemize}
+
+
+Les méthodes \texttt{undo()} et \texttt{redo()} orchestrent ces opérations en manipulant les piles \texttt{undo\_stack} et \texttt{redo\_stack}, définies dans la classe \texttt{Game}. Ce système de gestion d’historique, simple mais efficace, repose sur les principes classiques des piles (LIFO), garantissant à la fois performance et robustesse dans la gestion des retours en arrière.
+
+\newpage
+
+Exemple de pile pour l'historique :
+\begin{center}
+\textbf{
+W 23-19 \\
+B 11-15 \\
+W 22-18 \\
+B 15-22 \\
+W 25-18 \\
+B 10-14 \\
+...
+}
+\end{center}
+
+\noindent\textbf{Explication :}
+\begin{itemize}
+    \item Le format \texttt{W XX-YY} ou \texttt{B XX-YY} indique le joueur (blanc ou noir) et le déplacement d’un pion.
+    \item Par exemple :
+    \begin{itemize}
+        \item \texttt{W 23-19} : le joueur blanc déplace un pion de la case 23 à la case 19.
+        \item \texttt{B 11-15} : le joueur noir déplace un pion de la case 11 à la case 15.
+        \item \texttt{B 15-22} : il s'agit d'une prise, car une pièce adverse se trouvait entre les deux cases de départ et d'arrivée.
+    \end{itemize}
+    \item Cette pile permet de \textbf{naviguer dans l’historique} : annuler un coup, rejouer, ou simplement lister tous les coups effectués.
+\end{itemize}
+
+
+\subsection{Algorithmes}
+\subsubsection{Bitboards}
+Pour manipuler les bitboards et les utiliser dans notre Jeu de Dames, nous utilisons plusieurs algorithmes dont certains qui sont basés sur les travaux de Cameron Browne sur les méthodes de Bitboard pour des jeux de plateaux \cite{browne2014}:
+\begin{itemize}
+    \item \textbf{masque\_de\_dames} : génère un masque binaire dans lequel les cases blanches sont représentés par un 0 et les cases noires par un 1. Il permet de définir les cases valides du damier dans lequel un mouvement peut se faire.\\
+    \textbf{Complexité : }$O(n^2)$ avec $n$ la taille du damier
+\begin{algorithm}[H]
+\caption{masque\_de\_dames}
+\begin{algorithmic}
+    \Function{checkers\_mask}{size}
+    \Comment{Taille du damier}
+        \State mask $\gets$ 0
+        \For{row $\gets$ 0 \textbf{to} size - 1}
+            \For{col $\gets$ 0 \textbf{to} size - 1}
+                \If{(row + col) mod 2 = 1}
+                    \State bit\_pos $\gets$ row $\times$ size + col
+                    \State mask $\gets$ mask \textbf{OR} (1 $\ll$ bit\_pos)
+                \EndIf
+            \EndFor
+        \EndFor
+        \State \Return mask
+    \EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+    \item \textbf{initialiser\_pions} : initialise les pions d’un joueur en fonction de sa couleur et de la taille du plateau comme précisé dans les règles du jeu plus tôt dans ce rapport.\\
+    \textbf{Complexité : }$O(n^2)$ avec $n$ la taille du damier
+    \begin{algorithm}[H]
+\caption{initialiser\_pions}
+\begin{algorithmic}
+    \Function{initialize\_pawns}{size, color}
+        \State $pawns \gets 0$
+        \State $rows\_to\_fill \gets \left(\frac{size}{2}\right) - 1$
+        \For{$row \gets 0$ to $size - 1$}
+            \For{$col \gets 0$ to $size - 1$}
+                \If{$(row + col) \bmod 2 = 1$} \Comment{Case noire}
+                    \State $bit\_position \gets row \times size + col$
+                    \If{$color = $ ``white'' \textbf{and} $row < rows\_to\_fill$}
+                        \State $pawns \gets pawns \mid (1 \ll bit\_position)$
+                    \ElsIf{$color = $ ``black'' \textbf{and} $row \ge size - rows\_to\_fill$}
+                        \State $pawns \gets pawns \mid (1 \ll bit\_position)$
+                    \EndIf
+                \EndIf
+            \EndFor
+        \EndFor
+        \State \Return $pawns$
+    \EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+    \item \textbf{count\_bits} : compte le nombre de bits à 1 dans un bitboard, ce qui permet par exemple de connaître le nombre de pièces restantes. Cet algorithme est utilisé lors des heuristiques d'évaluations de l'IA.
+    
+    \item \textbf{get\_list\_position} : retourne la liste des indices de bits à 1 dans un bitboard, permettant de récupérer les positions des pièces.
+    
+\end{itemize}
+\newpage
+
+Nous avons aussi 2 algorithmes qui filtrent le plateau:
+\begin{itemize}
+    \item \textbf{Voisin vide dans toutes les directions (Empty Neighbors In Each Direction)}: filtre le plateau en retournant des bitboards indiquant uniquement les emplacements vide proche de pièces alliés en mettant leur position à 1 pour chacune des directions.\\
+    \textbf{Complexité : }$O(1)$ 
+
+    \begin{algorithm}[H]
+    \caption{Voisin vide dans toutes les directions}
+    \begin{algorithmic}
+    \For{each direction $d$}
+        \State $neighbors_d \gets (bitboard \gg n) \,\&\, empty\_positions$
+    \EndFor
+    \end{algorithmic}
+    \end{algorithm}
+     \Statex
+    Où :
+    \begin{itemize}
+        \item $n$ est le décalage correspondant à la direction spécifique. Par exemple, un décalage positif pourrait signifier une direction vers le "haut" (diagonale en haut à gauche/droite), tandis qu'un décalage négatif pourrait signifier une direction en "bas".
+        \item $empty\_positions$ est le bitboard qui représente les cases vides sur le plateau, obtenues par la combinaison des cases noires et l'exclusion des positions occupées par des pièces ennemies ou alliées.
+
+
+\begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{bitboard/NW.png}
+        \caption*{Direction NW.}
+        \label{fig:bitboard2}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{bitboard/NE.png}
+        \caption*{Direction NE.}
+        \label{fig:bitboard3}
+    \end{minipage}
+    \caption{Voisins vides du joueur White dans le NW et le NE}
+    \label{fig:bitboard_all}
+\end{figure}
+\newpage
+    \item \textbf{Ennemi voisin dans toutes les directions (Enemy Neighbors In Each Direction)}: filtre le plateau en retournant des bitboards indiquant uniquement les emplacements proche de pièces alliés contenant un ennemi et en mettant leur position à 1 pour chacune des directions.\\
+    \textbf{Complexité : } $0(1)$
+
+    \begin{algorithm}[H]
+    \caption{Ennemi voisin dans toutes les directions}
+    \begin{algorithmic}
+    \For{each direction $d$}
+        \State $neighbors_d \gets (bitboard \gg n) \,\&\, opponent$
+    \EndFor
+    \end{algorithmic}
+    \end{algorithm}
+     \Statex
+    Où :
+    \begin{itemize}
+        \item $n$ est le décalage correspondant à la direction spécifique comme l'algorithme précédent.
+        \item $opponent$ est le bitboard qui représente les pièces adverse sur le plateau.
+    \end{itemize}
+
+    \begin{figure}[H]
+    \centering
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{bitboard/NW_ennemy.png}
+        \caption*{Direction NW.}
+        \label{fig:bitboard2}
+    \end{minipage}\hfill
+    \begin{minipage}{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{bitboard/base.png}
+        \caption*{Direction NE.}
+        \label{fig:bitboard3}
+    \end{minipage}
+    \caption{Voisins ennemi du joueur White dans le NW et NE}
+    \label{fig:bitboard_all}
+    \end{figure}
+\end{itemize}
+
+Ces 2 algorithmes sont utilisé afin de générer la liste de coups légaux permettant de vérifier la validité des coups d'un joueur, ainsi que pour aider l'IA à explorer toutes les possibilités et déterminer le meilleur coup à jouer..
+
+En plus de ces algorithmes nous utilisons des fonctions utilitaires comme l'ajout et la suppression de pièces sur un bitboard à l'aide d'opération binaire simple.
+
+
+\subsubsection{MiniMax}
+
+Lors de l'implémentation du joueur artificiel nous avons utilisé l'algorithme \textbf{MiniMax}\cite{ia}. L’objectif du MiniMax est de maximiser le gain du joueur tout en minimisant celui de l’adversaire, en anticipant les réponses possibles à chaque coup. \\
+
+Cet algorithme fonctionne en construisant un arbre de jeu, où chaque nœud représente un état possible du jeu associé, chaque branche représente un coup possible et chaque feuilles correspondent aux états de fin de partie avec un score attribué via un heuristique d'évaluation. \\
+
+On définit deux joueur, un qui vas \textbf{maximiser} le score et l'autre qui le \textbf{minimise}. L'algortihme alterne entre max et min, ainsi, il explore toutes les possibilités jusqu’à une profondeur donnée et choisit le meilleur coup en remontant dans l’arbre. \\ 
+
+\textbf{Complexité : }$O(b^d)$ avec $b$ facteur de branchement et $d$ profondeur maximale de l'arbre de recherche \\
+Pour une board 8x8, avec une profondeur de 10, cela correspond à $O(10^10) = 10$ milliards de coups à évaluer.
+
+\begin{itemize}
+    \item MinMax: algorithme de recherche qui maximise le gain du joueur tout en minimisant les pertes causées par les choix optimaux de l'adversaire.
+\end{itemize}
+
+        \begin{algorithm}
+            \caption{MaxMin - Évaluation niveau AMI}
+            \begin{algorithmic}[1]
+                \Function{MaxMin}{état}
+                    \Comment{Plateau de jeu courant}
+                    \If{EstFeuille(état)}
+                        \State \Return evalue(AMI, état) \Comment{Évaluation heuristique}
+                    \EndIf
+                    \State Meilleur $\gets -\infty$
+                    \ForAll{successeur $s$ de état}
+                        \State Meilleur $\gets \max$(Meilleur, MinMax($s$))
+                    \EndFor
+                    \State \Return Meilleur
+                \EndFunction
+            \end{algorithmic}
+            \end{algorithm}
+            
+            \begin{algorithm}
+            \caption{MinMax - Évaluation niveau ENNEMI}
+            \begin{algorithmic}[1]
+                \Function{MinMax}{état}
+                    \Comment{Plateau de jeu courant}
+                    \If{EstFeuille(état)}
+                        \State \Return evalue(ENNEMI, état) \Comment{Évaluation heuristique}
+                    \EndIf
+                    \State Pire $\gets +\infty$
+                    \ForAll{successeur $s$ de état}
+                        \State Pire $\gets \min$(Pire, MaxMin($s$))
+                    \EndFor
+                    \State \Return Pire
+                \EndFunction
+            \end{algorithmic}
+        \end{algorithm}
+        
+
+Il existe plusieurs façons d'optimiser cet algorithme, une des plus efficace est \textbf{l'élagage}.\\
+Pour ce faire, on définit un $\alpha$  qui repésente la valeur maximale trouvée jusqu'à présent pour le joueur Max (celui qui essaie d'obtenir le meilleur score). Il représente la meilleure garantie que Max peut avoir. \\
+On définit aussi un $\beta$ qui représente la valeur minimale trouvée jusqu'à présent pour le joueur Min (celui qui essaie de minimiser le score). Il représente la meilleure garantie que Min peut avoir. \\ \\
+Lors de l'exploration on suit cette régle : Si $\beta \leq \alpha$, alors on arrête d'explorer cette branche car on sait qu'elle ne sera jamais choisie.\\
+Cette solution permet d'ignorer les branches qui ne peuvent pas influencer le résultat final et donc réduire le temps d'exploration sans pour autant altérer la qualité du résultat final.\\
+
+\textbf{Complexité : } Dans le pire cas (pas d'élagage possible) $O(b^d)$ et dans le meilleur des cas $O(b^(d/2))$ avec $b$ facteur de branchement et $d$ profondeur maximale de l'arbre de recherche 
+
+\begin{itemize}
+    \item AlphaBeta: optimise l'algorithme MinMax en élaguant les branches de l'arbre qui n'influenceront pas le résultat final.
+\end{itemize}
+
+\begin{algorithm}
+        \caption{MaxValue - Niveau AMI}
+        \begin{algorithmic}[1]
+            \Function{MaxValue}{état, $\alpha$, $\beta$}
+                \If{EstFeuille(état)}
+                    \State \Return evalue(état) \Comment{Évaluation heuristique}
+                \EndIf
+                \ForAll{successeur $s$ de état}
+                    \State $\alpha \gets \max(\alpha, \text{MinValue}(s, \alpha, \beta))$
+                    \If{$\alpha \geq \beta$} \Comment{Coupe $\beta$}
+                        \State \Return $\beta$
+                    \EndIf
+                \EndFor
+                \State \Return $\alpha$
+            \EndFunction
+        \end{algorithmic}
+        \end{algorithm}
+        
+        \begin{algorithm}
+        \caption{MinValue - Niveau ENNEMI}
+        \begin{algorithmic}[1]
+            \Function{MinValue}{état, $\alpha$, $\beta$}
+                \If{EstFeuille(état)}
+                    \State \Return evalue(état) \Comment{Évaluation heuristique}
+                \EndIf
+                \ForAll{successeur $s$ de état}
+                    \State $\beta \gets \min(\beta, \text{MaxValue}(s, \alpha, \beta))$
+                    \If{$\alpha \geq \beta$} \Comment{Coupe $\alpha$}
+                        \State \Return $\alpha$
+                    \EndIf
+                \EndFor
+                \State \Return $\beta$
+            \EndFunction
+        \end{algorithmic}
+    \end{algorithm}
+
+\newpage
+
+\subsubsection{Monte-Carlo}
+Une seconde solution pour implémenter le joueur artificiel est d'utiliser l'algorithme de \textbf{Monte-Carlo} \cite{MonteCarlo}. Nous n'avons pas implémenté cette fonctionnalité dans notre projet, néanmoins nous avons fait quelques recherche sur cette algorithme et voici ce que nous en avons compris.\\
+Cette méthode utilise un arbre représentant les différentes possibilités de jeu à partir de l'état actuel. Le principe de base est de prendre une décision en se basant sur des simulations aléatoires. \\
+Plutôt que d’explorer toutes les possibilités comme MiniMax, on joue un grand nombre de parties aléatoires depuis une position donnée, et on observe quel coup donne les meilleurs résultats en moyenne. \\
+
+Cet algorithme se déroule en quatre étapes :
+\begin{itemize}
+    \item \textbf{Sélection :} À partir de la racine (l'état actuel du jeu), on descend dans l’arbre jusqu’à un nœud non complètement exploré. Pour choisir quel nœud explorer, on utilise (par exemple) le critère \textbf{UCT (Upper Confidence Bound)} \cite{UCB}, qui permet d'équilibrer les coups déjà testés et efficaces (exploitation) avec ceux encore peu explorés (exploration).
+
+    \item \textbf{Expansion :} Lorsqu’on atteint un nœud qui n’a pas encore exploré tous ses coups possibles, on ajoute un nouveau nœud représentant l’un de ces coups.
+
+    \item \textbf{Simulation :} Depuis ce nouveau nœud, on joue une partie complète jusqu’à la fin, en choisissant les coups de manière aléatoire. On observe ensuite le résultat de cette partie (victoire, défaite ou match nul).
+
+    \item \textbf{Rétropropagation :} On remonte le résultat de la simulation à travers les nœuds parcourus pendant la sélection. On met à jour les statistiques : +1 au nombre de simulations pour chaque nœud, et +1 à la victoire si la simulation s’est soldée par une victoire.
+\end{itemize}
+
+On répète ces étapes un grand nombre de fois (des centaines, voire des milliers), afin d'obtenir des statistiques fiables sur chaque coup possible. Au final, on choisit le coup ayant le meilleur taux de réussite ou celui ayant été le plus simulé.
+
+Cette algorithme, bien que plus complexe que MiniMax permet d'offir de meilleurs performances sur un grand arbre, il permet aussi de gérer les adversaires "non parfaits" (donc plus performants pour jouer contre un humain) et ne nécessite pas de fonctions d'évaluation. \\
+
+\textbf{Complexité : } $O(n × s)$ avec $n$ nombre d'itérations (simulations) effectuées et $s$ durée moyenne d'une simulation (généralement proportionnelle à la profondeur du jeu)
+
+\begin{algorithm}
+\caption{MonteCarloTreeSearch}
+\begin{algorithmic}[1]
+    \Function{MCTS}{état\_initial, nb\_simulations}
+        \For{$i \gets 1$ \textbf{to} nb\_simulations}
+            \State $noeud \gets$ \Call{Sélection}{$etat\_initial$}
+            \State $noeud' \gets$ \Call{Expansion}{$noeud$}
+            \State $resultat \gets$ \Call{Simulation}{$noeud'$}
+            \State \Call{Rétropropagation}{$noeud'$, $resultat$}
+        \EndFor
+        \State \Return meilleur coup à partir de $etat\_initial$
+    \EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{1em}
+
+\begin{algorithm}
+\caption{SELECTION}
+\begin{algorithmic}[1]
+    \Function{Sélection}{noeud}
+        \While{noeud est complètement développé et non terminal}
+            \State $noeud \gets$ \Call{MeilleurNoeudUCT}{$noeud$}
+        \EndWhile
+        \State \Return $noeud$
+    \EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{0.5em}
+
+\begin{algorithm}
+\caption{EXPANSION}
+\begin{algorithmic}[1]
+    \Function{Expansion}{noeud}
+        \If{noeud n’est pas terminal}
+            \State Ajouter un enfant $c$ non exploré de $noeud$
+            \State \Return $c$
+        \Else
+            \State \Return $noeud$
+        \EndIf
+    \EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{0.5em}
+
+\begin{algorithm}
+\caption{SIMULATION}
+\begin{algorithmic}[1]
+    \Function{Simulation}{noeud}
+        \While{noeud n’est pas terminal}
+            \State $noeud \gets$ coup aléatoire suivant
+        \EndWhile
+        \State \Return résultat de la partie (victoire, défaite, nul)
+    \EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+\vspace{0.5em}
+
+\begin{algorithm}
+\caption{RETROPROPAGATION}
+\begin{algorithmic}[1]
+    \Function{Rétropropagation}{noeud, résultat}
+        \While{$noeud \neq$ null}
+            \State $noeud.visites \gets noeud.visites + 1$
+            \State $noeud.victoires \gets noeud.victoires +$ score selon résultat
+            \State $noeud \gets noeud.parent$
+        \EndWhile
+    \EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+
+
+\section{Description de l'architecture}
+\subsection{Diagrammes UML}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.4]{uml2.png}
+    \caption{Diagramme UML}
+    \label{fig:enter-label}
+\end{figure}
+
+Voici l'architecture que nous avons mis en place afin de réaliser notre projet. \\ \\
+Le client communique uniquement avec la classe \textbf{Game} qui implémente la logique du jeu. Deux autres classe héritent de \textbf{Game} : \textbf{GameConsole} qui va etre responsable de l'affichage de la game dans le terminal et \textbf{GameGUI} qui est responsable de l'affichage de l'interface graphique (en utilisant la librairie PyGObject \cite{pyg}).\\ \\
+La classe \textbf{GameGUI} agrege les classes \textbf{LayoutBuilder}, \textbf{BoardDisplay}, \textbf{MainMenu}, \textbf{GUITools} et \textbf{GameEventsHandler} c'est dernière sont aussi responsable de la gestion de l'interface graphique, cela permet à GameGUI de délégué des tâches et de rendre notre code plus propre.\\ \\
+Nous retrouvons une classe \textbf{Player} qui stock les informations d'un joueur. La classe \textbf{AIPlayer} héritent de \textbf{Player} et y ajoute toute la logique relative à l'IA.\\
+Nous retrouvons aussi un classe \textbf{File} qui gerent la gestion des fichier (sauvegarde/chargement).\\ \\
+Une classe \textbf{Config} est aussi présente, elle gére la configuration du jeu (taille du plateau, mode de jeu, langue, ...), elle est aussi responsable des options de debug et verbose.
+
+\subsubsection{Game}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{GameClass.png}
+    \caption{Classe Game}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{Game} est responsable de la gestion de la partie, c'est avec cette classe que le client communique. \\
+On y retrouve en attribut le plateau de jeu \textit{Board}, les deux joueurs \textit{player1} er \textit{player2} ainsi que d'autres informations relative à la partie. \\ \\
+En ce qui concerne les méthodes, la classe implémente la logique du jeu : les déplacements avec \textit{player\_move}, la sauvegarde de l'état actuel de la partie, les différentes fonctionnalités relatives au jeu de dames (\textit{undo}, \textit{redo}, etc.), ainsi que la gestion de la fin de partie. \\
+On définit également des méthodes abstraites relative à l'affichages de messages qui seront impléméntés dans les classes filles.
+
+\subsubsection{GameConsole}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.4]{GameConsoleClass.png}
+    \caption{Classe GameConsole}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{GameConsole} hérite de la classe \textbf{Game}. Elle y ajoute l'affichage console. \\
+On y retrouve une fonction \textit{process\_command} qui permet de récupérer les inputs de l'utilisateurs et de les traiters. \\
+On y retrouve aussi l'implémentation des méthodes abstraites affichant les messages.
+\subsubsection{GameGUI}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.45]{GameGUIClass.png}
+    \caption{Classe GameGUI}
+    \label{fig:enter-label}
+\end{figure}
+La classe \textbf{GameGUI} hérite de la classe \textbf{Game}. Elle y ajoutent l'affichage en interface graphique. Elle afficher toutes les informations relative à la game, message d'erreur, timer, quel joueur à le trait, historique des coups, ...
+
+\subsubsection{BoardDisplay}
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.35]{BoardDisplayClass.png}
+    \caption{Classe BoardDisplay}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{BoardDisplay} à pour responsabiliter de gérer l'affichage relatif au plateau. Elle gere l'affichage du damier et des piéces (pions et dames) à chaque instant de la partie. Elle à aussi pour responsabiliter la mise en valeur des cases afin d'améliorer l'expérience utilisateur (mise en valeur des coups possibles) ainsi que la mise en valeur des case lors du Hint.
+
+\subsubsection{LayoutBuilder}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.35]{LayoutBuilderClass.png}
+    \caption{Classe LayoutBuilder}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{LayoutBuilder} à pour responsabiliter de gérer l'affichage de la barre de navigation pesente en haut de l'interafce lorsqu'une partie est lancée. Elle contient les menus File, Game, Help et About permettant au joueur diverses actions telle que abandonner une partie, relancer une partie, annuler un coup; demander un conseil, ...
+
+\subsubsection{MainMenu}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.3]{MainMenuClass.png}
+    \caption{Classe MainMenu}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{MainMenu} à pour responsabilité d'afficher le menu principal permettant au jouer de lancer une partie, de charger une partie, d'afficher l'aide, d'afficher les paramétres de la partie et de quitter le jeu.
+
+\subsubsection{GUITools}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.45]{GUIToolsClass.png}
+    \caption{Classe GUITools}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{GUITools} est responsable gérer les évenements declenché par le menu d'accueil (lancer une  partie, charger une partie, régler une partie, ...). 
+
+
+\subsubsection{GameEventsHandler}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.40]{GameEventsHandlerClass.png}
+    \caption{Classe GameEventsHandler}
+    \label{fig:enter-label}
+\end{figure}
+La classe \textbf{GameEventsHandler} est resppnsable de la gestion des événements déclenchés par le menu de naviguation (afficher l'aide, demander un match nul/abandonner, demander un conseil, ...)
+
+\newpage
+
+\subsubsection{Player}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{PlayerClass.png}
+    \caption{Classe Player}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{Player} est responsable de la gestion du joueur. Un joueur est représenté par une couleur, il a potentiellement un timer. Un jouer peut abandonner une game.
+
+\subsubsection{AIPlayer}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.5]{AIPlayerClass.png}
+    \caption{Classe AIPlayer}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{AIPlayer} hérite de la classe \textbf{Player}. Elle y ajoute l'implémentation des méthodes appliquées à l'IA. On y retrouve une méthode pour évaluer le plateau, l'implémentation de l'algorithme \textit{MiniMax} ainsi que \textbf{AlphaBeta} et des méthodes retournant le/les meilleurs coups selon l'algorithme choisi. Une méthode nous permet aussi de définir la profondeur de recherche.
+
+\subsubsection{Board}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.42]{BoardClass.png}
+    \caption{Classe Board}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{Board} implémente la logique relative au plateau de jeu. Notamment la gestion des coups joué par un joueur, on vérifie qu'un coup d'un coordonné A vers un coordonné B est bien valide (respecte les régles du jeu de dame). Afin de vérifier cela, la classe utilise les bitboards.
+
+\newpage
+
+\subsubsection{Bitboard}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.35]{BitboardClass.png}
+    \caption{Classe Bitboard}
+    \label{fig:enter-label}
+\end{figure}
+
+Le module \textbf{Bitboard} implémentent toutes les fonctions nous permettant de manipuler nos bitboards. On y retrouve une fonction d'initialisation afin d'initialiser les bitboards, de déplacer un pion (via un décalage de bit), de trouver les positions vides ou avec des ennemis, ... \\
+Toutes ces opérations se font en manipulant les bits avec des décalages ou des opérations logique.
+\subsubsection{File}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.35]{FileClass.png}
+    \caption{Classe File}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \textbf{File} nous fournit des méthodes permettant de lire/écrire dans un fichier. Nous nous en servons notamment lors du chargement/sauvegarde d'une partie/d'un historique ou encore pour charger le fichier de configuration de la partie.
+
+\subsubsection{Config}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.4]{ConfigClass.png}
+    \caption{Classe Config}
+    \label{fig:enter-label}
+\end{figure}
+
+La classe \texttt{Config} est responsable de la gestion centralisée de la configuration de la partie du jeu. Elle permet de définir et de charger plusieurs paramètres essentiels du jeu tels que la langue de l'interface, la taille du damier, l'activation du mode blitz et son temps associé, la configuration de l’intelligence artificielle (couleur, mode, profondeur, heuristique, temps de calcul, niveau) etc.. Par défaut, ces paramètres sont initialisés avec des valeurs standards, mais ils peuvent être surchargés automatiquement depuis un fichier de configuration externe nommé .checkersrc. Ce fichier texte permet à l’utilisateur de personnaliser les options du jeu sans modifier le code source.
+
+\newpage
+
+\section{Performances et limitations}
+
+Dans cette partie, nous allons évoquer les performances de notre programme. La partie la plus pertinente à évoquer est l'intelligence artificielle. Dans notre projet, nous avons implémenter les algorithmes \textbf{MiniMax} et \textbf{AlphaBeta}, de part leurs algorithmes, ces algorithmes peuvent souffrir de manque de performance notament lorque l'arbre de jeu est grand, plus l'arbre est grand plus l'algorithme va mettre du temps à le parcourir. \\
+Ce problème est moins important avec l'algorithme \textbf{AlphaBeta} grâce à l'élagage mais reste tout de même important. \\
+Une des solutions pour limiter le temps de recherche est de définir un \textit{maxDepth} (profondeur maximale) afin de ne pas parcourir l'arbre en entier. \\
+Une autre solution est de définir un temps de recherche maximal, au bout de $x$ secondes la recherche s'arrete. \\
+Ces solutions peuvent avoir pour effet de ne pas retourner le meilleur coup. \\ \\
+Les graphiques ci-dessous présentent le temps de recherche moyen, en fonction de la profondeur de recherche, pour différents algorithmes appliqués à un plateau de taille 8x8.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.35]{tmpsMiniMax.png}
+    \caption{Temps de recherche Minimax}
+    \label{fig:enter-label}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[scale=0.35]{tmpsAlphaBeta.png}
+    \caption{Temps de recherche AlphaBeta}
+    \label{fig:enter-label}
+\end{figure}
+
+Une autres limitations de notre programme est la gestion des \textbf{threads}. Le timer du mode blitz dispose de son propre thread, l'intelligence artificielle elle tourne sur le thread "principal". Cela pose un problème lors de l’activation du mode blitz et du mode IA en même temps. Nous avons tenté de corriger ce dysfonctionnement en déléguant également l'exécution de l'IA à un thread séparé, mais par manque de temps, cette solution n’a pas pu être finalisée.
+
+\section{Critiques et perspectives}
+
+Une des principales critiques de notre projet réside dans son architecture. Avec du recul, nous nous sommes rendu compte que l’architecture choisie au départ n’était pas forcément la plus pertinente. Nous aurions notamment pu adopter une approche de type MVC (Modèle-Vue-Contrôleur), ce qui nous aurait permis d’avoir des classes plus cohérentes, en séparant clairement les comportements liés à l’affichage, à la logique métier, et à la gestion des données. Cette structuration aurait facilité la maintenance du code, amélioré sa lisibilité, et potentiellement permis une meilleure évolutivité du projet.
+
+
+
+\newpage
+
+\begin{thebibliography}{99}
+
+\bibitem{hist} Encyclopédie en ligne relatant l'historique des jeux de dames, rédigé par \textbf{Thierry DEPAULIS :}  \textit{licencié ès lettres, ingénieur du Conservatoire national des arts et métiers, historien du jeu} \href{https://www.universalis.fr/encyclopedie/jeu-de-dames/2-histoire/}{https://www.universalis.fr/encyclopedie/jeu-de-dames/2-histoire/}
+
+\bibitem{schaeffer2007} Jonathan Schaeffer, Neil Burch, Yngvi Björnsson, Akihiro Kishimoto, Martin Müller, Robert Lake, Paul Lu, and Steve Sutphen, "Checkers is solved," \textit{Science}, vol. 317, no. 5844, pp. 1518–1522, September 2007.
+
+\bibitem{chinook} Jean Etienne, « \emph{Chinook : l’intelligence artificielle imbattable au jeu de dames} », *Futura Sciences*, 14 avril 2008. Disponible en ligne : \href{https://www.futura-sciences.com/tech/actualites/informatique-intelligence-artificielle-chinook-imbattable-jeu-dames-12448/}{https://www.futura-sciences.com/tech/actualites/informatique-intelligence-artificielle-chinook-imbattable-jeu-dames-12448/}
+
+\bibitem{truus} Stef Keetman, « \emph{Truus program} », 1988. Classé 40e mondial en 1993. Disponible en ligne : \href{http://windames.free.fr/truus_e.html}{http://windames.free.fr/truus_e.html}
+
+
+\bibitem{buggy} Logiciel Buggy, revendiqué meilleur logiciel de jeu de dames au monde. \href{http://www.buggy-online.com/index_f.htm}{http://www.buggy-online.com/index_f.htm}
+
+\bibitem{ffjd} Règle Officielle du Jeu de la Dame disponible sur le site de la Fédération Française de Jeu de Dames \href{http://www.ffjd.fr/Web/index.php?page=reglesdujeu}{http://www.ffjd.fr/Web/index.php?page=reglesdujeu}
+
+
+\bibitem{browne2014} Cameron Browne, "Bitboard methods for games," \textit{ICGA Journal}, vol. 37, no. 2, pp. 67–84, June 2014.
+
+\bibitem{ia} Site de l'UE Intelligence Artificielle géré par \textbf{Akka Zemmari} \href{https://masterinfo.emi.u-bordeaux.fr/wiki/doku.php?id=ia}{https://masterinfo.emi.u-bordeaux.fr/wiki/doku.php?id=ia}
+
+\bibitem{MonteCarlo} Article AWS : Qu'est-ce que la simulation de Monte Carlo ? AWS\href{https://aws.amazon.com/fr/what-is/monte-carlo-simulation/}{https://aws.amazon.com/fr/what-is/monte-carlo-simulation/}
+
+\bibitem{UCB} Article expliquant le fonctionnement du critère Upper Confidence Bound, Turing.com\href{https://www.turing.com/kb/guide-on-upper-confidence-bound-algorithm-in-reinforced-learning}{https://www.turing.com/kb/guide-on-upper-confidence-bound-algorithm-in-reinforced-learning}
+
+\bibitem{pyg} Documentation officiel de PyGObject \href{https://pygobject.gnome.org/}{https://pygobject.gnome.org/}
+
+
+\end{thebibliography}
+\newpage
+\appendix
+\section{Liste des besoins réalisés}
+\subsection{Options en ligne de commande}
+
+{\bfseries{F14. Nom de l'exécutable principal}}
+\begin{itemize}
+    \item L'exécutable a été fait avec pyInstaller dû à des problèmes de modules causés par la création d'un exécutable via pyproject.
+\end{itemize}
+{\bfseries{F15. Usage général}}:
+\begin{itemize}
+    \item Il était demandé de lancé le programme via "checkers [OPTIONS] [FILENAME]".
+    \item Nous avons légèrement changé ce qui était demandé de sorte que lorsque l'on charge un fichier aucun argument d'option ne soit accepté excepté verbose et debug et termine le programme en affichant l'aide.
+    \item Ceux-ci étant déjà défini dans le fichier de sauvegarde que l'on charge.
+    \item Pareil avec l'option lançant l'interface Graphique qui ne peut être lancé avec aucun autre argument. Les paramètres pouvant y être directement modifiés. 
+\end{itemize}
+{\bfseries{F16. Aide en ligne de commande}}\\
+{\bfseries{F17. Version}}\\
+{\bfseries{F18. Mode verbose}}\\
+{\bfseries{F19. Mode debug}}\\
+{\bfseries{F20. Taille du damier}}\\
+{\bfseries{F21. Mode Blitz}}\\
+{\bfseries{F22. Durée du blitz}}\\
+{\bfseries{F23. Mode contest}}\\
+{\bfseries{F24. Mode IA}}:
+\begin{itemize}
+    \item L’activation de l’IA se fait avec `-a COLOR` ou `--ai COLOR` au lieu de `-a[COLOR]`, `--ai[=COLOR]`. 
+    \item Ce changement est dû au fait que argparse n'accepte pas les "[", "]" en arguments dans les lignes de commandes. 
+    \item On peut faire -aB pour que le joueur noir joue l'IA mais --aiB serait perçu comme un seul argument.
+\end{itemize}
+
+\subsection{Interface en ligne de Commande}
+
+{\bfseries{F25. Interface en ligne de commande}}\\
+{\bfseries{F26. Interface graphique}}\\
+{\bfseries{F27. Affichage du damier}}\\
+{\bfseries{F28. Notation des coups}}\\
+{\bfseries{F29. Représentation de l'historique}}\\
+{\bfseries{F30. Prises}}\\
+{\bfseries{F31. Promotion d'un pion en dame}}\\
+{\bfseries{F32. Abandon}}\\
+{\bfseries{F33. Affichage des messages}}\\
+{\bfseries{F34. Quitter et sauvegarder une partie}}\\
+{\bfseries{F35. Sauvegarde de l’historique}}\\
+{\bfseries{F36. Naviguer dans l’historique}}\\
+{\bfseries{F37. Recommencer une partie}}\\
+{\bfseries{F38. Fin de partie}}\\
+{\bfseries{F39. Rejouer une partie}}\\
+
+\subsection{Formats d'entrée/sortie}
+
+{\bfseries{F40. Format de fichier simplifié}}\\
+{\bfseries{F41. Format de l'historique}}\\
+{\bfseries{F42. Fichier de configuration}}\\
+
+\subsection{Structure internes}
+
+{\bfseries{F43. Plateau de jeu}}\\
+{\bfseries{F44. Module \texttt{bitboard}}}\\
+{\bfseries{F45. État du jeu}}\\
+
+\subsection{Interface graphique}
+{\bfseries{F46. Fonctions de base}}
+\begin{itemize}
+    \item Toutes les fonctionnalités de base on été implémentée en UI sauf la possibilité de charger une partie et de naviguer dans l'historique des coups joués.
+\end{itemize}
+{\bfseries{F47. Menu 'File'}}\\
+{\bfseries{F48. Menu 'Game'}}\\
+{\bfseries{F49. Menu 'About'}\\
+{\bfseries{F50. Affichage d'une partie en cours}}\\
+{\bfseries{F51. Affichage des coups joués}}\\
+{\bfseries{F52. Configurations d'une nouvelle partie}}\\
+
+\subsection{Joueur artificiel}
+{\bfseries{F53. Heuristique d’évaluation de position}}\\
+{\bfseries{F54. Algorithme de recherche Minimax}}\\
+{\bfseries F55. \boldmath$\alpha\beta$-pruning} \\
+{\bfseries{F57. Profondeur de recherche}}\\
+{\bfseries{F58.  Choix des heuristiques}}\\
+{\bfseries{F59.  Heuristique de fin de partie}}\\
+
+
+\end{document}
