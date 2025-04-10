@@ -59,7 +59,7 @@ class Board:
         """
         binary = format(
             bitboard, f"0{self.size*self.size}b"
-        )  # Converts to binary (size*size bits)
+        )
         grid = [
             [
                 symbol if binary[i * self.size + j] == "1" else "_"
@@ -80,7 +80,6 @@ class Board:
         """
         board = [["_" for _ in range(self.size)] for _ in range(self.size)]
 
-        # Generate grids from bitboards
         white_pawns_grid = self.bitboard_to_grid(self.white_pawns, "o")
         black_pawns_grid = self.bitboard_to_grid(self.black_pawns, "x")
         white_queens_grid = self.bitboard_to_grid(self.white_queens, "O")
@@ -105,7 +104,7 @@ class Board:
         """
         board = self.generate_board_display()
         column_labels = [str(i) if i < 10 else chr(55 + i) for i in range(self.size)]
-        print("  " + " ".join(column_labels))  # Display with columns numbers
+        print("  " + " ".join(column_labels)) 
 
         for idx, row in enumerate(board):
             number = idx
@@ -113,7 +112,7 @@ class Board:
                 number = "A"
             if idx == 11:
                 number = "B"
-            print(f"{number} " + " ".join(row))  # Display with row numbers
+            print(f"{number} " + " ".join(row)) 
         print()
 
     def promote_pawn(self, player: str, pos: int, silent=True):
@@ -130,9 +129,9 @@ class Board:
         :return: True if the pawn is promote, False otherwise
         :rtype: bool
         """
-        row = pos // self.size  # Get row index
+        row = pos // self.size 
 
-        if player == "white" and row == self.size - 1:  # White reaches last row
+        if player == "white" and row == self.size - 1:
             self.white_pawns = Bitboard.remove_piece(self.white_pawns, pos)
             self.white_queens = Bitboard.add_piece(self.white_queens, pos)
             if not silent:
@@ -141,7 +140,7 @@ class Board:
                     % str(pos)
                 )
             return True
-        if player == "black" and row == 0:  # Black reaches first row
+        if player == "black" and row == 0: 
             self.black_pawns = Bitboard.remove_piece(self.black_pawns, pos)
             self.black_queens = Bitboard.add_piece(self.black_queens, pos)
             if not silent:
@@ -224,17 +223,16 @@ class Board:
             )
             return None
 
-        # dynamic mapping calculation
         manoury_to_bit = {}
         current_manoury = 1
-        total_cells = self.size * self.size  # Total cells in bitboard
+        total_cells = self.size * self.size 
 
-        for row in range(self.size):  # Route of lines
-            for col in range(self.size):  # Column traversal
+        for row in range(self.size):
+            for col in range(self.size): 
                 bit_position = (
                     total_cells - 1 - (row * self.size + col)
-                )  # Position in the bitboard
-                if (row + col) % 2 == 1:  # Black box only
+                )
+                if (row + col) % 2 == 1: 
                     if current_manoury <= 50:
                         manoury_to_bit[current_manoury] = bit_position
                         current_manoury += 1
@@ -252,16 +250,16 @@ class Board:
         :return: Corresponding Manoury notation number.
         :rtype: int
         """
-        total_cells = self.size * self.size  # Total cells in bitboard
+        total_cells = self.size * self.size 
         bit_to_manoury = {}
         current_manoury = 1
 
-        for row in range(self.size):  # Iterate over rows
-            for col in range(self.size):  # Iterate over columns
+        for row in range(self.size):  
+            for col in range(self.size):  
                 current_bit_position = (
                     total_cells - 1 - (row * self.size + col)
-                )  # Compute bit position
-                if (row + col) % 2 == 1:  # Only black squares
+                )  
+                if (row + col) % 2 == 1:  
                     if current_manoury <= (total_cells // 2):
                         bit_to_manoury[current_bit_position] = current_manoury
                         current_manoury += 1
@@ -323,7 +321,6 @@ class Board:
             Bitboard.merge_bitboards(self.white_queens, self.black_queens),
         )
 
-        # Search for capture sequences
         capture_sequences = self.find_capture_sequences(
             player, False, own_pawns, own_queens, enemy_pieces, all_pieces
         ) + self.find_capture_sequences(
@@ -332,7 +329,6 @@ class Board:
         if capture_sequences:
             return capture_sequences
 
-        # If no capture is possible, search for simple moves
         simple_moves = self.find_simple_moves(
             player, False, own_pawns, all_pieces
         ) + self.find_simple_moves(player, True, own_queens, all_pieces)
@@ -377,7 +373,7 @@ class Board:
                         if not Bitboard.is_empty(own_pieces, from_pos):
                             legal_moves.append(([from_pos, pos], [0]))
                         break
-                else:  # Find the starting position of the pawn
+                else: 
                     from_pos = pos - directions[direction][0]
                     legal_moves.append(([from_pos, pos], [0]))
         return legal_moves
@@ -415,9 +411,20 @@ class Board:
 
         capture_sequences = []
 
-        def explore_captures(current_pos, path, captured_positions, pieces):
+        def explore_captures(current_pos: int, path: list, captured_positions: int, pieces: str):
             """
             Recursive function to explore all capture sequences.
+            :param current_pos: Current position of the piece
+            :type current_pos: int
+
+            :param path: Current capture sequence
+            :type path: list
+
+            :param captured_positions: List of captured pieces
+            :type captured_positions: list
+
+            :param pieces: Bitboard of the current player's pieces
+            :type pieces: str
             """
             new_ally_pieces = Bitboard.remove_piece(ally_pieces, path[0])
             new_all_pieces = Bitboard.remove_piece(all_pieces, path[0])
@@ -434,13 +441,13 @@ class Board:
                         continue
                     if not Bitboard.is_empty(
                         new_all_pieces, enemy_pos + directions[direction][0]
-                    ):  # verify there's no piece behind the enemy
+                    ):
                         continue
                     free_path = True
                     copy_enemy_pos = enemy_pos
                     while (
                         copy_enemy_pos - directions[direction][0] != current_pos
-                    ):  # verify there's no other piece between the enemy and the current piece
+                    ):
                         if not Bitboard.is_empty(
                             all_pieces, copy_enemy_pos - directions[direction][0]
                         ):
@@ -498,7 +505,6 @@ class Board:
         :return: True if the path is clear, False otherwise
         :rtype: bool
         """
-        # Verify there's no allied piece between the captured piece and the final position
         path_clear = True
         step = direction
         intermediate_pos = from_pos + step
@@ -526,6 +532,9 @@ class Board:
         """
         Counts the number of set bits in the bitboard."
 
+        :param bitboard: The bitboard to count the set bits in
+        :type bitboard: int
+
         :return: Number of set bits
         :rtype: int
         """
@@ -533,14 +542,14 @@ class Board:
 
     def control_score(self, color):
         """
-        Calcule le score de contrôle du plateau pour une couleur donnée.
-        Le score est la somme des valeurs des cases occupées par les pièces de cette couleur.
-        La taille du plateau est prise en compte dynamiquement.
+        Calculates the board control score for a given color.
+        The score is the sum of the values of the squares occupied by the pieces of this color.
+        The size of the board is taken into account dynamically.
 
-        :param color: Couleur des pièces (white ou black)
+        :param color: Color of the pieces (white or black)
         :type color: str
-        :return: Score de contrôle du plateau
-        :rtype
+        :return: Board control score
+        :rtype: int
         """
         board_values = [
             [min(i + 1, self.size - i, j + 1, self.size - j) for j in range(self.size)]
@@ -557,13 +566,13 @@ class Board:
 
     def get_piece_at(self, row, col):
         """
-        Retourne la pièce située à la position (row, col) ou None si la case est vide.
+        Returns the piece located at the position (row, col) or None if the square is empty.
 
-        :param row: Ligne de la case
+        :param row: Row of the square
         :type row: int
-        :param col: Colonne de la case
+        :param col: Column of the square
         :type col: int
-        :return: Dictionnaire représentant la pièce (couleur et type) ou None
+        :return: Dictionary representing the piece (color and type) or None
         :rtype: dict | None
         """
         position = self.size * row + col
@@ -581,11 +590,11 @@ class Board:
 
     def count_isolated_pawns(self, color):
         """
-        Compte le nombre de pions isolés (pas d'alliés adjacents horizontalement).
+        Counts the number of isolated pawns (no horizontally adjacent allies).
 
-        :param color: Couleur des pions à analyser ("white" ou "black").
+        :param color: Color of the pawns to analyze ("white" or "black").
         :type color: str
-        :return: Nombre de pions isolés
+        :return: Number of isolated pawns
         :rtype: int
         """
         pawns = self.white_pawns if color == "white" else self.black_pawns
@@ -604,11 +613,11 @@ class Board:
 
     def pawns_near_promotion(self, color):
         """
-        Compte le nombre de pions proches de la promotion (dernière rangée).
+        Counts the number of pawns close to promotion (last rank).
 
-        :param color: Couleur des pions à analyser ("white" ou "black").
+        :param color: Color of the pawns to analyze ("white" or "black").
         :type color: str
-        :return: Nombre de pions proches de la promotion
+        :return: Number of pawns close to promotion
         :rtype: int
         """
         pawns = self.white_pawns if color == "white" else self.black_pawns
