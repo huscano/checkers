@@ -80,7 +80,8 @@ class GameGUI(GameEventsHandler):
         )
         Gtk.Window.__init__(self, title=Config._("Checkers Game"))
         self.set_position(Gtk.WindowPosition.CENTER)
-        self.set_default_size(1000, 700)
+        self.set_default_size(1200, 900)
+        self.set_resizable(False)
         self.disable_click_on_grid = True
         self.move_data = {"from_row": None, "from_col": None}
         self.current_piece = None
@@ -94,7 +95,7 @@ class GameGUI(GameEventsHandler):
         self.label_player_turn.set_xalign(0)
         self.label_player_turn.set_margin_top(10)
         self.label_player_turn.set_margin_bottom(10)
-        self.label_player_turn.set_name("player-turn-label")
+        self.label_player_turn.set_name(Config._("player-turn-label"))
 
         self.label_history = Gtk.Label()
         self.label_history.set_markup(Config._("<b>Game History:</b>"))
@@ -171,6 +172,7 @@ class GameGUI(GameEventsHandler):
         GLib.timeout_add(1000, self.update_timer)
 
     def _finalize_ui(self):
+        self.board_display.refresh_display()
         self.show_all()
 
     def _setup_board_display(self):

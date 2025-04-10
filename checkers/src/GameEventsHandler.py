@@ -3,7 +3,7 @@ from abc import abstractmethod
 import os
 import gi
 gi.require_version("Gtk", "3.0")  # pylint: disable=C0413
-from gi.repository import Gtk  # pylint: disable=C0413
+from gi.repository import Gtk, GLib  # pylint: disable=C0413
 from .GUITools import GUITools  # pylint: disable=C0413
 from .Config import Config  # pylint: disable=C0413
 from .Game import Game  # pylint: disable=C0413
@@ -25,11 +25,11 @@ class GameEventsHandler(Gtk.Window, Game):
         :param _widget: Widget that triggered the event.
         :type _widget: Gtk.Widget
         """
-        game = GUITools.load_game_from_file(self, self.__class__)
-        self.hide()
-        self.destroy()
-        Gtk.main_quit()
-        game.run()
+        if game is not None:
+            self.hide()
+            self.destroy()
+            Gtk.main_quit()
+            game.run()
 
     def on_save_game(self, _widget: Gtk.Widget):
         """Save the current game to a file.
@@ -188,7 +188,7 @@ class GameEventsHandler(Gtk.Window, Game):
             flags=0,
             message_type=Gtk.MessageType.INFO,
             buttons=Gtk.ButtonsType.OK,
-            text="About",
+            text=Config._("About"),
         )
         dialog.format_secondary_markup(
             """<b>CHECKERS GAME</b>\n\n<b>AUTHORS :</b> <tt>Nolan Boillot,
@@ -218,6 +218,8 @@ class GameEventsHandler(Gtk.Window, Game):
         dialog.destroy()
         if response == Gtk.ResponseType.YES:
             self.undo()
+            if self.current_player.is_ai:
+                self.undo()
             self.board_display.refresh_display()
 
     def on_redo_clicked(self, _widget: Gtk.Widget):
@@ -241,6 +243,7 @@ class GameEventsHandler(Gtk.Window, Game):
         if response == Gtk.ResponseType.YES:
             self.redo()
             self.board_display.refresh_display()
+            GLib.timeout_add(1000, self.board_display.play_ai_turns)
 
     def display_hint(self):
         """ Display a hint for the current player."""
@@ -266,3 +269,4 @@ class GameEventsHandler(Gtk.Window, Game):
         """
         Abstract method that must be implemented by child classes to display history
         """
+

@@ -576,3 +576,48 @@ class Board:
             return {"color": "black", "type": "queen"}
 
         return None
+
+    def count_isolated_pawns(self, color):
+        """
+        Compte le nombre de pions isolés (pas d'alliés adjacents horizontalement).
+
+        :param color: Couleur des pions à analyser ("white" ou "black").
+        :type color: str
+        :return: Nombre de pions isolés
+        :rtype: int
+        """
+        pawns = self.white_pawns if color == "white" else self.black_pawns
+        isolated_count = 0
+
+        for row in range(self.size):
+            for col in range(self.size):
+                pos = self.size * row + col
+                if pawns & (1 << pos):  # Il y a un pion ici
+                    left = (col > 0) and (pawns & (1 << (pos - 1)))
+                    right = (col < self.size - 1) and (pawns & (1 << (pos + 1)))
+                    if not left and not right:
+                        isolated_count += 1
+
+        return isolated_count
+
+
+    def pawns_near_promotion(self, color):
+        """
+        Compte le nombre de pions proches de la promotion (dernière rangée).
+
+        :param color: Couleur des pions à analyser ("white" ou "black").
+        :type color: str
+        :return: Nombre de pions proches de la promotion
+        :rtype: int
+        """
+        pawns = self.white_pawns if color == "white" else self.black_pawns
+        last_two_rows = range(self.size - 2, self.size) if color == "white" else range(0, 2)
+        promotion_count = 0
+
+        for row in last_two_rows:
+            for col in range(self.size):
+                pos = self.size * row + col
+                if pawns & (1 << pos):
+                    promotion_count += 1
+
+        return promotion_count

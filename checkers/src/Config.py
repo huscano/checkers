@@ -18,6 +18,7 @@ class Config:
     _ = lambda x: x
 
     # Default parameters (without .checkersrc file)
+    lang = "en"
     size = 8
     blitz = False
     time = 30
@@ -97,7 +98,7 @@ class Config:
                 elif key == "ai-level":
                     cls.ai_level = value
                 elif key == "lang":
-                    if value not in ["en", "fr"]:
+                    if value not in ["en", "fr", "es"]:
                         print("Language not recognized")
                         return
                     cls.default_lang = value
@@ -108,7 +109,10 @@ class Config:
         """
         Set the language for the game.
         """
-        if lang_code is None or lang_code == "en":
+        if lang_code is None:
+            lang_code = cls.default_lang  # Use default language if none is provided
+
+        if lang_code == "en":
             cls._ = lambda x: x
             return
 

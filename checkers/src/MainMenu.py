@@ -36,7 +36,7 @@ class MainMenu(Gtk.Window):
         main_box.set_margin_end(100)
 
         title = Gtk.Label()
-        title.set_markup("<span size='30000'><b> Welcome to Checkers!</b></span>")
+        title.set_markup("<span size='30000'><b> %s </b></span>" % (Config._("Welcome to Checkers!")))
         title.set_justify(Gtk.Justification.CENTER)
         title.set_margin_bottom(30)
         main_box.pack_start(title, False, False, 0)
@@ -45,9 +45,9 @@ class MainMenu(Gtk.Window):
         buttons = [
             ("New Game", self.on_new_game_clicked),
             ("Load Game", self.on_load_game_clicked),
-            ("Help", self.on_help_clicked),
             ("Settings", self.on_settings_clicked),
-            ("Quit", self.on_quit_clicked),
+            ("Help", self.on_help_clicked),
+            ("Quit", self.on_quit_clicked)
         ]
 
         for label, handler in buttons:
@@ -72,6 +72,45 @@ class MainMenu(Gtk.Window):
         It initializes the GTK main loop and waits for user interactions.
         """
         Gtk.main()
+
+    def refresh_labels(self):
+        """Refresh the labels of the main menu buttons."""
+        for child in self.get_children():
+            child.destroy()
+
+        main_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=20)
+        main_box.set_hexpand(True)
+        main_box.set_vexpand(True)
+        main_box.set_margin_top(50)
+        main_box.set_margin_bottom(50)
+        main_box.set_margin_start(100)
+        main_box.set_margin_end(100)
+
+        title = Gtk.Label()
+        title.set_markup("<span size='30000'><b> %s </b></span>" % (Config._("Welcome to Checkers!")))
+        title.set_justify(Gtk.Justification.CENTER)
+        title.set_margin_bottom(30)
+        main_box.pack_start(title, False, False, 0)
+
+        buttons = [
+            ("New Game", self.on_new_game_clicked),
+            ("Load Game", self.on_load_game_clicked),
+            ("Settings", self.on_settings_clicked),
+            ("Help", self.on_help_clicked),
+            ("Quit", self.on_quit_clicked)
+        ]
+
+        for label, handler in buttons:
+            button = Gtk.Button()
+            button_label = Gtk.Label()
+            button_label.set_markup(f"<span size='16000'><b>{Config._(label)}</b></span>")
+            button.add(button_label)
+            button.set_size_request(200, 55)
+            button.connect("clicked", handler)
+            main_box.pack_start(button, False, False, 0)
+
+        self.add(main_box)
+        self.show_all()
 
     def on_new_game_clicked(self, _widget: Gtk.Widget):
         """
@@ -121,6 +160,7 @@ class MainMenu(Gtk.Window):
         It opens a settings dialog to configure game settings.
         """
         GUITools.settings_game(self)
+        self.refresh_labels()
 
     def on_quit_clicked(self, _widget: Gtk.Widget):
         """
