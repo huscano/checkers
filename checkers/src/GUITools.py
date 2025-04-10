@@ -1,14 +1,33 @@
-import gi
+"""
+GUITools Module
 
-gi.require_version("Gtk", "3.0")
+This module provides utility functions and classes for managing the graphical user interface (GUI)
+of the checkers game. It includes methods for creating new games, loading saved games, displaying
+help dialogs, and configuring game settings.
+"""
+import webbrowser
+import gi
 from gi.repository import Gtk
 from .Game import Game
 from .Config import Config
-import webbrowser
+
+gi.require_version("Gtk", "3.0")
 
 
 class GUITools:
-    def new_game(parent_window, GameClass):
+    """
+    The GUITools class provides utility methods for managing the graphical user interface (GUI)
+    of the checkers game. It includes methods for creating new games, loading saved games,
+    displaying help dialogs, and configuring game settings.
+
+    Methods:
+        - new_game: Creates and starts a new game.
+        - load_game_from_file: Loads a game from a file.
+        - help_game: Displays a help dialog with game instructions.
+        - settings_game: Opens a settings dialog for configuring game options.
+    """
+    @staticmethod
+    def new_game(parent_window: Gtk.Window, GameClass):
         """
         Crée et lance une nouvelle partie en fermant la fenêtre précédente.
         """
@@ -20,10 +39,17 @@ class GUITools:
             Config.ai_color is not None,
             Config.ai_color,
         )
-        parent_window.destroy()  # Close the parent window
+        parent_window.destroy()
         game.run()
 
+    @staticmethod
     def load_game_from_file(parent_window, gameClass):
+        """
+        Load a game from a file using a file chooser dialog.
+        :param parent_window: The parent window for the file chooser dialog.
+        :param gameClass: The class of the game to be loaded.
+        :return: The loaded game object or None if loading failed.
+        """
         dialog = Gtk.FileChooserDialog(
             title=Config._("Select a game file"),
             parent=parent_window,
@@ -50,27 +76,35 @@ class GUITools:
                 game.board_display.refresh_display()
                 dialog.destroy()
                 return game
-            except Exception as e:
-                # Handle the error and show a message dialog
-                error_dialog = Gtk.MessageDialog(
-                    transient_for=parent_window,
-                    flags=0,
-                    message_type=Gtk.MessageType.ERROR,
-                    buttons=Gtk.ButtonsType.CLOSE,
-                    text=Config._("Error loading game"),
-                )
-                error_dialog.format_secondary_text(
-                    Config._("The selected file is not valid: %s") % str(e)
-                )
-                error_dialog.run()
-                error_dialog.destroy()
-                dialog.destroy()
-                return None
-        else:
+            except (FileNotFoundError, ValueError, OSError, RuntimeError) as error:
+                error_message = Config._("An error occurred: %s") % str(error)
+            except Exception as error:
+                error_message = Config._("An unexpected error occurred: %s") % str(error)
+                print(f"Unexpected error: {error}")
+
+            # Handle the error and show a message dialog
+            error_dialog = Gtk.MessageDialog(
+                transient_for=parent_window,
+                flags=0,
+                message_type=Gtk.MessageType.ERROR,
+                buttons=Gtk.ButtonsType.CLOSE,
+                text=Config._("Error loading game"),
+            )
+            error_dialog.format_secondary_text(error_message)
+            error_dialog.run()
+            error_dialog.destroy()
             dialog.destroy()
             return None
 
+        dialog.destroy()
+        return None
+
+    @staticmethod
     def help_game(parent_window):
+        """
+        Display a help dialog with game instructions and an option to open the official rules.
+        :param parent_window: The parent window for the help dialog.
+        """
         help_text = Config._(
             "How to play Checkers:\n\n"
             "1. Click on a square to select a piece.\n"
@@ -97,7 +131,12 @@ class GUITools:
 
         help_dialog.destroy()
 
+    @staticmethod
     def settings_game(parent_window):
+        """
+        Open a settings dialog for configuring game options.
+        :param parent_window: The parent window for the settings dialog.
+        """
         dialog = Gtk.Dialog(
             title=Config._("Game Settings"),
             transient_for=parent_window,
@@ -143,8 +182,8 @@ class GUITools:
         time_label = Gtk.Label(label=Config._("Time (minutes):"))
         time_combo = Gtk.ComboBoxText()
         times = [10, 20, 30]
-        for t in times:
-            time_combo.append_text(str(t))
+        for time_value in times:
+            time_combo.append_text(str(time_value))
         if Config.time in times:
             time_combo.set_active(times.index(Config.time))
         else:
@@ -176,8 +215,8 @@ class GUITools:
         heuristic_combo = Gtk.ComboBoxText()
 
         heuristics = ["simple", "advanced"]
-        for h in heuristics:
-            heuristic_combo.append_text(h)
+        for heuristic_value in heuristics:
+            heuristic_combo.append_text(heuristic_value)
 
         default_heuristic = Config.ai_heuristic if Config.ai_heuristic else "simple"
         if default_heuristic in heuristics:
@@ -276,7 +315,7 @@ class GUITools:
                 depth = int(depth_text)
                 Config.ai_depth = depth
 
-            except ValueError as e:
+            except ValueError as error:
                 error_dialog = Gtk.MessageDialog(
                     transient_for=parent_window,
                     flags=0,
@@ -284,7 +323,7 @@ class GUITools:
                     buttons=Gtk.ButtonsType.CLOSE,
                     text=Config._("Invalid input"),
                 )
-                error_dialog.format_secondary_text(str(e))
+                error_dialog.format_secondary_text(str(error))
                 error_dialog.run()
                 error_dialog.destroy()
 
