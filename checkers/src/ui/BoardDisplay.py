@@ -257,6 +257,8 @@ class BoardDisplay:
                 self.gui.clear_data()
                 return
 
+            self.remove_last_move_highlight()
+            self.gui.board_display.refresh_display()
             self.gui.board_display.highlight_cell(row, col)
             self.gui.move_data["from_row"] = row
             self.gui.move_data["from_col"] = col
