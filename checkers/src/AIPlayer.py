@@ -141,7 +141,7 @@ class AIPlayer(Player):
             game.undo()
             min_score = min(min_score, score)
         return min_score
-        
+
     def get_best_move(self, game):
         """Get the best move using the minimax algorithm
 
@@ -177,9 +177,11 @@ class AIPlayer(Player):
         :type game: Game
         :param depth: the depth of the search
         :type depth: int
-        :param alpha: the best value that the maximizer currently can guarantee at that level or above
+        :param alpha: the best value that the maximizer currently can guarantee 
+                      at that level or above
         :type alpha: int
-        :param beta: the best value that the minimizer currently can guarantee at that level or above
+        :param beta: the best value that the minimizer currently can guarantee 
+                     at that level or above
         :type beta: int
         :param maximizing_player: True if the current player is the maximizing player, 
                                   False otherwise

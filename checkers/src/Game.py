@@ -88,6 +88,11 @@ class Game:
 
         self.current_historical_position = 0
 
+        self.end_message = ""
+        self.game_states = []
+        self.board_states = []
+        self.move_history = []
+
     def on_player_time_up(self, player):
         """
         Méthode appelée dès qu'un joueur n'a plus de temps.
@@ -138,8 +143,8 @@ class Game:
         bitboard_white_queen: int,
         bitboard_black_queen: int,
         historical: list,
-        time_J1=None,
-        time_J2=None,
+        time_j1=None,
+        time_j2=None,
     ):
         """
         Add a state in the game_state dict
@@ -171,8 +176,8 @@ class Game:
 
         """
         self.game_state["current_player"] = cur_player
-        self.game_state["time_J1"] = time_J1
-        self.game_state["time_J2"] = time_J2
+        self.game_state["time_J1"] = time_j1
+        self.game_state["time_J2"] = time_j2
         self.game_state["bitboard_white_pawn"] = bitboard_white_pawn
         self.game_state["bitboard_black_pawn"] = bitboard_black_pawn
         self.game_state["bitboard_white_queen"] = bitboard_white_queen
@@ -313,7 +318,8 @@ class Game:
             return False
 
         # Format the move
-        move_record = f"{'W' if self.current_player.color == 'white' else 'B'} {manoury_from}-{manoury_to}"
+        player_color = 'W' if self.current_player.color == 'white' else 'B'
+        move_record = f"{player_color} {manoury_from}-{manoury_to}"
 
         if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:
             # New tour
@@ -323,7 +329,17 @@ class Game:
             # Add the black player's move to the same turn
             self.historical[-1] += f" {move_record}"
 
+        return True
+
     def save_state(self):
+        """
+        Save the current state of the game.
+        This method captures the current state of the game, including the current player,
+        board configuration, historical moves, game state, and other relevant data,
+        and returns it as a dictionary.
+        :return: A dictionary representing the current state of the game.
+        :rtype: dict
+        """
         return {
             "current_player": self.current_player,
             "Board": self.Board.copy(),
@@ -341,6 +357,13 @@ class Game:
         }
 
     def restore_state(self, state):
+        """
+        Restore the game state from a saved state.
+        This method takes a dictionary representing a previously saved state of the game
+        and restores the current game state to match that saved state.
+        :param state: A dictionary representing the saved state of the game.
+        :type state: dict
+        """
         self.current_player = state["current_player"]
         self.Board = state["Board"]
         self.historical = state["historical"]
@@ -350,6 +373,11 @@ class Game:
         self.count_insufficient_material_rule_1 = state["unsificient_material_rule_1"]
 
     def undo(self):
+        """
+        Undo the last move by restoring the previous game state.
+        :return: True if the undo was successful, False otherwise.
+        :rtype: bool
+        """
         if not self.undo_stack:
             print(Config._("No moves to undo"))
             return False
@@ -363,6 +391,11 @@ class Game:
         return True
 
     def redo(self):
+        """
+        Redo the last undone move by restoring the next game state.
+        :return: True if the redo was successful, False otherwise.
+        :rtype: bool
+        """
         if not self.redo_stack:
             print(Config._("No moves to redo"))
             return False
@@ -383,24 +416,23 @@ class Game:
         :param message: The error message to display
         :type message: str
         """
-        pass
 
     @abstractmethod
     def handle_history(self, message: str):
         """
         Abstract method that must be implemented by child classes to display history
         """
-        pass
 
     @abstractmethod
     def handle_end_game(self, message: str):
         """
         Abstract method that must be implemented by child classes to display history
         """
-        pass
 
     def switch_player(self):
         """
+        Switch the current player and manage timers if in blitz mode.
+
         End the timer of the current player and switch to the other player and start his own timer.
         """
         last_player = self.current_player
@@ -481,14 +513,6 @@ class Game:
         :return: True if the current player has no more moves possible, False otherwise
         :rtype: bool
         """
-        valid_moves = []
-
-        pieces = (
-            self.Board.white_pawns | self.Board.white_queens
-            if self.current_player.color == "white"
-            else self.Board.black_pawns | self.Board.black_queens
-        )
-
         legal_moves = self.Board.legal_moves(self.current_player.color)
 
         return legal_moves == []
@@ -502,8 +526,7 @@ class Game:
         """
         if self.current_player.color == "white":
             return self.Board.white_pawns == 0 and self.Board.white_queens == 0
-        elif self.current_player.color == "black":
-            return self.Board.black_pawns == 0 and self.Board.black_queens == 0
+        return self.Board.black_pawns == 0 and self.Board.black_queens == 0
 
     def threefold_repetition(self):
         """
@@ -680,7 +703,7 @@ class Game:
         :return: True if the timer has ended, False otherwise
         :rtype: bool
         """
-        if self.blitz == True:
+        if self.blitz:
             if self.Player1.timer <= 0:
                 return 1
             if self.Player2.timer <= 0:
@@ -719,8 +742,8 @@ class Game:
 
         for turn in historical_moves:
             moves = turn.split(" ")
-            for i in range(len(moves)):
-                if moves[i] in ["W", "B"] and i + 1 < len(moves):
+            for i, _ in enumerate(moves):
+                if moves in ["W", "B"] and i + 1 < len(moves):
                     positions = moves[i + 1]
                     from_pos, to_pos = map(int, positions.split("-"))
                     self.player_move(

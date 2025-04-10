@@ -214,16 +214,16 @@ class Bitboard:
         Config.logger.debug(Config._("Empty neighbors in each direction"))
         empty_neighbors = {direction: 0 for direction in directions}
         for direction, shift in directions.items():
-            for s in shift:
-                if s > 0:
+            for shift_value in shift:
+                if shift_value > 0:
                     empty_neighbors[direction] |= (
-                        bitboard << s
+                        bitboard << shift_value
                     ) & Bitboard.empty_position(
                         Bitboard.merge_bitboards(bitboard, enemy_bitboard), size
                     )
                 else:
                     empty_neighbors[direction] |= (
-                        bitboard >> -s
+                        bitboard >> -shift_value
                     ) & Bitboard.empty_position(
                         Bitboard.merge_bitboards(bitboard, enemy_bitboard), size
                     )
@@ -257,14 +257,14 @@ class Bitboard:
         Config.logger.debug(Config._("Enemy neighbors in each direction"))
         enemy_neighbors = {direction: 0 for direction in directions}
         for direction, shift in directions.items():
-            for s in shift:
-                if s > 0:
+            for shift_value in shift:
+                if shift_value > 0:
                     enemy_neighbors[direction] |= (
-                        (bitboard << s) & enemy_bitboard & ~ally_bitboard
+                        (bitboard << shift_value) & enemy_bitboard & ~ally_bitboard
                     )
                 else:
                     enemy_neighbors[direction] |= (
-                        (bitboard >> -s) & enemy_bitboard & ~ally_bitboard
+                        (bitboard >> -shift_value) & enemy_bitboard & ~ally_bitboard
                     )
         return enemy_neighbors
 

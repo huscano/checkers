@@ -58,18 +58,14 @@ class File:
                 file.write(" ".join(row) + "\n")
             file.write(f"{File.BOARD_END}\n")
 
-            # TODO : Save historical
-
             file.close()
 
     @staticmethod
     def read_save_file(filename: str) -> dict:
         """
         Read the game data from a save file.
-
         :param filename: the name of the file to read the game data from
         :type filename: str
-
         :return: the data of the game read from the file
         :rtype: dict
         """
@@ -87,34 +83,29 @@ class File:
             lines = [line.strip() for line in file]
 
         if not File.valid_save_format(lines):
-            return None
-
-        game_data["current_player"] = lines[1].split(" ")[0]
-        index = 2
-
-        while lines[index] != File.BOARD_START:
-            if lines[index] == File.BLITZ_MODE:
-                game_data["Blitz_mode"] = True
-                game_data["Player1"] = float(lines[index + 1].split(" ")[0])
-                game_data["Player2"] = float(lines[index + 2].split(" ")[0])
-
-                index += 3
-            elif lines[index] == File.AI_MODE:
-                game_data["AI_mode"] = True
-                game_data["AI_color"] = lines[index + 1].split(" ")[0]
-                index += 2
-
-        game_data["Board"] = [line.split(" ") for line in lines[index + 1 : -1]]
+            game_data = None
+        else:
+            game_data["current_player"] = lines[1].split(" ")[0]
+            index = 2
+            while lines[index] != File.BOARD_START:
+                if lines[index] == File.BLITZ_MODE:
+                    game_data["Blitz_mode"] = True
+                    game_data["Player1"] = float(lines[index + 1].split(" ")[0])
+                    game_data["Player2"] = float(lines[index + 2].split(" ")[0])
+                    index += 3
+                elif lines[index] == File.AI_MODE:
+                    game_data["AI_mode"] = True
+                    game_data["AI_color"] = lines[index + 1].split(" ")[0]
+                    index += 2
+            game_data["Board"] = [line.split(" ") for line in lines[index + 1 : -1]]
         return game_data
 
     @staticmethod
     def valid_save_format(lines: list[str]) -> bool:
         """
         Check if the save file format is valid.
-
         :param lines: the lines of the save file
         :type lines: list[str]
-
         :return: True if the format is valid, False otherwise
         :rtype: bool
         """
