@@ -58,7 +58,6 @@ class File:
             for row in game_data["Board"]:
                 file.write(" ".join(row) + "\n")
             file.write(f"{File.BOARD_END}\n")
-
             file.close()
 
     @staticmethod
