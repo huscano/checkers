@@ -64,7 +64,7 @@ class GameConsole(Game):
                     # Aucune coup légal => on peut vérifier la fin de partie
                     if self.check_end_game():
                         self.handle_end_game("No more moves for AI.")
-                    return  # ou break, selon votre logique                
+                    return
                 # On construit le "xx-yy" en ne prenant que le premier et
                 #     dernier de move_seq
                 # s'il y a plusieurs sauts, votre code process_command ne

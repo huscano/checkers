@@ -191,7 +191,9 @@ class GameEventsHandler(Gtk.Window, Game):
             text="About",
         )
         dialog.format_secondary_markup(
-            """<b>CHECKERS GAME</b>\n\n<b>AUTHORS :</b> <tt>Nolan Boillot, Maxime Guillon, Damien Lubet, Yanis Mahdi, Hussein Sayegh</tt>\n\n<b>VERSION</b> 1.0\n\n<b>LAST RELEASE</b> 10/04/25"""
+            """<b>CHECKERS GAME</b>\n\n<b>AUTHORS :</b> <tt>Nolan Boillot,
+            Maxime Guillon, Damien Lubet, Yanis Mahdi, Hussein Sayegh</tt>\n\n
+            <b>VERSION</b> 1.0\n\n<b>LAST RELEASE</b> 10/04/25"""
         )
         dialog.run()
         dialog.destroy()

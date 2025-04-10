@@ -104,6 +104,13 @@ class AIPlayer(Player):
         return score
 
     def evaluate_board_endgame(self, game):
+        """Evaluate the board using an endgame heuristic based on material and position.
+        Hendgame = wp * (pj - pa) + Wd * (dj - da) + Wp * (pj - pa)
+        :param game: the game object
+        :type game: Game
+        :return: the heuristic value of the board
+        :rtype: int
+        """
         # Implementer Heuristic
         pass
 
