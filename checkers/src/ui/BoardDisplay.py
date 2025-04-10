@@ -146,6 +146,29 @@ class BoardDisplay:
             cell = self.gui.grid.get_child_at(to_col, to_row)
             cell.get_style_context().add_class("move-option")
 
+    def highlight_last_move(self, from_row: int, from_col: int, to_row: int, to_col: int):
+        """
+        Surligne la case de départ et la case d'arrivée du dernier coup,
+        en s'appuyant sur la même logique que highlight_cell.
+        """
+        from_cell = self.gui.grid.get_child_at(from_col, from_row)
+        if from_cell:
+            from_cell.get_style_context().add_class("last-move")
+
+        to_cell = self.gui.grid.get_child_at(to_col, to_row)
+        if to_cell:
+            to_cell.get_style_context().add_class("last-move")
+
+    def remove_last_move_highlight(self):
+        """
+        Remove the 'last-move' style class from all cells on the board.
+        """
+        for row in range(self.gui.Board.size):
+            for col in range(self.gui.Board.size):
+                cell = self.gui.grid.get_child_at(col, row)
+                if cell:
+                    cell.get_style_context().remove_class("last-move")
+
     def display_error_popup(self, message: str):
         """
         Shows a popup window with an error message.
@@ -251,8 +274,10 @@ class BoardDisplay:
                 self.gui.current_piece.get_style_context().remove_class("selected-cell")
                 self.gui.clear_data()
                 return
-
+            
+            self.remove_last_move_highlight()
             self.gui.board_display.refresh_display()
+            self.highlight_last_move(self.gui.move_data["from_row"], self.gui.move_data["from_col"], new_row, new_col)
             self.gui.clear_data()
 
             self.gui.check_end_game()
@@ -273,7 +298,12 @@ class BoardDisplay:
             if move:
                 from_pos, to_pos = move[0], move[-1]
                 self.gui.player_move(from_pos, to_pos)
+                self.remove_last_move_highlight()
                 self.refresh_display()
+                row_from, col_from = self.bit_to_grid_numerotation(from_pos)
+                row_to, col_to = self.bit_to_grid_numerotation(to_pos)
+                self.highlight_last_move(row_from, col_from, row_to, col_to)
+
                 end = self.gui.check_end_game()
                 if end:
                     self.gui.handle_end_game(self.gui.end_message)

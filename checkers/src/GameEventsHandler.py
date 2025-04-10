@@ -149,6 +149,7 @@ class GameEventsHandler:
             self.undo()
             if self.current_player.is_ai:
                 self.undo()
+            self.board_display.remove_last_move_highlight()
             self.board_display.refresh_display()
 
     def on_redo_clicked(self, widget: Gtk.Widget):
@@ -164,5 +165,6 @@ class GameEventsHandler:
         dialog.destroy()
         if response == Gtk.ResponseType.YES:
             self.redo()
+            self.board_display.remove_last_move_highlight()
             self.board_display.refresh_display()
             GLib.timeout_add(1000, self.board_display.play_ai_turns)
