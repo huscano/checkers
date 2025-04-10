@@ -271,13 +271,3 @@ def test_ai_option():
     assert game.Player2.depth == 3
     assert game.Player2.heuristic == game.Player2.evaluate_board_advanced
     assert game.Player2.time == 5
-
-    args = Namespace(size=None, blitz=False, time=None, contest=None, ai="A", filename=None, verbose=False, debug=False, gui=False)
-    game = create_game(args)
-    args_ai = Namespace(ai="A", ai_mode="ab", ai_depth=8, ai_heuristic="aggressive", ai_time=2)
-    ai_option(args_ai, game)
-    assert game.Player2.mode == game.Player2.get_best_move_with_alphabeta
-    assert game.Player2.depth == 8
-    assert game.Player2.heuristic == game.Player2.evaluate_board_aggressive
-    assert game.Player2.time == 2
-    

@@ -10,7 +10,11 @@ class AIPlayer(Player):
         super().__init__(color, timer)
         self.mode = self.get_best_move
         self.depth = 3     #ISH57
-        self.heuristic = self.evaluate_board_simple
+        board = Board()
+        if (Bitboard.count_bits(board.black_pawns) + Bitboard.count_bits(board.white_pawns) + Bitboard.count_bits(board.black_queens) + Bitboard.count_bits(board.white_queens)) > board.size :
+            self.heuristic = self.evaluate_board_simple 
+        else :
+            self.heuristic = self.evaluate_board_endgame
         self.time = 5
         self.is_ai = True
         return
@@ -20,11 +24,8 @@ class AIPlayer(Player):
         return
     
     #ISH53/58/59
-    #Différentes heuristiques en option (Voir txt.txt):
     #simple: Basé uniquement sur le matériel.
     #advanced: Combine matériel + contrôle du plateau + mobilité.
-    #aggressive: Priorité aux prises et à la mobilité.
-    #defensive: Favorise la protection des pions.
     def evaluate_board_simple(self, game):
         """Evaluate the board using a simple heuristic based on material.
         Hsimple = Wp * (pj - pa) + Wd * (dj - da)
@@ -43,8 +44,8 @@ class AIPlayer(Player):
         elif end_game == self.opponent_color():
             return -1000
         
-        Wp = 1  # Poids des pions
-        Wd = 3  # Poids des dames
+        Wp = 1  
+        Wd = 3  
         board = game.Board
         if self.color == "black":
             my_pawns = Bitboard.count_bits(board.black_pawns)
@@ -105,20 +106,79 @@ class AIPlayer(Player):
         Hadvanced = Wp * (pj - pa) + Wd * (dj - da) + Wc * (cj - ca) + Wm * (mj - ma)
         return Hadvanced
 
-    def evaluate_board_aggressive(self, board):
-        # Implementer Heuristic
-        pass
-
-    def evaluate_board_defensive(self, board):
-        # Implementer Heuristic
-        pass
-
     #ISH59
-    #detecter si on est en fin de partie
-    #Definir critère spéciaux
-    def evaluate_board_endgame(self, board):
-        # Implementer Heuristic
-        pass
+    def evaluate_board_endgame(self, game):
+        """Evaluate the board in the endgame phase with a specific heuristic.
+
+        The heuristic considers:
+        - Material (higher weight for queens)
+        - Pawns close to promotion
+        - Mobility (penalizing isolated pieces)
+        - Restricting opponent's moves
+
+        :param game: the game object
+        :type game: Game
+        :return: the heuristic value of the board
+        :rtype: int
+        """
+        from .Game import Game
+        end_game = game.check_end_game()
+        if end_game == "draw":
+            return 0
+        elif end_game == self.color:
+            return 1000
+        elif end_game == self.opponent_color():
+            return -1000
+
+        # Poids ajustés endgame
+        Wp = 1       
+        Wd = 5       
+        Wm = 2      
+        Wpi = -1      
+        Wp_adv = 3  
+
+        board = game.Board
+        my_color = self.color
+        opponent_color = self.opponent_color()
+
+        if my_color == "black":
+            my_pawns = Bitboard.count_bits(board.black_pawns)
+            my_queens = Bitboard.count_bits(board.black_queens)
+            opponent_pawns = Bitboard.count_bits(board.white_pawns)
+            opponent_queens = Bitboard.count_bits(board.white_queens)
+
+            my_mobility = len(board.legal_moves("black"))
+            opponent_mobility = len(board.legal_moves("white"))
+
+            my_isolated_pawns = board.count_isolated_pawns("black")
+            opponent_isolated_pawns = board.count_isolated_pawns("white")
+
+            my_promotion_advance = board.pawns_near_promotion("black")
+            opponent_promotion_advance = board.pawns_near_promotion("white")
+
+        else:
+            my_pawns = Bitboard.count_bits(board.white_pawns)
+            my_queens = Bitboard.count_bits(board.white_queens)
+            opponent_pawns = Bitboard.count_bits(board.black_pawns)
+            opponent_queens = Bitboard.count_bits(board.black_queens)
+
+            my_mobility = len(board.legal_moves("white"))
+            opponent_mobility = len(board.legal_moves("black"))
+
+            my_isolated_pawns = board.count_isolated_pawns("white")
+            opponent_isolated_pawns = board.count_isolated_pawns("black")
+
+            my_promotion_advance = board.pawns_near_promotion("white")
+            opponent_promotion_advance = board.pawns_near_promotion("black")
+
+        Hendgame = (Wp * (my_pawns - opponent_pawns) +
+                    Wd * (my_queens - opponent_queens) +
+                    Wm * (my_mobility - opponent_mobility) +
+                    Wpi * (my_isolated_pawns - opponent_isolated_pawns) +
+                    Wp_adv * (my_promotion_advance - opponent_promotion_advance))
+
+        return Hendgame
+
     
 
     def minimax(self, game, depth, maximizing_player):
@@ -273,10 +333,6 @@ class AIPlayer(Player):
             self.heuristic = self.evaluate_board_simple
         if heuristic == "advanced":
             self.heuristic = self.evaluate_board_advanced
-        if heuristic == "aggressive":
-            self.heuristic = self.evaluate_board_aggressive
-        if heuristic == "defensive":
-            self.heuristic = self.evaluate_board_defensive
         if heuristic == "endgame":
             self.heuristic = self.evaluate_board_endgame
 
