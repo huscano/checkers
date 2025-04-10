@@ -1,3 +1,9 @@
+"""
+MainMenu.py
+This module contains the MainMenu class, which represents the main menu of the Checkers game.
+It provides options to start a new game, load a game, access help, settings, and quit the game.
+"""
+
 from gi.repository import Gtk
 import gi
 from .GameGUI import GameGUI
@@ -7,7 +13,13 @@ from .Config import Config
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 
+
 class MainMenu(Gtk.Window):
+    """
+    Main menu for the Checkers game.
+    This class creates the main menu window with buttons for starting a new game,
+    loading a game, accessing help, settings, and quitting the game.
+    """
     def __init__(self):
         Gtk.Window.__init__(self, title=Config._("Checkers Game"))
         self.set_border_width(20)
@@ -41,7 +53,9 @@ class MainMenu(Gtk.Window):
         for label, handler in buttons:
             button = Gtk.Button()
             button_label = Gtk.Label()
-            button_label.set_markup(f"<span size='16000'><b>{Config._(label)}</b></span>")
+            button_label.set_markup(
+                f"<span size='16000'><b>{Config._(label)}</b></span>"
+            )
             button.add(button_label)
             button.set_size_request(200, 55)
             button.connect("clicked", handler)
@@ -52,6 +66,11 @@ class MainMenu(Gtk.Window):
         self.show_all()
 
     def run(self):
+        """
+        Run the main menu.
+        This method is called to start the main menu loop.
+        It initializes the GTK main loop and waits for user interactions.
+        """
         Gtk.main()
 
     def refresh_labels(self):
@@ -93,10 +112,20 @@ class MainMenu(Gtk.Window):
         self.add(main_box)
         self.show_all()
 
-    def on_new_game_clicked(self, widget: Gtk.Widget):
+    def on_new_game_clicked(self, _widget: Gtk.Widget):
+        """
+        Start a new game.
+        This method is called when the "New Game" button is clicked.
+        It creates a new instance of the GameGUI class and starts the game.
+        """
         GUITools.new_game(self, GameGUI)
 
-    def on_load_game_clicked(self, widget: Gtk.Widget):
+    def on_load_game_clicked(self, _widget: Gtk.Widget):
+        """
+        Load a game from a file.
+        This method is called when the "Load Game" button is clicked.
+        It opens a file chooser dialog to select a game file and loads the game.
+        """
         game = GUITools.load_game_from_file(self, GameGUI)
         if game:
             self.hide()
@@ -110,20 +139,42 @@ class MainMenu(Gtk.Window):
                 buttons=Gtk.ButtonsType.CLOSE,
                 text=Config._("Failed to load game"),
             )
-            error_dialog.format_secondary_text(Config._("The selected file could not be loaded."))
+            error_dialog.format_secondary_text(
+                Config._("The selected file could not be loaded.")
+            )
             error_dialog.run()
             error_dialog.destroy()
 
-    def on_help_clicked(self, widget: Gtk.Widget):
+    def on_help_clicked(self, _widget: Gtk.Widget):
+        """
+        Show help information.
+        This method is called when the "Help" button is clicked.
+        It opens a help dialog with information about the game.
+        """
         GUITools.help_game(self)
 
-    def on_settings_clicked(self, widget):
+    def on_settings_clicked(self, _widget):
+        """
+        Open the settings menu.
+        This method is called when the "Settings" button is clicked.
+        It opens a settings dialog to configure game settings.
+        """
         GUITools.settings_game(self)
         self.refresh_labels()
 
-    def on_quit_clicked(self, widget: Gtk.Widget):
+    def on_quit_clicked(self, _widget: Gtk.Widget):
+        """
+        Quit the game.
+        This method is called when the "Quit" button is clicked.
+        It closes the main menu window and exits the application.
+        """
         self.delete_window()
 
     def delete_window(self):
+        """
+        Delete the main menu window.
+        This method is called when the main menu window is closed.
+        It destroys the window and quits the GTK main loop.
+        """
         self.destroy()
         Gtk.main_quit()

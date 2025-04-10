@@ -1,6 +1,7 @@
 from gi.repository import Gtk
 from ..Config import Config
 
+
 class LayoutBuilder:
     @staticmethod
     def create_menu(gui):
@@ -24,7 +25,9 @@ class LayoutBuilder:
         file_menu.append(icon_item("New Game", "document-new", gui.on_new_game))
         file_menu.append(icon_item("Load Game", "document-open", gui.on_load_game))
         file_menu.append(icon_item("Save Game", "document-save", gui.on_save_game))
-        file_menu.append(icon_item("Save Game History", "document-save-as", gui.on_save_game_hist))
+        file_menu.append(
+            icon_item("Save Game History", "document-save-as", gui.on_save_game_hist)
+        )
         file_menu.append(Gtk.SeparatorMenuItem())
         file_menu.append(icon_item("Quit", "application-exit", gui.on_menu_quit))
 
@@ -35,7 +38,9 @@ class LayoutBuilder:
 
         gui.game_menu.append(icon_item("Undo", "edit-undo", gui.on_undo_clicked))
         gui.game_menu.append(icon_item("Redo", "edit-redo", gui.on_redo_clicked))
-        gui.game_menu.append(icon_item("Hint", "dialog-information", gui.on_hint_clicked))
+        gui.game_menu.append(
+            icon_item("Hint", "dialog-information", gui.on_hint_clicked)
+        )
         gui.game_menu.append(icon_item("Draw", "insert-image", gui.on_draw_clicked))
         gui.game_menu.append(icon_item("Resign", "user-offline", gui.on_resign_clicked))
 

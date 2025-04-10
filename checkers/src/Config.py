@@ -1,23 +1,22 @@
+"""Config class for Checkers Game
+This class handles the configuration settings for the Checkers game."""
 import os
 import gettext
 import logging
 
+
 class Config:
-    
+    """Class representing the configuration for the Checkers game."""
     logger = logging.getLogger("Checkers")
-    logger.setLevel(logging.WARNING) 
+    logger.setLevel(logging.WARNING)
     console_handler = logging.StreamHandler()
     formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
     console_handler.setFormatter(formatter)
-    if not logger.hasHandlers():  
+    if not logger.hasHandlers():
         logger.addHandler(console_handler)
 
-    
-    verbose = False
-    debug = False
-
     _ = lambda x: x
-    
+
     # Default parameters (without .checkersrc file)
     lang = "en"
     size = 8
@@ -58,40 +57,36 @@ class Config:
         if not os.path.exists(filename):
             return  # Do nothing if the file does not exist
 
-        with open(filename, "r") as file:
+        with open(filename, "r", encoding="utf-8") as file:
             for line in file:
                 line = line.strip()
                 if not line or line.startswith("#") or "=" not in line:
                     continue  # Skip empty lines and comments
-                
+
                 key, value = line.split("=", 1)
                 key = key.strip()
                 value = value.strip()
 
                 if key == "size":
-                    if int(value) not in [8,10,12]:
+                    if int(value) not in [8, 10, 12]:
                         print("Invalid size, choose from (8, 10, 12)")
                         return
-                    else:
-                        cls.size = int(value)
+                    cls.size = int(value)
                 elif key == "blitz":
-                    if value not in ["True","False"]:
+                    if value not in ["True", "False"]:
                         print("Blitz must be True or False")
                         return
-                    else:
-                        cls.blitz = True if value == "True" else False
+                    cls.blitz = value == "True"
                 elif key == "time":
                     if int(value) <= 0:
                         print("Time can not be negative or equal to 0")
                         return
-                    else:
-                        cls.time = int(value)
+                    cls.time = int(value)
                 elif key == "ai_color":
-                    if value not in ["W","B","A","None"]:
+                    if value not in ["W", "B", "A", "None"]:
                         print("Ai color must be W, B, A or None")
                         return
-                    else:
-                        cls.ai_color = None if value == "None" else value
+                    cls.ai_color = None if value == "None" else value
                 elif key == "ai-mode":
                     cls.ai_mode = value
                 elif key == "ai-depth":
@@ -106,9 +101,9 @@ class Config:
                     if value not in ["en", "fr", "es"]:
                         print("Language not recognized")
                         return
-                    else:
-                        cls.default_lang = value
-                        cls.set_language(value)
+                    cls.default_lang = value
+                    cls.set_language(value)
+
     @classmethod
     def set_language(cls, lang_code=None):
         """
@@ -120,11 +115,11 @@ class Config:
         if lang_code == "en":
             cls._ = lambda x: x
             return
-        
+
         base_dir = os.path.abspath(os.path.dirname(__file__))
-        
-        lang_dir = os.path.join(base_dir, '..', 'lang')
-        
+
+        lang_dir = os.path.join(base_dir, "..", "lang")
+
         translator = gettext.translation("checkers", lang_dir, languages=[lang_code])
         translator.install()
 
