@@ -61,6 +61,7 @@ def test_print_player_info(capsys):
     captured = capsys.readouterr()
     assert "AI Player white with timer: 3\n" in captured.out
 
+
 def test_evaluate_board_endgame():
     game = Game(8, False, False, True, "W")
     aiPlayer: AIPlayer = game.Player1
@@ -69,14 +70,14 @@ def test_evaluate_board_endgame():
     game.Board.black_queens = 0b00000010
     game.Board.white_pawns = 0b00000100
     game.Board.white_queens = 0b00001000
-    game.Board.legal_moves = lambda color: [(17, 24), (19, 26)] if color == "white" else [(24, 17)]
+    game.Board.legal_moves = (
+        lambda color: [(17, 24), (19, 26)] if color == "white" else [(24, 17)]
+    )
     game.Board.count_isolated_pawns = lambda color: 1 if color == "white" else 2
     game.Board.pawns_near_promotion = lambda color: 1 if color == "white" else 0
 
     score = aiPlayer.evaluate_board_endgame(game)
-    expected_score = (1 * (1 - 1) +  
-                      5 * (1 - 1) + 
-                      2 * (2 - 1) +   
-                      -1 * (1 - 2) +  
-                      3 * (1 - 0))  
+    expected_score = (
+        1 * (1 - 1) + 5 * (1 - 1) + 2 * (2 - 1) + -1 * (1 - 2) + 3 * (1 - 0)
+    )
     assert score == expected_score, f"Expected score {expected_score}, but got {score}"

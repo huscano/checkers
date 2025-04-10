@@ -13,6 +13,7 @@ class Game:
     """Game class for Checkers Game
     This class handles the game logic, including player moves, game state,
     and game rules. It also provides methods for saving and loading game states."""
+
     def __init__(
         self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str
     ):
@@ -260,19 +261,31 @@ class Game:
             game.Player1.timer = game_data["Player1"]
             game.Player2.timer = game_data["Player2"]
 
-        game.Board.white_pawns = Bitboard.grid_to_bitboard(game_data["Board"], "o", size)
-        game.Board.black_pawns = Bitboard.grid_to_bitboard(game_data["Board"], "x", size)
-        game.Board.white_queens = Bitboard.grid_to_bitboard(game_data["Board"], "O", size)
-        game.Board.black_queens = Bitboard.grid_to_bitboard(game_data["Board"], "X", size)
+        game.Board.white_pawns = Bitboard.grid_to_bitboard(
+            game_data["Board"], "o", size
+        )
+        game.Board.black_pawns = Bitboard.grid_to_bitboard(
+            game_data["Board"], "x", size
+        )
+        game.Board.white_queens = Bitboard.grid_to_bitboard(
+            game_data["Board"], "O", size
+        )
+        game.Board.black_queens = Bitboard.grid_to_bitboard(
+            game_data["Board"], "X", size
+        )
 
-        bitboard_white = Bitboard.merge_bitboards(game.Board.white_pawns, game.Board.white_queens)
-        bitboard_black = Bitboard.merge_bitboards(game.Board.black_pawns, game.Board.black_queens)
+        bitboard_white = Bitboard.merge_bitboards(
+            game.Board.white_pawns, game.Board.white_queens
+        )
+        bitboard_black = Bitboard.merge_bitboards(
+            game.Board.black_pawns, game.Board.black_queens
+        )
         if bitboard_white == 0 or bitboard_black == 0:
             raise ValueError("No pieces on the board for one of the players")
         bitboard = Bitboard.merge_bitboards(bitboard_white, bitboard_black)
         if Bitboard.count_bits(bitboard) != Bitboard.count_bits(
             bitboard & Bitboard.checkers_mask(size)
-            ):
+        ):
             raise ValueError("Some pieces are on white squares")
 
         # Load the current player
@@ -282,7 +295,6 @@ class Game:
             else game.Player2
         )
         return game
-
 
     def save_historical(self, filename):
         """
@@ -320,7 +332,7 @@ class Game:
             return False
 
         # Format the move
-        player_color = 'W' if self.current_player.color == 'white' else 'B'
+        player_color = "W" if self.current_player.color == "white" else "B"
         move_record = f"{player_color} {manoury_from}-{manoury_to}"
 
         if len(self.historical) == 0 or self.historical[-1].count(" ") >= 3:
@@ -381,7 +393,7 @@ class Game:
         :rtype: bool
         """
         if not self.undo_stack:
-            #print(Config._("No moves to undo"))
+            # print(Config._("No moves to undo"))
             return False
 
         # Save the current state to the redo stack

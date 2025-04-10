@@ -20,6 +20,7 @@ class MainMenu(Gtk.Window):
     This class creates the main menu window with buttons for starting a new game,
     loading a game, accessing help, settings, and quitting the game.
     """
+
     def __init__(self):
         Gtk.Window.__init__(self, title=Config._("Checkers Game"))
         self.set_border_width(20)
@@ -36,7 +37,9 @@ class MainMenu(Gtk.Window):
         main_box.set_margin_end(100)
 
         title = Gtk.Label()
-        title.set_markup(f"<span size='30000'><b> {Config._('Welcome to Checkers!')} </b></span>")
+        title.set_markup(
+            f"<span size='30000'><b> {Config._('Welcome to Checkers!')} </b></span>"
+        )
         title.set_justify(Gtk.Justification.CENTER)
         title.set_margin_bottom(30)
         main_box.pack_start(title, False, False, 0)
@@ -47,7 +50,7 @@ class MainMenu(Gtk.Window):
             ("Load Game", self.on_load_game_clicked),
             ("Settings", self.on_settings_clicked),
             ("Help", self.on_help_clicked),
-            ("Quit", self.on_quit_clicked)
+            ("Quit", self.on_quit_clicked),
         ]
 
         for label, handler in buttons:
@@ -87,7 +90,9 @@ class MainMenu(Gtk.Window):
         main_box.set_margin_end(100)
 
         title = Gtk.Label()
-        title.set_markup(f"<span size='30000'><b> {Config._('Welcome to Checkers!')} </b></span>")
+        title.set_markup(
+            f"<span size='30000'><b> {Config._('Welcome to Checkers!')} </b></span>"
+        )
         title.set_justify(Gtk.Justification.CENTER)
         title.set_margin_bottom(30)
         main_box.pack_start(title, False, False, 0)
@@ -97,13 +102,15 @@ class MainMenu(Gtk.Window):
             ("Load Game", self.on_load_game_clicked),
             ("Settings", self.on_settings_clicked),
             ("Help", self.on_help_clicked),
-            ("Quit", self.on_quit_clicked)
+            ("Quit", self.on_quit_clicked),
         ]
 
         for label, handler in buttons:
             button = Gtk.Button()
             button_label = Gtk.Label()
-            button_label.set_markup(f"<span size='16000'><b>{Config._(label)}</b></span>")
+            button_label.set_markup(
+                f"<span size='16000'><b>{Config._(label)}</b></span>"
+            )
             button.add(button_label)
             button.set_size_request(200, 55)
             button.connect("clicked", handler)

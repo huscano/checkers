@@ -8,6 +8,7 @@ from .Board import Board
 
 class AIPlayer(Player):
     """AIPlayer class representing an AI player in the game."""
+
     def __init__(self, color, timer):
         super().__init__(color, timer)
         self.mode = self.get_best_move
@@ -18,9 +19,9 @@ class AIPlayer(Player):
             + Bitboard.count_bits(board.white_pawns)
             + Bitboard.count_bits(board.black_queens)
             + Bitboard.count_bits(board.white_queens)
-        ) > board.size :
+        ) > board.size:
             self.heuristic = self.evaluate_board_simple
-        else :
+        else:
             self.heuristic = self.evaluate_board_endgame
         self.time = 5
         self.is_ai = True
@@ -38,7 +39,8 @@ class AIPlayer(Player):
         :rtype: int
         """
         from .Game import Game
-        game : Game = game
+
+        game: Game = game
         end_game = game.check_end_game()
         if end_game == "draw":
             return 0
@@ -75,7 +77,8 @@ class AIPlayer(Player):
         :rtype: int
         """
         from .Game import Game
-        game : Game = game
+
+        game: Game = game
         end_game = game.check_end_game()
         if end_game == "draw":
             return 0
@@ -108,7 +111,9 @@ class AIPlayer(Player):
         mobility_ally = len(game.Board.legal_moves(self.color))
         mobility_ennemy = len(game.Board.legal_moves(self.opponent_color()))
 
-        score = weight_pawn * (pawn_ally - pawn_ennemy) + weight_queen * (queen_ally - queen_ennemy)
+        score = weight_pawn * (pawn_ally - pawn_ennemy) + weight_queen * (
+            queen_ally - queen_ennemy
+        )
         score = score + weight_control * (control_ally - control_ennemy)
         score = score + weight_mobility * (mobility_ally - mobility_ennemy)
         return score
@@ -130,17 +135,17 @@ class AIPlayer(Player):
         end_game = game.check_end_game()
         if end_game == "draw":
             return 0
-        elif end_game == self.color:
+        if end_game == self.color:
             return 1000
-        elif end_game == self.opponent_color():
+        if end_game == self.opponent_color():
             return -1000
 
         # Poids ajustés endgame
-        Wp = 1
-        Wd = 5
-        Wm = 2
-        Wpi = -1
-        Wp_adv = 3
+        weight_pawn = 1
+        weight_queen = 5
+        weight_mobility = 2
+        weight_isolated_pawn = -1
+        weight_promotion_advance = 3
         board = game.Board
         my_color = self.color
 
@@ -174,13 +179,16 @@ class AIPlayer(Player):
             my_promotion_advance = board.pawns_near_promotion("white")
             opponent_promotion_advance = board.pawns_near_promotion("black")
 
-        Hendgame = (Wp * (my_pawns - opponent_pawns) +
-                    Wd * (my_queens - opponent_queens) +
-                    Wm * (my_mobility - opponent_mobility) +
-                    Wpi * (my_isolated_pawns - opponent_isolated_pawns) +
-                    Wp_adv * (my_promotion_advance - opponent_promotion_advance))
+        endgame_score = (
+            weight_pawn * (my_pawns - opponent_pawns)
+            + weight_queen * (my_queens - opponent_queens)
+            + weight_mobility * (my_mobility - opponent_mobility)
+            + weight_isolated_pawn * (my_isolated_pawns - opponent_isolated_pawns)
+            + weight_promotion_advance
+            * (my_promotion_advance - opponent_promotion_advance)
+        )
 
-        return Hendgame
+        return endgame_score
 
     def minimax(self, game, depth, maximizing_player):
         """The minimax algorithm
@@ -189,15 +197,16 @@ class AIPlayer(Player):
         :type game: Game
         :param depth: the depth of the search
         :type depth: int
-        :param maximizing_player: True if the current player is the maximizing player, 
+        :param maximizing_player: True if the current player is the maximizing player,
                                   False otherwise
         :type maximizing_player: bool
-        :return: the best value if the current player is the maximizing player, 
+        :return: the best value if the current player is the maximizing player,
                  or the worst value if the current player is the minimizing player
         :rtype: int
         """
         from .Game import Game
-        game : Game = game
+
+        game: Game = game
         if depth == 0 or game.check_end_game() is not None:
             return self.heuristic(game)
 
@@ -226,7 +235,8 @@ class AIPlayer(Player):
         :rtype: list
         """
         from .Game import Game
-        game : Game = game
+
+        game: Game = game
         best_move = []
         best_value = float("-inf")
         for move, _ in game.Board.legal_moves(self.color):
@@ -252,21 +262,22 @@ class AIPlayer(Player):
         :type game: Game
         :param depth: the depth of the search
         :type depth: int
-        :param alpha: the best value that the maximizer currently can guarantee 
+        :param alpha: the best value that the maximizer currently can guarantee
                       at that level or above
         :type alpha: int
-        :param beta: the best value that the minimizer currently can guarantee 
+        :param beta: the best value that the minimizer currently can guarantee
                      at that level or above
         :type beta: int
-        :param maximizing_player: True if the current player is the maximizing player, 
+        :param maximizing_player: True if the current player is the maximizing player,
                                   False otherwise
         :type maximizing_player: bool
-        :return: the best value if the current player is the maximizing player, 
+        :return: the best value if the current player is the maximizing player,
                  or the worst value if the current player is the minimizing player
         :rtype: int
         """
         from .Game import Game
-        game : Game = game
+
+        game: Game = game
         if depth == 0 or game.check_end_game() is not None:
             return self.heuristic(game)
 
@@ -300,7 +311,8 @@ class AIPlayer(Player):
         :rtype: list
         """
         from .Game import Game
-        game : Game = game
+
+        game: Game = game
         best_move = []
         best_value = float("-inf")
         alpha = float("-inf")

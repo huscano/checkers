@@ -2,8 +2,10 @@
 from .Config import Config
 from .bitboard import Bitboard
 
+
 class Board:
-    """Class representing the game board."""    
+    """Class representing the game board."""
+
     def __init__(self, size=8):
         self.size = size
         (
@@ -17,7 +19,7 @@ class Board:
         """
         Initialize the bitboards whith 0 on empty case and 1 on the case occupied by a piece.
 
-        :return: 4 bitboards(white pawn/queen and black pawn/quenn) 
+        :return: 4 bitboards(white pawn/queen and black pawn/quenn)
                  representing the initial state of the game
         :rtype: Bitboard, Bitboard, Bitboard, Bitboard
         """
@@ -69,10 +71,10 @@ class Board:
 
     def generate_board_display(self):
         """
-        Generates an ASCII grid by merging all bitboards. 
+        Generates an ASCII grid by merging all bitboards.
         White pawn are reprensting by 'o', whith queen by 'O', black pawn by'x', black queen by 'X'.
 
-        :return: a board representing the game with '_' on empty case, 'x' 
+        :return: a board representing the game with '_' on empty case, 'x'
                  and 'o' for black and white pawn and 'X' and 'O' for black and white queen
         :rtype: Board
         """
@@ -121,7 +123,7 @@ class Board:
         :param player: The player (J1 or J2) which make the move
         :type player: str
 
-        :param pos: position where the piece need to go. 
+        :param pos: position where the piece need to go.
                     The given position need to be the bit number not the manoury notation.
         :type pos: int
 
@@ -172,11 +174,11 @@ class Board:
         :param player: The player (J1 or J2) which make the move
         :type player: str
 
-        :param from_pos: position where the piece come from. 
+        :param from_pos: position where the piece come from.
                          The given position need to be the bit number not the manoury notation.
         :type from_pos: int
 
-        :param to_pos: position where the piece need to go. 
+        :param to_pos: position where the piece need to go.
                        The given position need to be the bit number not the manoury notation.
         :type to_pos: int
         """
@@ -206,7 +208,7 @@ class Board:
 
     def manoury_to_bit_position(self, manoury_number: int):
         """
-        Converts a Manoury number (1 to (size*size)/2) 
+        Converts a Manoury number (1 to (size*size)/2)
         to position in the bitboard (0 to size*size - 1).
 
         :param manoury_number: number between 1 to (size*size)/2
@@ -241,7 +243,7 @@ class Board:
 
     def bit_position_to_manoury(self, bit_position: int) -> int:
         """
-        Converts a bitboard position (0 to size*size - 1) 
+        Converts a bitboard position (0 to size*size - 1)
         to a Manoury notation (1 to (size*size)/2).
 
         :param bit_position: Position in the bitboard.
@@ -268,7 +270,7 @@ class Board:
 
     def generate_directions(self, is_queen: bool, color: str, capture: bool) -> dict:
         """
-        Generates the possible directions for a piece (pawn or queen) 
+        Generates the possible directions for a piece (pawn or queen)
         according to the color and the type of move.
 
         :param is_queen: True if the piece is a queen, False if it is a pawn
@@ -343,7 +345,7 @@ class Board:
 
         :param player: "white" or "black"
         :type player: str
-        :param is_queen: True if we want to find moves for a queen, 
+        :param is_queen: True if we want to find moves for a queen,
                          False if we want to find moves for a pawn
         :type is_queen: bool
         :param own_pieces: Current player's pieces bitboard (pawns or queens)
@@ -600,7 +602,6 @@ class Board:
 
         return isolated_count
 
-
     def pawns_near_promotion(self, color):
         """
         Compte le nombre de pions proches de la promotion (dernière rangée).
@@ -611,7 +612,9 @@ class Board:
         :rtype: int
         """
         pawns = self.white_pawns if color == "white" else self.black_pawns
-        last_two_rows = range(self.size - 2, self.size) if color == "white" else range(0, 2)
+        last_two_rows = (
+            range(self.size - 2, self.size) if color == "white" else range(0, 2)
+        )
         promotion_count = 0
 
         for row in last_two_rows:

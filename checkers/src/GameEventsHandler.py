@@ -2,14 +2,17 @@
 from abc import abstractmethod
 import os
 import gi
+
 gi.require_version("Gtk", "3.0")  # pylint: disable=C0413
 from gi.repository import Gtk, GLib  # pylint: disable=C0413
 from .GUITools import GUITools  # pylint: disable=C0413
 from .Config import Config  # pylint: disable=C0413
 from .Game import Game  # pylint: disable=C0413
 
+
 class GameEventsHandler(Gtk.Window, Game):
     """Class to handle game events and GUI interactions."""
+
     def on_new_game(self, _widget: Gtk.Widget):
         """Start a new game.
 
@@ -21,7 +24,7 @@ class GameEventsHandler(Gtk.Window, Game):
 
     def on_load_game(self, _widget: Gtk.Widget):
         """Load a game from a file.
-        
+
         :param _widget: Widget that triggered the event.
         :type _widget: Gtk.Widget
         """
@@ -65,7 +68,7 @@ class GameEventsHandler(Gtk.Window, Game):
 
     def on_save_game_hist(self, _widget: Gtk.Widget):
         """Save the game history to a file.
-        
+
         :param _widget: Widget that triggered the event.
         :type _widget: Gtk.Widget
         """
@@ -115,7 +118,7 @@ class GameEventsHandler(Gtk.Window, Game):
         Gtk.main_quit()
 
     def on_menu_quit(self, _widget: Gtk.Widget):
-        """ Handle the quit menu event.
+        """Handle the quit menu event.
 
         :param _widget: Widget that triggered the event.
         :type _widget: Gtk.Widget
@@ -200,7 +203,7 @@ class GameEventsHandler(Gtk.Window, Game):
 
     def on_undo_clicked(self, _widget: Gtk.Widget):
         """Handle the undo event.
-        
+
         :param _widget: Widget that triggered the event.
         :type _widget: Gtk.Widget
         """
@@ -246,7 +249,7 @@ class GameEventsHandler(Gtk.Window, Game):
             GLib.timeout_add(1000, self.board_display.play_ai_turns)
 
     def display_hint(self):
-        """ Display a hint for the current player."""
+        """Display a hint for the current player."""
 
     @abstractmethod
     def handle_error(self, message: str):
@@ -263,10 +266,8 @@ class GameEventsHandler(Gtk.Window, Game):
         Abstract method that must be implemented by child classes to display history
         """
 
-
     @abstractmethod
     def handle_end_game(self, message: str):
         """
         Abstract method that must be implemented by child classes to display history
         """
-

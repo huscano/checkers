@@ -6,6 +6,7 @@ from .Config import Config
 
 class Player:
     """Class representing a player in the checkers game."""
+
     def __init__(self, color: str, timer: int):
         """
         Initializes a player with a color and a timer.
@@ -42,7 +43,7 @@ class Player:
         """
         Start the timer of the player using a thread.
         """
-        Config.logger.debug( # pylint: disable=logging-not-lazy
+        Config.logger.debug(  # pylint: disable=logging-not-lazy
             Config._("Starting timer for %s with %d minutes")
             % (self.color, int(self.timer))
         )
@@ -55,7 +56,7 @@ class Player:
         """
         Run the timer of the player.
         """
-        Config.logger.debug( # pylint: disable=logging-not-lazy
+        Config.logger.debug(  # pylint: disable=logging-not-lazy
             Config._("Running timer for %s with %d minutes")
             % (self.color, int(self.timer))
         )
@@ -69,13 +70,17 @@ class Player:
             if self.on_time_up_callback is not None:
                 self.on_time_up_callback(self)
 
-        Config.logger.debug(Config._("Timer ended for %s") % self.color) # pylint: disable=logging-not-lazy
+        Config.logger.debug(
+            Config._("Timer ended for %s") % self.color
+        )  # pylint: disable=logging-not-lazy
 
     def end_timer(self):
         """
         End the timer of the player.
         """
-        Config.logger.debug(Config._("Ending timer for %s") % self.color) # pylint: disable=logging-not-lazy
+        Config.logger.debug(
+            Config._("Ending timer for %s") % self.color
+        )  # pylint: disable=logging-not-lazy
         self.running = False
         if self.timer_thread:
             self.timer_thread.join()

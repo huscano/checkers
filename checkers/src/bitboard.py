@@ -1,8 +1,10 @@
 """Bitboard module for checkers game."""
 from .Config import Config
 
+
 class Bitboard:
     """This class provides methods to create, manipulate and check bitboards."""
+
     @staticmethod
     def checkers_mask(size: int) -> int:
         """
@@ -46,7 +48,7 @@ class Bitboard:
                     bit_position = row * size + col
 
                     if color == "white" and row < rows_to_fill:  # White Pawns placement
-                        Config.logger.debug(    # pylint: disable=logging-not-lazy
+                        Config.logger.debug(  # pylint: disable=logging-not-lazy
                             Config._(
                                 "Placing white pawns: row: %s, col: %s, bit_position: %s"
                             )
@@ -57,7 +59,7 @@ class Bitboard:
                     elif (
                         color == "black" and row >= size - rows_to_fill
                     ):  # Black Pawns placement
-                        Config.logger.debug(    # pylint: disable=logging-not-lazy
+                        Config.logger.debug(  # pylint: disable=logging-not-lazy
                             Config._(
                                 "Placing black pawns: row: %s, col: %s, bit_position: %s"
                             )
@@ -75,7 +77,7 @@ class Bitboard:
         :param bitboard: the bitboard you want check
         :type bitboard: int
 
-        :param position: position you want check on the bitboard. 
+        :param position: position you want check on the bitboard.
                          The given position need to be the bit number not the manoury notation.
         :type position: int
 
@@ -109,7 +111,7 @@ class Bitboard:
         :param bitboard: the bitboard you want to perform the action
         :type bitboard: int
 
-        :param position: position on which you want to add a piece. 
+        :param position: position on which you want to add a piece.
                          The given position need to be the bit number not the manoury notation.
         :type position: int
 
@@ -128,7 +130,7 @@ class Bitboard:
         :param bitboard: the bitboard you want to perform the action
         :type bitboard: int
 
-        :param position: position on which you want to remove a piece. 
+        :param position: position on which you want to remove a piece.
                          The given position need to be the bit number not the manoury notation.
         :type position: int
 
@@ -146,19 +148,19 @@ class Bitboard:
         :param bitboard: the bitboard you want to perform the action
         :type bitboard: int
 
-        :param from_pos: position where the piece come from. 
+        :param from_pos: position where the piece come from.
                          The given position need to be the bit number not the manoury notation.
         :type position: int
 
-        :param to_pos: position where the piece must go. 
+        :param to_pos: position where the piece must go.
                        The given position need to be the bit number not the manoury notation.
         :type position: int
 
-        :return: New bitboard with an empty (0) on the from position 
+        :return: New bitboard with an empty (0) on the from position
                  and a piece (1) on the given position
         :rtype: int
         """
-        Config.logger.debug(    # pylint: disable=logging-not-lazy
+        Config.logger.debug(  # pylint: disable=logging-not-lazy
             Config._("Moving piece from %s to %s") % (str(from_pos), str(to_pos))
         )
         bitboard = Bitboard.remove_piece(bitboard, from_pos)
@@ -190,14 +192,14 @@ class Bitboard:
         enemy_bitboard: int,
     ) -> dict:
         """
-        Check for two givens bitboard (friend & enemy) 
+        Check for two givens bitboard (friend & enemy)
         if for directions given on the friend board, no neighbors are present
 
         :param bitboard: the bitboard you want to check
         :type bitboard: int
 
         :param direction: A dictionary mapping each direction to a binary shift value.
-                    - Example : directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1} 
+                    - Example : directions = {"NE": 8 - 1, "NW": 8 + 1, "SE": -8 - 1, "SW": -8 + 1}
                     #8 is the board size
         :type direction: dict[str, int]
 
@@ -234,7 +236,7 @@ class Bitboard:
         bitboard: int, directions: dict, enemy_bitboard: int, ally_bitboard
     ) -> dict:
         """
-        Checks for two given boards (friends and enemies) 
+        Checks for two given boards (friends and enemies)
         if for directions given on the friend board, enemies are present
 
         :param bitboard: the bitboard you want to check
@@ -250,7 +252,7 @@ class Bitboard:
         :param ally_bitboard: the bitboard representing ally pieces,
         :type ally_bitboard: int
 
-        :return: A dictionary mapping each direction to a bitboard representing 
+        :return: A dictionary mapping each direction to a bitboard representing
                 the enemy neighbors of the given bitboard in each direction.
         :rtype: dict[str, int]
         """
@@ -276,7 +278,7 @@ class Bitboard:
         :param grid: A 2D list representing the board.
         :type grid: list[list[str]]
 
-        :param symbol: The symbol to convert to a bitboard. "o" for white pawns, 
+        :param symbol: The symbol to convert to a bitboard. "o" for white pawns,
                     "x" for black pawns, "O" for white queens, "X" for black queens.
         :type symbol: str
 

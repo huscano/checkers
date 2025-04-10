@@ -26,6 +26,7 @@ class GUITools:
         - help_game: Displays a help dialog with game instructions.
         - settings_game: Opens a settings dialog for configuring game options.
     """
+
     @staticmethod
     def new_game(parent_window: Gtk.Window, GameClass):
         """
@@ -80,7 +81,9 @@ class GUITools:
             except (FileNotFoundError, ValueError, OSError, RuntimeError) as error:
                 error_message = Config._("An error occurred: %s") % str(error)
             except Exception as error:
-                error_message = Config._("An unexpected error occurred: %s") % str(error)
+                error_message = Config._("An unexpected error occurred: %s") % str(
+                    error
+                )
                 print(f"Unexpected error: {error}")
 
             # Handle the error and show a message dialog
@@ -101,7 +104,6 @@ class GUITools:
 
         dialog.destroy()
         return None
-
 
     @staticmethod
     def help_game(parent_window):
@@ -282,9 +284,9 @@ class GUITools:
         # Show the dialog and wait for a response
         response = dialog.run()
 
-        if response == Gtk.ResponseType.OK: # if the user clicked OK     
-            # Get the selected values from the combo boxes       
-            try:    
+        if response == Gtk.ResponseType.OK:  # if the user clicked OK
+            # Get the selected values from the combo boxes
+            try:
                 # Size
                 size_text = size_combo.get_active_text()
                 if size_text is None:

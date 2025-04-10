@@ -17,11 +17,12 @@ class GameConsole(Game):
     """
     The GameConsole class provides a console-based interface for playing a checkers game.
 
-    It extends the Game class and includes methods for handling user interactions, 
-    processing commands, managing AI moves, and displaying the game state. This class 
-    supports features such as saving and loading games, undoing and redoing moves, 
+    It extends the Game class and includes methods for handling user interactions,
+    processing commands, managing AI moves, and displaying the game state. This class
+    supports features such as saving and loading games, undoing and redoing moves,
     and replaying historical games.
     """
+
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
         """
         Initialize the GameConsole instance.
@@ -264,7 +265,7 @@ class GameConsole(Game):
 
     def is_manoury_format(self, command):
         """
-        Use in process_command() function to know if the user input is a move that 
+        Use in process_command() function to know if the user input is a move that
             he want to perform
 
         :param command: string representing the action that the user want to perform
@@ -288,7 +289,8 @@ class GameConsole(Game):
             Config._(
                 "\033[91m❌ Error: %s\033[0m you can check the legal moves with the command "
                 "'legal_moves'"
-            ) % message
+            )
+            % message
         )
 
     def handle_history(self):

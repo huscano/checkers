@@ -7,6 +7,7 @@ handle game events, and manage the game state.
 """
 import os
 import gi
+
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
 from .Game import Game
@@ -17,7 +18,6 @@ from .Config import Config
 from .AIPlayer import AIPlayer
 
 
-
 class GameGUI(GameEventsHandler):
     """
     Class to handle the graphical user interface (GUI) for the Checkers game.
@@ -25,6 +25,7 @@ class GameGUI(GameEventsHandler):
     initialize the game GUI, load images, set up the game board,
     handle game events, and manage the game state.
     """
+
     def __init__(
         self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str
     ):

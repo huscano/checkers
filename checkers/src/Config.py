@@ -7,6 +7,7 @@ import logging
 
 class Config:
     """Class representing the configuration for the Checkers game."""
+
     logger = logging.getLogger("Checkers")
     logger.setLevel(logging.WARNING)
     console_handler = logging.StreamHandler()
