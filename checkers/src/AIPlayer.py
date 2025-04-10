@@ -3,6 +3,7 @@ import random
 from .bitboard import Bitboard
 from .Player import Player
 from .Config import Config
+from .Board import Board
 
 
 class AIPlayer(Player):
