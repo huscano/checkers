@@ -760,11 +760,11 @@ class Game:
                 if moves[i] in ["W", "B"] and i + 1 < len(moves):
                     positions = moves[i + 1]
                     from_pos, to_pos = map(int, positions.split("-"))
+                    self.game_states.append(self.save_state())
                     self.player_move(
                         self.Board.manoury_to_bit_position(from_pos),
                         self.Board.manoury_to_bit_position(to_pos),
                     )
-                    self.game_states.append(self.save_state())
 
         self.current_historical_position = len(self.game_states) - 1
 

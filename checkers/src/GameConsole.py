@@ -247,7 +247,6 @@ class GameConsole(Game):
             print(Config._("The game is restarting from this position"))
             self.replaymode = False
             self.redo_stack.clear()
-            self.undo_stack.clear()
             self.Board.display_board()
 
         else:
