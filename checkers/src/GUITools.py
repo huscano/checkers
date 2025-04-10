@@ -37,7 +37,7 @@ class GUITools:
             ),
         )
 
-        dialog.set_current_folder("tests/Tests_save")
+        dialog.set_current_folder("saves/")
         filter_text = Gtk.FileFilter()
         filter_text.set_name("Text files")
         filter_text.add_pattern("*.txt")
@@ -60,7 +60,9 @@ class GUITools:
                     buttons=Gtk.ButtonsType.CLOSE,
                     text=Config._("Error loading game"),
                 )
-                error_dialog.format_secondary_text(Config._("The selected file is not valid: %s") % str(e))
+                error_dialog.format_secondary_text(
+                    Config._("The selected file is not valid: %s") % str(e)
+                )
                 error_dialog.run()
                 error_dialog.destroy()
                 dialog.destroy()
@@ -237,9 +239,9 @@ class GUITools:
 
         # Show the dialog and wait for a response
         response = dialog.run()
-        if response == Gtk.ResponseType.OK: # if the user clicked OK     
-            # Get the selected values from the combo boxes       
-            try:    
+        if response == Gtk.ResponseType.OK:  # if the user clicked OK
+            # Get the selected values from the combo boxes
+            try:
                 # Size
                 size_text = size_combo.get_active_text()
                 if size_text is None:
@@ -283,7 +285,7 @@ class GUITools:
                     Config.ai_mode = ai_mode_choice
                 else:
                     raise ValueError(Config._("Invalid AI mode"))
-        
+
                 # AI Depth
                 depth_text = ai_depth_combo.get_active_text()
                 if depth_text is None:
