@@ -118,9 +118,10 @@ def setup_config(args: argparse.Namespace):
         Config.logger.setLevel(logging.DEBUG)
         Config.logger.debug("Debug mode activated")
 
+
 def load_game(filename: str, contest=False):
     """Load a game from a file.
-    
+
     :param filename: name of the file to load
     :type filename: str
     :param contest: if True, load the game in contest mode
@@ -140,6 +141,7 @@ def load_game(filename: str, contest=False):
         game.contest = True
     return game
 
+
 def create_game(args: argparse.Namespace):
     """Create a game with the given arguments."""
     if args.filename:
@@ -153,11 +155,11 @@ def create_game(args: argparse.Namespace):
     size = Config.size
     blitz = Config.blitz
     time = Config.time
-    ai = False
+    ai_player = False
     ai_color = Config.ai_color
 
     if ai_color is not None:
-        ai = True
+        ai_player = True
 
     if args.size:
         size = args.size
@@ -179,13 +181,13 @@ def create_game(args: argparse.Namespace):
             print("Error: AI color must be W, B or A", file=sys.stderr)
             print_help()
             sys.exit(EXIT_FAILURE)
-        ai = True
+        ai_player = True
         ai_color = args.ai
 
     if args.gui:
         return MainMenu()
 
-    return GameConsole(size, blitz, time, ai, ai_color)
+    return GameConsole(size, blitz, time, ai_player, ai_color)
 
 
 def parse_args():
