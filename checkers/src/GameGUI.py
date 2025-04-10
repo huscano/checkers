@@ -11,7 +11,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk, Gdk, GLib
 
 
-class GameGUI(Gtk.Window, Game, GameEventsHandler):
+class GameGUI(GameEventsHandler):
     def __init__(
         self, size: int, blitz_mode: bool, timer: int, ai_mode: bool, ai_color: str
     ):

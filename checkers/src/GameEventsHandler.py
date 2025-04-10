@@ -1,25 +1,42 @@
+"""GameEventsHandler module"""
+from abc import abstractmethod
 import os
 import gi
+gi.require_version("Gtk", "3.0")  # pylint: disable=C0413
+from gi.repository import Gtk  # pylint: disable=C0413
+from .GUITools import GUITools  # pylint: disable=C0413
+from .Config import Config  # pylint: disable=C0413
+from .Game import Game  # pylint: disable=C0413
 
-gi.require_version("Gtk", "3.0")
-from gi.repository import Gtk
-from .GUITools import GUITools
-from .Config import Config
+class GameEventsHandler(Gtk.Window, Game):
+    """Class to handle game events and GUI interactions."""
+    def on_new_game(self, _widget: Gtk.Widget):
+        """Start a new game.
 
-
-class GameEventsHandler:
-    def on_new_game(self, widget: Gtk.Widget):
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         GUITools.settings_game(self)
         GUITools.new_game(self, self.__class__)
 
-    def on_load_game(self, widget: Gtk.Widget):
+    def on_load_game(self, _widget: Gtk.Widget):
+        """Load a game from a file.
+        
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         game = GUITools.load_game_from_file(self, self.__class__)
         self.hide()
         self.destroy()
         Gtk.main_quit()
         game.run()
 
-    def on_save_game(self, widget: Gtk.Widget):
+    def on_save_game(self, _widget: Gtk.Widget):
+        """Save the current game to a file.
+
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         dialog = Gtk.FileChooserDialog(
             title=Config._("Save Game"),
             parent=self,
@@ -46,7 +63,12 @@ class GameEventsHandler:
             self.save_game(filename, save_historical=True)
         dialog.destroy()
 
-    def on_save_game_hist(self, widget: Gtk.Widget):
+    def on_save_game_hist(self, _widget: Gtk.Widget):
+        """Save the game history to a file.
+        
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         dialog = Gtk.FileChooserDialog(
             title=Config._("Save Game History"),
             parent=self,
@@ -73,19 +95,39 @@ class GameEventsHandler:
             self.save_historical(filename)
         dialog.destroy()
 
-    def on_help(self, widget: Gtk.Widget):
+    def on_help(self, _widget: Gtk.Widget):
+        """Display help information.
+
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         GUITools.help_game(self)
 
-    def on_quit_game(self, widget=None):
+    def on_quit_game(self, _widget=None):
+        """Handle the quit game event.
+
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         if self.blitz:
             self.current_player.end_timer()
         self.destroy()
         Gtk.main_quit()
 
-    def on_menu_quit(self, widget: Gtk.Widget):
+    def on_menu_quit(self, _widget: Gtk.Widget):
+        """ Handle the quit menu event.
+
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         self.destroy()
 
-    def on_resign_clicked(self, widget: Gtk.Widget):
+    def on_resign_clicked(self, _widget: Gtk.Widget):
+        """Handle the resign event.
+
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         dialog = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
@@ -104,7 +146,12 @@ class GameEventsHandler:
                 Config._("Player %s loose by resignation") % self.current_player.color
             )
 
-    def on_draw_clicked(self, widget: Gtk.Widget):
+    def on_draw_clicked(self, _widget: Gtk.Widget):
+        """Handle the draw event.
+
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         text = Config._("Player %s propose a draw") % self.current_player.color
         dialog = Gtk.MessageDialog(
             transient_for=self,
@@ -122,10 +169,20 @@ class GameEventsHandler:
         if response == Gtk.ResponseType.YES:
             self.handle_end_game(Config._("Draw"))
 
-    def on_hint_clicked(self, widget: Gtk.Widget):
+    def on_hint_clicked(self, _widget: Gtk.Widget):
+        """Handle the hint event.
+
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         self.display_hint()
 
-    def on_about_clicked(self, widget: Gtk.Widget):
+    def on_about_clicked(self, _widget: Gtk.Widget):
+        """Display information about the game.
+
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         dialog = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
@@ -139,7 +196,12 @@ class GameEventsHandler:
         dialog.run()
         dialog.destroy()
 
-    def on_undo_clicked(self, widget: Gtk.Widget):
+    def on_undo_clicked(self, _widget: Gtk.Widget):
+        """Handle the undo event.
+        
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         dialog = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
@@ -156,7 +218,12 @@ class GameEventsHandler:
             self.undo()
             self.board_display.refresh_display()
 
-    def on_redo_clicked(self, widget: Gtk.Widget):
+    def on_redo_clicked(self, _widget: Gtk.Widget):
+        """Handle the redo event.
+
+        :param _widget: Widget that triggered the event.
+        :type _widget: Gtk.Widget
+        """
         dialog = Gtk.MessageDialog(
             transient_for=self,
             flags=0,
@@ -172,3 +239,28 @@ class GameEventsHandler:
         if response == Gtk.ResponseType.YES:
             self.redo()
             self.board_display.refresh_display()
+
+    def display_hint(self):
+        """ Display a hint for the current player."""
+
+    @abstractmethod
+    def handle_error(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display errors
+
+        :param message: The error message to display
+        :type message: str
+        """
+
+    @abstractmethod
+    def handle_history(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display history
+        """
+
+
+    @abstractmethod
+    def handle_end_game(self, message: str):
+        """
+        Abstract method that must be implemented by child classes to display history
+        """
