@@ -1,3 +1,11 @@
+"""
+GameConsole Module
+
+This module contains the `GameConsole` class, which extends the `Game` class
+to provide a console-based user interface for playing a checkers game. It
+handles user interactions, AI moves, and game commands such as saving, undoing,
+redoing, and displaying the game history.
+"""
 import logging
 import sys
 from .Game import Game
@@ -6,12 +14,36 @@ from .AIPlayer import AIPlayer
 
 
 class GameConsole(Game):
+    """
+    The GameConsole class provides a console-based interface for playing a checkers game.
+
+    It extends the Game class and includes methods for handling user interactions, 
+    processing commands, managing AI moves, and displaying the game state. This class 
+    supports features such as saving and loading games, undoing and redoing moves, 
+    and replaying historical games.
+    """
     def __init__(self, size, blitz_mode, timer, ai_mode, ai_color):
+        """
+        Initialize the GameConsole instance.
+        :param size: The size of the game board.
+        :type size: int
+        :param blitz_mode: Whether the game is in blitz mode.
+        :type blitz_mode: bool
+        :param timer: The timer duration for blitz mode.
+        :type timer: int
+        :param ai_mode: Whether AI is enabled.
+        :type ai_mode: bool
+        :param ai_color: The color assigned to the AI player.
+        :type ai_color: str
+        """
         super().__init__(size, blitz_mode, timer, ai_mode, ai_color)
         self.replaymode = False
 
     # loop UI
     def run(self):
+        """
+        Main loop of the game, where players take turns to play.
+        """
         if Config.logger and Config.logger.level == logging.DEBUG:
             Config.logger.debug(Config._("Print game state"))
             self.print_game_state()
@@ -28,23 +60,25 @@ class GameConsole(Game):
                     Config._("AIPlayer %s is playing %s -> %s")
                     % (self.current_player.color, best_move[0], best_move[-1])
                 )
-                if best_move is [] or best_move is None:
+                if best_move == [] or best_move is None:
                     # Aucune coup légal => on peut vérifier la fin de partie
                     if self.check_end_game():
                         self.handle_end_game("No more moves for AI.")
-                    return  # ou break, selon votre logique
-                else:
-                    # On construit le "xx-yy" en ne prenant que le premier et dernier de move_seq
-                    # s'il y a plusieurs sauts, votre code process_command ne le gère peut-être pas ?
-                    # Soit on gère le multi-saut autrement, soit on ne prend que [0] et [-1].
-                    from_manoury = self.Board.bit_position_to_manoury(best_move[0])
-                    to_manoury = self.Board.bit_position_to_manoury(best_move[-1])
+                    return  # ou break, selon votre logique                
+                # On construit le "xx-yy" en ne prenant que le premier et
+                #     dernier de move_seq
+                # s'il y a plusieurs sauts, votre code process_command ne
+                #     le gère peut-être pas ?
+                # Soit on gère le multi-saut autrement, soit on ne prend
+                #     que [0] et [-1].
+                from_manoury = self.Board.bit_position_to_manoury(best_move[0])
+                to_manoury = self.Board.bit_position_to_manoury(best_move[-1])
 
-                    # Format comme "12-08" (toujours 2 chiffres par sécurité)
-                    command = f"{from_manoury:02d}-{to_manoury:02d}"
+                # Format comme "12-08" (toujours 2 chiffres par sécurité)
+                command = f"{from_manoury:02d}-{to_manoury:02d}"
 
-                    # On appelle process_command, comme si l’IA l’avait tapé
-                    self.process_command(command)
+                # On appelle process_command, comme si l’IA l’avait tapé
+                self.process_command(command)
 
             else:
                 print(Config._("%s's turn to play") % self.current_player.color)
@@ -100,12 +134,13 @@ class GameConsole(Game):
             )
 
         elif self.is_manoury_format(command) and not self.replaymode:
-            xx, yy = map(int, command.split("-"))
-            cur_pos = self.Board.manoury_to_bit_position(xx)
-            next_pos = self.Board.manoury_to_bit_position(yy)
+            start_position, end_position = map(int, command.split("-"))
+            cur_pos = self.Board.manoury_to_bit_position(start_position)
+            next_pos = self.Board.manoury_to_bit_position(end_position)
             cur_color_player = self.current_player.color
             print(
-                Config._("Player %s is playing %s -> %s") % (cur_color_player, xx, yy)
+                Config._("Player %s is playing %s -> %s")
+                % (cur_color_player, start_position, end_position)
             )
             if self.player_move(cur_pos, next_pos):
                 if self.contest:
@@ -191,10 +226,10 @@ class GameConsole(Game):
             legal_moves = self.Board.legal_moves(self.current_player.color)
             manoury_legal_moves = []
             for move, _ in legal_moves:
-                moves = []
-                for m in move:
-                    moves.append(self.Board.bit_position_to_manoury(m))
-                manoury_legal_moves.append(moves)
+                move_positions = []
+                for position in move:
+                    move_positions.append(self.Board.bit_position_to_manoury(position))
+                manoury_legal_moves.append(move_positions)
             print(Config._("Legal moves:"))
             print(manoury_legal_moves)
 
@@ -227,7 +262,8 @@ class GameConsole(Game):
 
     def is_manoury_format(self, command):
         """
-        Use in process_command() function to know if the user input is a move that he want to perform
+        Use in process_command() function to know if the user input is a move that 
+            he want to perform
 
         :param command: string representing the action that the user want to perform
         :type command: str
@@ -248,14 +284,17 @@ class GameConsole(Game):
         """
         print(
             Config._(
-                "\033[91m❌ Error: %s\033[0m you can check the legal moves with the command 'legal_moves'"
-            )
-            % message
+                "\033[91m❌ Error: %s\033[0m you can check the legal moves with the command "
+                "'legal_moves'"
+            ) % message
         )
 
     def handle_history(self):
         """
         Implementation of history display for console
+
+        :param message: The history message
+        :type message: str
         """
         print(Config._("Game History:"))
         for move in self.historical:

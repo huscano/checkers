@@ -742,8 +742,8 @@ class Game:
 
         for turn in historical_moves:
             moves = turn.split(" ")
-            for i, _ in enumerate(moves):
-                if moves in ["W", "B"] and i + 1 < len(moves):
+            for i in range(len(moves)):
+                if moves[i] in ["W", "B"] and i + 1 < len(moves):
                     positions = moves[i + 1]
                     from_pos, to_pos = map(int, positions.split("-"))
                     self.player_move(
