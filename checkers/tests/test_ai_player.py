@@ -70,8 +70,8 @@ def test_evaluate_board_endgame():
     game.Board.black_queens = 0b00000010
     game.Board.white_pawns = 0b00000100
     game.Board.white_queens = 0b00001000
-    game.Board.legal_moves = (
-        lambda color: [(17, 24), (19, 26)] if color == "white" else [(24, 17)]
+    game.Board.legal_moves = lambda color: (
+        [(17, 24), (19, 26)] if color == "white" else [(24, 17)]
     )
     game.Board.count_isolated_pawns = lambda color: 1 if color == "white" else 2
     game.Board.pawns_near_promotion = lambda color: 1 if color == "white" else 0

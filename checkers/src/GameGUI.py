@@ -5,6 +5,7 @@ This module contains the GameGUI class, which represents the graphical user inte
 It provides methods to initialize the game GUI, load images, set up the game board,
 handle game events, and manage the game state.
 """
+
 import os
 import gi
 

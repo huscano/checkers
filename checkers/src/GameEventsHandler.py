@@ -1,4 +1,5 @@
 """GameEventsHandler module"""
+
 from abc import abstractmethod
 import os
 import gi

@@ -27,7 +27,7 @@ msgid "Black pawn at position %s is promoted to a queen !"
 msgstr "Le pion noir a la position %s a ete promu en dame !"
 
 msgid "The Manoury number must be between 1 and %s"
-msgstr "Le nombre Manoury doir etre entre 1 et %s"
+msgstr "Le nombre Manoury doit être entre 1 et %s"
 
 msgid "Error: File is too short."
 msgstr "Erreur: Fichier trop court."
@@ -39,10 +39,10 @@ msgid "Error: Invalid current player color in line 2."
 msgstr "Erreur: Couleur du joueur courant a la ligne 2 invalide"
 
 msgid "Error: Timers must be integers or float at lines %s and %s."
-msgstr "Erreur: Les timers doivent etre des integer ou des float aux lignes %s et %s"
+msgstr "Erreur: Les timers doivent être des integer ou des float aux lignes %s et %s"
 
 msgid "Error: Timers must be greater than 0 at lines %s and %s."
-msgstr "Erreur: Les timers doivent etres plus grand que 0 aux lignes %s et %s"
+msgstr "Erreur: Les timers doivent être plus grand que 0 aux lignes %s et %s"
 
 msgid "Error: Invalid AI color at line %s."
 msgstr "Erreur: Couleur d'IA invalide a la ligne %s."
@@ -93,16 +93,16 @@ msgid "Player %s Loose because the timer ended"
 msgstr "Le joueur %s perd par manque de temps"
 
 msgid "Already at the first move."
-msgstr "Deja au premier coup"
+msgstr "Déjà au premier coup"
 
 msgid "Already at the last move."
-msgstr "Deja au dernier coup"
+msgstr "Déjà au dernier coup"
 
 msgid "Error: File %s does not exist."
 msgstr "Erreur: le fichier %s n'existe pas"
 
 msgid "Invalid move"
-msgstr "Deplacment invalide"
+msgstr "Déplacment invalide"
 
 msgid "%s's turn to play"
 msgstr "Au joueur %s de jouer"
@@ -195,19 +195,19 @@ msgid "Enter the name of the save file: "
 msgstr "Entrez le nom du fichier de sauvegarde : "
 
 msgid "Do you want to save the history? (y/n): "
-msgstr "Voulez-vous sauvegarder l'historique ? (o/n) : "
+msgstr "Voulez-vous sauvegarder l'historique ? (y/n) : "
 
 msgid "Are you ok with %s to undo his move? (y/n): "
-msgstr "Êtes-vous d'accord pour que %s annule son mouvement ? (o/n) : "
+msgstr "Êtes-vous d'accord pour que %s annule son mouvement ? (y/n) : "
 
 msgid "Are you ok with %s to redo his move? (y/n): "
-msgstr "Êtes-vous d'accord pour que %s refasse son mouvement ? (o/n) : "
+msgstr "Êtes-vous d'accord pour que %s refasse son mouvement ? (y/n) : "
 
 msgid "\nPlayer %s offers a draw\n"
 msgstr "\nLe joueur %s propose un match nul\n"
 
 msgid "Do you accept the draw? (y/n): "
-msgstr "Acceptez-vous le match nul ? (o/n) : "
+msgstr "Acceptez-vous le match nul ? (y/n) : "
 
 msgid "Draw accepted, the game is going to end"
 msgstr "Match nul accepté, le jeu va se terminer"
@@ -270,7 +270,7 @@ msgid "New Game"
 msgstr "Nouvelle partie"
 
 msgid "Load Game"
-msgstr "Chager partie"
+msgstr "Charger partie"
 
 msgid "Save Game"
 msgstr "Sauvegarder"

@@ -5,6 +5,7 @@ This module provides utility functions and classes for managing the graphical us
 of the checkers game. It includes methods for creating new games, loading saved games, displaying
 help dialogs, and configuring game settings.
 """
+
 import webbrowser
 import gi
 from gi.repository import Gtk

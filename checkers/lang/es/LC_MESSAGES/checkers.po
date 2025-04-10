@@ -190,19 +190,19 @@ msgid "Enter the name of the save file: "
 msgstr "Ingrese el nombre del archivo de guardado: "
 
 msgid "Do you want to save the history? (y/n): "
-msgstr "¿Desea guardar el historial? (s/n): "
+msgstr "¿Desea guardar el historial? (y/n): "
 
 msgid "Are you ok with %s to undo his move? (y/n): "
-msgstr "¿Está de acuerdo con que %s deshaga su movimiento? (s/n): "
+msgstr "¿Está de acuerdo con que %s deshaga su movimiento? (y/n): "
 
 msgid "Are you ok with %s to redo his move? (y/n): "
-msgstr "¿Está de acuerdo con que %s rehaga su movimiento? (s/n): "
+msgstr "¿Está de acuerdo con que %s rehaga su movimiento? (y/n): "
 
 msgid "\nPlayer %s offers a draw\n"
 msgstr "\nEl jugador %s ofrece un empate\n"
 
 msgid "Do you accept the draw? (y/n): "
-msgstr "¿Acepta el empate? (s/n): "
+msgstr "¿Acepta el empate? (y/n): "
 
 msgid "Draw accepted, the game is going to end"
 msgstr "Empate aceptado, el juego va a terminar"

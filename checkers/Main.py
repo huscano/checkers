@@ -1,4 +1,5 @@
 """Main file for the Checkers game."""
+
 import os
 import sys
 import argparse
@@ -22,20 +23,28 @@ def main():
         print_help()
         sys.exit(EXIT_FAILURE)
 
-    # Check that the filename is the only argument used
+    # Check that the filename is used with the right arguments
     if args.filename:
-        if len(sys.argv) > 2:
+        if len(sys.argv) > 2 and not args.verbose and not args.debug:
             print(
-                "Error: The filename must not be accompanied by any other arguments.",
+                "Error: The filename must not be accompanied by any other arguments except verbose or debug.",
                 file=sys.stderr,
             )
             print_help()
             sys.exit(EXIT_FAILURE)
     # Same for the contest mode
-    if args.contest:
-        if len(sys.argv) > 3:
+    elif args.contest:
+        if len(sys.argv) > 3 and not args.verbose and not args.debug:
             print(
-                "Error: The contest mode must not be accompanied by any other arguments.",
+                "Error: The contest mode must not be accompanied by any other arguments except verbose or debug.",
+                file=sys.stderr,
+            )
+            print_help()
+            sys.exit(EXIT_FAILURE)
+    elif args.gui:
+        if len(sys.argv) > 2:
+            print(
+                "Error: The GUI mode must not be accompanied by any other arguments.",
                 file=sys.stderr,
             )
             print_help()
@@ -97,15 +106,6 @@ def ai_option(args: argparse.Namespace, game: Game):
         else:
             game.Player1.set_ai_heuristic(args.ai_heuristic)
             game.Player2.set_ai_heuristic(args.ai_heuristic)
-
-    if args.ai_time:
-        if args.ai == "W":
-            game.Player1.time = args.ai_time
-        elif args.ai == "B":
-            game.Player2.time = args.ai_time
-        else:
-            game.Player1.time = args.ai_time
-            game.Player2.time = args.ai_time
 
 
 def setup_config(args: argparse.Namespace):
@@ -235,17 +235,16 @@ def parse_args():
     parser.add_argument(
         "--ai-mode",
         type=str,
-        choices=["ab", "mcts"],
-        help="AI mode (alpha-beta, montecarlo, etc...)",
+        choices=["ab", "minimax"],
+        help="AI mode (alpha-beta, minimax)",
     )
     parser.add_argument("--ai-depth", type=int, help="Search depth for the algorithm.")
     parser.add_argument(
         "--ai-heuristic",
         type=str,
-        choices=["simple", "advanced", "aggressive", "defensive"],
-        help="Choose heuristic (simple, advanced, aggressive, defensive, etc...)",
+        choices=["simple", "advanced"],
+        help="Choose heuristic (simple, advanced)",
     )
-    parser.add_argument("--ai-time", type=int, help="Time limit for the algorithm.")
 
     # Filename
     parser.add_argument(
@@ -274,7 +273,7 @@ def parse_args():
     normalized_args = []
     for arg in sys.argv[1:]:
         if arg in alias_map:
-            normalized_args.append(alias_map[arg])  # Remplace -s par --size
+            normalized_args.append(alias_map[arg])
         else:
             normalized_args.append(arg)
 
@@ -307,10 +306,9 @@ Options :
                             you need to use the blitz mode to use this option
   -c, --contest FILE        Launch Contest mode with filename
   -a, --ai[=COLOR]          To play against AI (W, B or A)
-  --ai-mode MODE            AI mode (alpha-beta, montecarlo, etc...)                             
+  --ai-mode MODE            AI mode (alpha-beta, minimax)                             
   --ai-depth DEPTH          Search depth for the algorithm                                       
-  --ai-heuristic HEURISTIC  Choose heuristic (simple, advanced, aggressive, defensive, etc...)   
-  --ai-time TIME            Time limit for the algorithm                                         
+  --ai-heuristic HEURISTIC  Choose heuristic (simple, advanced)                               
   -g, --gui                 Launch game in GUI mode
 
 
