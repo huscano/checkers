@@ -98,21 +98,18 @@ def test_make_move(board):
 def test_promote_pawn(board):
     """Test the promotion of a pawn to a queen."""
 
-    # Test on a white pawn (promotion)
     from_pos = 17
     to_pos = 63
 
     board.make_move("white", from_pos, to_pos, 0)
     board.promote_pawn("white", to_pos)
 
-    assert (board.white_pawns & (1 << to_pos)) == 0  # The pawn should be removed
-    assert (board.white_queens & (1 << to_pos)) != 0  # The queen should be added
+    assert (board.white_pawns & (1 << to_pos)) == 0
+    assert (board.white_queens & (1 << to_pos)) != 0
 
     board.promote_pawn("white", 1)
-    assert (board.white_pawns & (1 << 1)) != 0  # The pawn shouldn't be removed
-    assert (board.white_queens & (1 << 1)) == 0  # The queen shouldn't be added
-
-    # Test on a black pawn (promotion)
+    assert (board.white_pawns & (1 << 1)) != 0
+    assert (board.white_queens & (1 << 1)) == 0
 
     from_pos = 55
     to_pos = 0
@@ -120,18 +117,17 @@ def test_promote_pawn(board):
     board.make_move("black", from_pos, to_pos, 0)
     board.promote_pawn("black", to_pos)
 
-    assert (board.black_pawns & (1 << to_pos)) == 0  # The pawn should be removed
-    assert (board.black_queens & (1 << to_pos)) != 0  # The queen should be added
+    assert (board.black_pawns & (1 << to_pos)) == 0
+    assert (board.black_queens & (1 << to_pos)) != 0
 
     board.promote_pawn("black", 56)
-    assert (board.black_pawns & (1 << 56)) != 0  # The pawn shouldn't be removed
-    assert (board.black_queens & (1 << 56)) == 0  # The queen shouldn't be added
+    assert (board.black_pawns & (1 << 56)) != 0
+    assert (board.black_queens & (1 << 56)) == 0
 
 
 def test_legal_move_simple_move_pawn(board):
     """Test the generation of legal moves for a player."""
 
-    # Test for white player
     legal_moves = board.legal_moves("white")
     expected_legal_moves = [
         ([17, 24], [0]),
@@ -144,7 +140,6 @@ def test_legal_move_simple_move_pawn(board):
     ]
     for move in expected_legal_moves:
         assert move in legal_moves, f"Move {move} is missing in the legal"
-    # Test for black player
     legal_moves = board.legal_moves("black")
     expected_legal_moves = [
         ([40, 33], [0]),
@@ -161,7 +156,6 @@ def test_legal_move_simple_move_pawn(board):
 
 def test_legal_move_capture_pawn():
     game = Game.load_game("tests/Tests_save/legal_move/capture_pawn.txt", Game)
-    # should have only one legal move for white that will capture 2 pieces
     legal_moves = game.Board.legal_moves("white")
     assert len(legal_moves) == 1
     assert legal_moves == [([30, 44, 62], [37, 53])]
@@ -169,7 +163,6 @@ def test_legal_move_capture_pawn():
     game.player_move(30, 62)
     game.current_player = game.Player1
 
-    # should have only one legal move for white that will capture 1 piece
     legal_moves = game.Board.legal_moves("white")
     assert len(legal_moves) == 1
     assert legal_moves == [([26, 12], [19])]
@@ -177,7 +170,6 @@ def test_legal_move_capture_pawn():
 
 def test_legal_move_simple_move_queen():
     game = Game.load_game("tests/Tests_save/legal_move/simple_move_queen.txt", Game)
-    # the black queen should have 5 possible move and not go behind the 2 ennemie pieces or the ally piece
     legal_moves = game.Board.legal_moves("black")
     expected_legal_moves = [
         ([26, 8], [0]),
@@ -193,7 +185,6 @@ def test_legal_move_simple_move_queen():
 
 def test_legal_move_capture_queen():
     game = Game.load_game("tests/Tests_save/legal_move/capture_queen.txt", Game)
-    # the black queen should have 1 possible move and capture 2 pieces with this move
     legal_moves = game.Board.legal_moves("black")
     assert len(legal_moves) == 2
     assert legal_moves == [([5, 33, 51], [19, 42]), ([5, 33, 60], [19, 42])]

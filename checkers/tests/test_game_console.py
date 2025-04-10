@@ -9,7 +9,7 @@ def test_process_command_quit():
 
     with pytest.raises(
         SystemExit
-    ):  # On s'attend à ce que la commande "q" quitte le programme
+    ):
         console.process_command("q")
 
 
@@ -18,7 +18,6 @@ def test_process_command_help(capfd):
 
     console.process_command("h")
 
-    # Capture la sortie du terminal
     out, err = capfd.readouterr()
     assert "Help:" in out
     assert "  q  - Quit the game" in out
@@ -45,7 +44,7 @@ def test_process_command_help(capfd):
 def test_process_command_unknown(capfd):
     console = GameConsole(10, False, None, False, "black")
 
-    console.process_command("xyz")  # Commande inconnue
+    console.process_command("xyz")
 
     out, err = capfd.readouterr()
     assert "Unknown command: xyz" in out
@@ -63,7 +62,7 @@ def test_is_manoury_format():
 def test_process_command_move():
     console = GameConsole(10, False, None, False, "black")
     console.current_player = console.Player2
-    console.process_command("20-25")  # Simulate entering a move command
+    console.process_command("20-25")
 
     assert Bitboard.is_empty(
         Bitboard.merge_bitboards(console.Board.black_pawns, console.Board.black_queens),

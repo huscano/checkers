@@ -34,14 +34,13 @@ def test_save_game_with_size(size):
     handle = mock_file()
     handle.write.assert_called()
     written_data = "".join(call.args[0] for call in handle.write.call_args_list)
-    # Check that the board has the correct number of lines
     board_lines = written_data.splitlines()
     board_start_index = (
         board_lines.index("Board :") + 1
-    )  # Index of the first line after "Board :"
+    )
     board_end_index = board_lines.index(
         "# End of Board"
-    )  # Index of the line "# End of Board"
+    )
     board_from_file = board_lines[board_start_index:board_end_index]
     assert (
         len(board_from_file) == size

@@ -6,10 +6,9 @@ from checkers.src.Board import Board
 def test_history_partial():
     game = Game(10, False, None, False, None)
 
-    # First move 'White'
     from_pos = game.Board.manoury_to_bit_position(31)
     to_pos = game.Board.manoury_to_bit_position(26)
-    game.player_move(from_pos, to_pos)  # white player plays "31-26"
+    game.player_move(from_pos, to_pos)
 
     assert game.historical == ["1. W 31-26"]
 
@@ -17,15 +16,13 @@ def test_history_partial():
 def test_history_illegal_move():
     game = Game(10, False, None, False, None)
 
-    # First move 'White' (Valid move)
     from_pos = game.Board.manoury_to_bit_position(35)
     to_pos = game.Board.manoury_to_bit_position(30)
-    game.player_move(from_pos, to_pos)  # white player plays "35-30"
+    game.player_move(from_pos, to_pos)
 
-    # Illegal move
     from_pos = game.Board.manoury_to_bit_position(11)
     to_pos = game.Board.manoury_to_bit_position(16)
-    game.player_move(from_pos, to_pos)  # white player plays "11-16"
+    game.player_move(from_pos, to_pos)
 
     assert game.historical == ["1. W 35-30"]
 
@@ -33,25 +30,21 @@ def test_history_illegal_move():
 def test_history_with_moves():
     game = Game(10, False, None, False, None)
 
-    # First move 'White'
     from_pos = game.Board.manoury_to_bit_position(31)
     to_pos = game.Board.manoury_to_bit_position(26)
-    game.player_move(from_pos, to_pos)  # white player plays "31-26"
+    game.player_move(from_pos, to_pos)
 
-    # Second move 'Black'
     from_pos = game.Board.manoury_to_bit_position(16)
     to_pos = game.Board.manoury_to_bit_position(21)
-    game.player_move(from_pos, to_pos)  # black player plays "16-21"
+    game.player_move(from_pos, to_pos)
 
-    # Third move 'White'
     from_pos = game.Board.manoury_to_bit_position(33)
     to_pos = game.Board.manoury_to_bit_position(28)
-    game.player_move(from_pos, to_pos)  # white player plays "33-28"
+    game.player_move(from_pos, to_pos)
 
-    # Third move 'Black'
     from_pos = game.Board.manoury_to_bit_position(19)
     to_pos = game.Board.manoury_to_bit_position(24)
-    game.player_move(from_pos, to_pos)  # black player plays "19-24"
+    game.player_move(from_pos, to_pos)
 
     assert len(game.historical) == 2
     assert game.historical[0] == "1. W 31-26 B 16-21"

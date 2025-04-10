@@ -3,7 +3,7 @@
 import pytest
 import sys
 import os
-import subprocess  # To run the program
+import subprocess
 import logging
 from checkers.src import __version__
 
@@ -11,7 +11,7 @@ sys.path.insert(
     0, os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 )  # Add the parent directory to the path
 from src.Config import Config
-from checkers.Main import create_game, setup_config, ai_option  # type: ignore
+from checkers.Main import create_game, setup_config, ai_option
 from argparse import Namespace
 
 
@@ -196,14 +196,13 @@ def test_create_game_without_blitz_with_time_option(capsys):
     )
     game = create_game(args)
 
-    captured = capsys.readouterr()  # Capture the output
+    captured = capsys.readouterr()
     assert "Error: -t/--time can only be used with -b/--blitz" in captured.err
     assert game.blitz == False
     assert game.Player1.timer == game.Player2.timer == None
 
 
 def test_create_game_ai_option():
-    # AI is set to white color
     args = Namespace(
         size=None,
         blitz=False,
@@ -220,7 +219,6 @@ def test_create_game_ai_option():
     assert type(game.Player1).__name__ == "AIPlayer" and game.Player1.color == "white"
     assert type(game.Player2).__name__ == "Player" and game.Player2.color == "black"
 
-    # AI is set to black color
     args = Namespace(
         size=None,
         blitz=False,
@@ -237,7 +235,6 @@ def test_create_game_ai_option():
     assert type(game.Player2).__name__ == "AIPlayer" and game.Player2.color == "black"
     assert type(game.Player1).__name__ == "Player" and game.Player1.color == "white"
 
-    # AI is set to the 2 colors
     args = Namespace(
         size=None,
         blitz=False,
@@ -270,7 +267,7 @@ def test_create_game_ai_option_error(capsys):
     with pytest.raises(SystemExit) as excinfo:
         game = create_game(args)
     assert excinfo.value.code == 1
-    captured = capsys.readouterr()  # Capture the output
+    captured = capsys.readouterr()
     assert "Error: AI color must be W, B or A" in captured.err
 
 
@@ -407,10 +404,8 @@ ai-level = medium"""
 
     config_file.write_text(config_content)
 
-    # Load the configuration from the test file
     Config.load_config(str(config_file))
 
-    # Validate expected values (according to the fike .checkersrc)
     assert Config.size == 10
     assert Config.blitz is True
     assert Config.time == 20
@@ -420,7 +415,6 @@ ai-level = medium"""
     assert Config.ai_heuristic == "default"
     assert Config.ai_time == 5
     assert Config.ai_level == "medium"
-    # Create a game instance based on the loaded configuration
 
     args = Namespace(
         size=Config.size,
@@ -435,7 +429,6 @@ ai-level = medium"""
     )
     game = create_game(args)
 
-    # Check if the game parameters match the configuration
     assert game.Board.size == 10
     assert game.blitz is True
     assert game.Player1.timer == game.Player2.timer == 20
@@ -445,7 +438,6 @@ ai-level = medium"""
 
 
 def test_load_invalid_config(tmp_path):
-    # Create a malformed configuration file
     config_file = tmp_path / ".checkersrc"
     config_content = """size = ten  
 blitz = maybe  
@@ -459,7 +451,6 @@ ai-level = extreme
 """
     config_file.write_text(config_content)
 
-    # Verify that loading the malformed configuration raises an error
     with pytest.raises(ValueError):
         Config.load_config(str(config_file))
 
